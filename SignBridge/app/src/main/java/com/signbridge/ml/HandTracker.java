@@ -87,6 +87,33 @@ public class HandTracker {
         executor.execute(this::initModels);
     }
 
+    private void initModels() {
+        try {
+            hands = HandLandmarker.createFromOptions(context, HandLandmarker.HandLandmarkerOptions.builder()
+                    .setBaseOptions(BaseOptions.builder().setModelAssetPath("hand_landmarker.task")
+                            .setDelegate(Delegate.CPU).build())
+                    .setRunningMode(RunningMode.VIDEO)
+                    .setNumHands(2)
+                    .setMinHandDetectionConfidence(0.5f)
+                    .setMinHandPresenceConfidence(0.5f)
+                    .setMinTrackingConfidence(0.5f)
+                    .build());
+            pose = PoseLandmarker.createFromOptions(context, PoseLandmarker.PoseLandmarkerOptions.builder()
+                    .setBaseOptions(BaseOptions.builder().setModelAssetPath("pose_landmarker_lite.task")
+                            .setDelegate(Delegate.CPU).build())
+                    .setRunningMode(RunningMode.VIDEO)
+                    .setNumPoses(1)
+                    .build());
+        } catch (Throwable e) { // UnsatisfiedLinkError trên CPU không hỗ trợ (vd. emulator x86_64)
+            Log.e(TAG, "init", e);
+            String msg = e instanceof LinkageError // lần đầu UnsatisfiedLinkError, các lần sau NoClassDefFoundError
+                    ? "Thiết bị không hỗ trợ nhận dạng ký hiệu (cần điện thoại ARM)" : "Không tải được mô hình AI";
+            ContextCompat.getMainExecutor(context).execute(() -> {
+                if (!closed) listener.onTrackerError(msg);
+            });
+        }
+    }
+
     public void start() {
         ListenableFuture<ProcessCameraProvider> f = ProcessCameraProvider.getInstance(context);
         f.addListener(() -> {
@@ -195,6 +222,15 @@ public class HandTracker {
         }
     }
 
+    /** Chạy một tác vụ nặng (vd. mô hình VSL) trên cùng luồng nền với MediaPipe, không chặn giao diện. */
+    public void runInBackground(Runnable r) {
+        if (closed) return;
+        try {
+            executor.execute(r);
+        } catch (java.util.concurrent.RejectedExecutionException ignored) { // vừa đóng màn hình: bỏ qua
+        }
+    }
+
     public void close() {
         closed = true;
         if (provider != null) provider.unbindAll();
@@ -203,4 +239,5 @@ public class HandTracker {
             if (pose != null) pose.close();
         });
         executor.shutdown();
-    }}
+    }
+}
