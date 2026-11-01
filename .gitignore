@@ -1,0 +1,27 @@
+# Build Android / Gradle
+**/build/
+**/.gradle/
+SignBridge/local.properties
+**/.idea/
+*.iml
+captures/
+
+# File build ra được, không phải mã nguồn (APK ~78 MB)
+*.apk
+
+# Dữ liệu huấn luyện sinh lại được: xem SignBridge/ml/README.md
+SignBridge/ml/out/
+
+# Python
+__pycache__/
+*.pyc
+
+# Bí mật phát hành / cấu hình Firebase thật: KHÔNG commit
+google-services.json
+keystore.properties
+*.jks
+*.keystore
+SignBridge/ml/vsl/out/
+firebase/functions/node_modules/
+firebase/*.log
+firebase/.firebase/

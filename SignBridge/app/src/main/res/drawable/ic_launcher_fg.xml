@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Bàn tay -->
+    <path android:fillColor="#FFFFFF" android:pathData="M37,58a13,13 0,1 0,26 0a13,13 0,1 0,-26 0z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round"
+        android:pathData="M42,54L40,35M49,52L49,31M56,53L58,34M61,58L65,43M39,62L30,53" />
+    <!-- Hai vòng sóng (âm thanh / kết nối hai chiều) -->
+    <path android:strokeColor="#FDE68A" android:strokeWidth="4" android:strokeLineCap="round"
+        android:pathData="M71,46a10,10 0,0 1,0 16M76,40a17,17 0,0 1,0 28" />
+</vector>

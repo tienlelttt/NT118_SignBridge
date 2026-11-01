@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sb_primary">#A5B4FC</color>
+    <color name="sb_on_primary">#1E1B4B</color>
+    <color name="sb_primary_container">#3730A3</color>
+    <color name="sb_on_primary_container">#E0E7FF</color>
+    <color name="sb_secondary">#5EEAD4</color>
+    <color name="sb_on_secondary">#042F2E</color>
+    <color name="sb_secondary_container">#115E59</color>
+    <color name="sb_on_secondary_container">#CCFBF1</color>
+    <color name="sb_tertiary">#FCD34D</color>
+    <color name="sb_on_tertiary">#451A03</color>
+    <color name="sb_tertiary_container">#92400E</color>
+    <color name="sb_on_tertiary_container">#FEF3C7</color>
+    <color name="sb_error">#F87171</color>
+    <color name="sb_on_error">#450A0A</color>
+    <color name="sb_error_container">#7F1D1D</color>
+    <color name="sb_on_error_container">#FEE2E2</color>
+    <color name="sb_surface">#0B1120</color>
+    <color name="sb_on_surface">#E2E8F0</color>
+    <color name="sb_surface_variant">#1E293B</color>
+    <color name="sb_on_surface_variant">#94A3B8</color>
+    <color name="sb_outline">#334155</color>
+    <color name="sb_outline_variant">#1E293B</color>
+    <color name="sb_container_lowest">#0F172A</color>
+    <color name="sb_container_low">#111827</color>
+    <color name="sb_container">#151E2E</color>
+    <color name="sb_container_high">#1B2537</color>
+    <color name="sb_container_highest">#222D40</color>
+
+    <color name="cat_emergency">#4C1D1D</color>
+    <color name="cat_emergency_on">#FECACA</color>
+    <color name="cat_medical">#134E4A</color>
+    <color name="cat_medical_on">#CCFBF1</color>
+    <color name="cat_daily">#312E81</color>
+    <color name="cat_daily_on">#E0E7FF</color>
+    <color name="cat_shopping">#78350F</color>
+    <color name="cat_shopping_on">#FEF3C7</color>
+    <color name="cat_school">#4C1D95</color>
+    <color name="cat_school_on">#F3E8FF</color>
+
+    <color name="hand_bone">#A5B4FC</color>
+    <color name="hand_joint">#5EEAD4</color>
+    <color name="hand_palm">#66A5B4FC</color>
+    <color name="avatar">#334155</color>
+</resources>

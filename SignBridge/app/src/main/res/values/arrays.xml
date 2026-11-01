@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="theme_entries">
+        <item>Theo hệ thống</item>
+        <item>Sáng</item>
+        <item>Tối</item>
+    </string-array>
+    <string-array name="theme_values">
+        <item>system</item>
+        <item>light</item>
+        <item>dark</item>
+    </string-array>
+    <string-array name="reminder_hour_entries">
+        <item>07:00</item><item>12:00</item><item>18:00</item><item>20:00</item><item>21:00</item><item>22:00</item>
+    </string-array>
+    <string-array name="reminder_hour_values">
+        <item>7</item><item>12</item><item>18</item><item>20</item><item>21</item><item>22</item>
+    </string-array>
+</resources>

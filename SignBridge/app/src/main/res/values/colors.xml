@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sb_primary">#4338CA</color>
+    <color name="sb_on_primary">#FFFFFF</color>
+    <color name="sb_primary_container">#E0E7FF</color>
+    <color name="sb_on_primary_container">#1E1B4B</color>
+    <color name="sb_secondary">#0D9488</color>
+    <color name="sb_on_secondary">#FFFFFF</color>
+    <color name="sb_secondary_container">#CCFBF1</color>
+    <color name="sb_on_secondary_container">#042F2E</color>
+    <color name="sb_tertiary">#D97706</color>
+    <color name="sb_on_tertiary">#FFFFFF</color>
+    <color name="sb_tertiary_container">#FEF3C7</color>
+    <color name="sb_on_tertiary_container">#451A03</color>
+    <color name="sb_error">#DC2626</color>
+    <color name="sb_on_error">#FFFFFF</color>
+    <color name="sb_error_container">#FEE2E2</color>
+    <color name="sb_on_error_container">#450A0A</color>
+    <color name="sb_surface">#F8FAFC</color>
+    <color name="sb_on_surface">#0F172A</color>
+    <color name="sb_surface_variant">#E2E8F0</color>
+    <color name="sb_on_surface_variant">#475569</color>
+    <color name="sb_outline">#CBD5E1</color>
+    <color name="sb_outline_variant">#E2E8F0</color>
+    <color name="sb_container_lowest">#FFFFFF</color>
+    <color name="sb_container_low">#F1F5F9</color>
+    <color name="sb_container">#EEF2F7</color>
+    <color name="sb_container_high">#E8EDF3</color>
+    <color name="sb_container_highest">#E2E8F0</color>
+
+    <!-- Màu theo chủ đề (thẻ câu nhanh, từ điển) -->
+    <color name="cat_emergency">#FEE2E2</color>
+    <color name="cat_emergency_on">#991B1B</color>
+    <color name="cat_medical">#CCFBF1</color>
+    <color name="cat_medical_on">#115E59</color>
+    <color name="cat_daily">#E0E7FF</color>
+    <color name="cat_daily_on">#3730A3</color>
+    <color name="cat_shopping">#FEF3C7</color>
+    <color name="cat_shopping_on">#92400E</color>
+    <color name="cat_school">#F3E8FF</color>
+    <color name="cat_school_on">#6B21A8</color>
+
+    <color name="hand_bone">#4338CA</color>
+    <color name="hand_joint">#0D9488</color>
+    <color name="hand_palm">#664338CA</color>
+    <color name="avatar">#CBD5E1</color>
+    <color name="camera_bg">#0F172A</color>
+    <color name="white">#FFFFFF</color>
+</resources>

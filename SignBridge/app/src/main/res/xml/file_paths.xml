@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chỉ chia sẻ được file xuất dữ liệu đóng góp, không lộ thư mục nào khác -->
+<paths>
+    <cache-path name="contrib" path="contrib/" />
+</paths>

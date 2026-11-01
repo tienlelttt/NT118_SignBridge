@@ -1,0 +1,8 @@
+# Giữ xuống dòng LF trong repo; gradlew phải là LF để chạy được trên macOS/Linux
+* text=auto eol=lf
+*.bat text eol=crlf
+*.tflite binary
+*.task binary
+*.jar binary
+*.png binary
+*.pdf binary

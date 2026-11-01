@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SignBridge" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/sb_primary</item>
+        <item name="colorOnPrimary">@color/sb_on_primary</item>
+        <item name="colorPrimaryContainer">@color/sb_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/sb_on_primary_container</item>
+        <item name="colorSecondary">@color/sb_secondary</item>
+        <item name="colorOnSecondary">@color/sb_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/sb_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/sb_on_secondary_container</item>
+        <item name="colorTertiary">@color/sb_tertiary</item>
+        <item name="colorOnTertiary">@color/sb_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/sb_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/sb_on_tertiary_container</item>
+        <item name="colorError">@color/sb_error</item>
+        <item name="colorOnError">@color/sb_on_error</item>
+        <item name="colorErrorContainer">@color/sb_error_container</item>
+        <item name="colorOnErrorContainer">@color/sb_on_error_container</item>
+        <item name="android:colorBackground">@color/sb_surface</item>
+        <item name="colorOnBackground">@color/sb_on_surface</item>
+        <item name="colorSurface">@color/sb_surface</item>
+        <item name="colorOnSurface">@color/sb_on_surface</item>
+        <item name="colorSurfaceVariant">@color/sb_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/sb_on_surface_variant</item>
+        <item name="colorOutline">@color/sb_outline</item>
+        <item name="colorOutlineVariant">@color/sb_outline_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/sb_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/sb_container_low</item>
+        <item name="colorSurfaceContainer">@color/sb_container</item>
+        <item name="colorSurfaceContainerHigh">@color/sb_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/sb_container_highest</item>
+        <item name="android:statusBarColor">@color/sb_surface</item>
+        <item name="android:navigationBarColor">@color/sb_container</item>
+        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+        <item name="shapeAppearanceCornerMedium">@style/Shape.SB.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/Shape.SB.Large</item>
+        <item name="materialCardViewStyle">@style/Widget.SB.Card</item>
+    </style>
+
+    <style name="Shape.SB.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <style name="Shape.SB.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <style name="Widget.SB.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLowest</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+    </style>
+
+    <style name="TextAppearance.SB.Section" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>
