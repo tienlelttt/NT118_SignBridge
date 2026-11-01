@@ -102,4 +102,116 @@ public class DbHelper extends SQLiteOpenHelper {
         syncDictionary(db);
     }
 
-    private static final String SIGN_COLS = "id, code, phrase, topic, keywords, verified, favorite";}
+    // ---------------- Từ điển VSL (đồng bộ theo phiên bản file nhãn của mô hình) ----------------
+
+    /**
+     * Mỗi bản cập nhật app có thể kèm mô hình/nhãn mới. So "dấu vân tay" của vsl_labels.txt với lần nạp trước:
+     * khác thì upsert theo mã (giữ yêu thích), xóa mã không còn trong mô hình. Nhờ vậy máy đã cài vẫn nhận từ mới.
+     */
+    private void syncDictionary(SQLiteDatabase db) {
+        String labels;
+        try {
+            labels = readAsset("vsl_labels.txt");
+        } catch (IOException e) {
+            Log.e(TAG, "Không đọc được vsl_labels.txt", e);
+            return;
+        }
+        String version = labels.length() + ":" + labels.hashCode();
+        if (version.equals(meta(db, "dict_version"))) return;
+        Map<String, Boolean> codes = new LinkedHashMap<>();
+        for (String line : labels.split("\n")) {
+            String[] p = line.trim().split("\t");
+            if (p.length == 0 || p[0].trim().isEmpty()) continue;
+            codes.put(p[0].trim(), p.length > 1 && p[1].trim().equals("1"));
+        }
+        db.beginTransaction();
+        try {
+            Set<String> existing = new HashSet<>();
+            try (Cursor c = db.rawQuery("SELECT code FROM signs", null)) {
+                while (c.moveToNext()) existing.add(c.getString(0));
+            }
+            for (Map.Entry<String, Boolean> e : codes.entrySet()) {
+                ContentValues v = new ContentValues();
+                v.put("phrase", phraseOf(e.getKey()));
+                v.put("topic", Topics.of(e.getKey()));
+                v.put("keywords", e.getKey());
+                v.put("verified", e.getValue() ? 1 : 0);
+                if (existing.remove(e.getKey())) db.update("signs", v, "code=?", new String[]{e.getKey()});
+                else {
+                    v.put("code", e.getKey());
+                    db.insert("signs", null, v);
+                }
+            }
+            for (String gone : existing) db.delete("signs", "code=?", new String[]{gone});
+            ContentValues m = new ContentValues();
+            m.put("key", "dict_version");
+            m.put("value", version);
+            db.insertWithOnConflict("meta", null, m, SQLiteDatabase.CONFLICT_REPLACE);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    /** "bác sĩ" → "Bác sĩ" */
+    static String phraseOf(String code) {
+        return code.isEmpty() ? code : code.substring(0, 1).toUpperCase(new java.util.Locale("vi")) + code.substring(1);
+    }
+
+    private String readAsset(String name) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(app.getAssets().open(name),
+                StandardCharsets.UTF_8))) {
+            for (String line; (line = r.readLine()) != null; ) sb.append(line).append('\n');
+        }
+        return sb.toString();
+    }
+
+    private static String meta(SQLiteDatabase db, String key) {
+        try (Cursor c = db.rawQuery("SELECT value FROM meta WHERE key=?", new String[]{key})) {
+            return c.moveToFirst() ? c.getString(0) : null;
+        }
+    }
+
+    private static final String SIGN_COLS = "id, code, phrase, topic, keywords, verified, favorite";
+
+    public List<SignEntry> getAllSigns() {
+        List<SignEntry> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT " + SIGN_COLS + " FROM signs ORDER BY phrase COLLATE NOCASE",
+                null)) {
+            while (c.moveToNext()) list.add(readSign(c));
+        }
+        return list;
+    }
+
+    public SignEntry getSign(long id) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT " + SIGN_COLS + " FROM signs WHERE id=?",
+                new String[]{String.valueOf(id)})) {
+            return c.moveToFirst() ? readSign(c) : null;
+        }
+    }
+
+    public SignEntry getSignByCode(String code) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT " + SIGN_COLS + " FROM signs WHERE code=?",
+                new String[]{code})) {
+            return c.moveToFirst() ? readSign(c) : null;
+        }
+    }
+
+    private static SignEntry readSign(Cursor c) {
+        SignEntry e = new SignEntry();
+        e.id = c.getLong(0);
+        e.code = c.getString(1);
+        e.phrase = c.getString(2);
+        e.topic = c.getString(3);
+        e.keywords = c.getString(4);
+        e.verified = c.getInt(5) == 1;
+        e.favorite = c.getInt(6) == 1;
+        return e;
+    }
+
+    public void setFavorite(long id, boolean fav) {
+        ContentValues v = new ContentValues();
+        v.put("favorite", fav ? 1 : 0);
+        getWritableDatabase().update("signs", v, "id=?", new String[]{String.valueOf(id)});
+    }}
