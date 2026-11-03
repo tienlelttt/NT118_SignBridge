@@ -85,4 +85,21 @@ public final class VslLandmarks {
 
     public static boolean hasHand(float[][] row) {
         return !Float.isNaN(row[0][0]) || !Float.isNaN(row[21][0]);
-    }}
+    }
+
+    /** Bỏ các khung đầu/cuối không thấy bàn tay nào. */
+    public static List<float[][]> trim(List<float[][]> seq) {
+        int a = 0, b = seq.size() - 1;
+        while (a <= b && !hasHand(seq.get(a))) a++;
+        while (b >= a && !hasHand(seq.get(b))) b--;
+        return a > b ? seq : new ArrayList<>(seq.subList(a, b + 1));
+    }
+
+    /** Lấy mẫu lại về T khung theo chỉ số gần nhất: floor(i * n / T). */
+    public static float[][][] resample(List<float[][]> seq) {
+        float[][][] out = new float[T][][];
+        int n = seq.size();
+        for (int i = 0; i < T; i++) out[i] = seq.get((int) ((long) i * n / T));
+        return out;
+    }
+}
