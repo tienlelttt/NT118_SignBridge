@@ -214,4 +214,171 @@ public class DbHelper extends SQLiteOpenHelper {
         ContentValues v = new ContentValues();
         v.put("favorite", fav ? 1 : 0);
         getWritableDatabase().update("signs", v, "id=?", new String[]{String.valueOf(id)});
-    }}
+    }
+
+    // ---------------- Câu nhanh ----------------
+
+    public List<QuickCard> getCards() {
+        List<QuickCard> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT id, text, category, emoji, is_default FROM quick_cards ORDER BY id", null)) {
+            while (c.moveToNext()) {
+                QuickCard q = new QuickCard();
+                q.id = c.getLong(0);
+                q.text = c.getString(1);
+                q.category = c.getString(2);
+                q.emoji = c.getString(3);
+                q.isDefault = c.getInt(4) == 1;
+                list.add(q);
+            }
+        }
+        return list;
+    }
+
+    public long addCard(String text, String category, String emoji) {
+        ContentValues v = new ContentValues();
+        v.put("text", text);
+        v.put("category", category);
+        v.put("emoji", emoji);
+        return getWritableDatabase().insert("quick_cards", null, v);
+    }
+
+    public void updateCard(long id, String text, String category, String emoji) {
+        ContentValues v = new ContentValues();
+        v.put("text", text);
+        v.put("category", category);
+        v.put("emoji", emoji);
+        getWritableDatabase().update("quick_cards", v, "id=?", new String[]{String.valueOf(id)});
+    }
+
+    public void deleteCard(long id) {
+        getWritableDatabase().delete("quick_cards", "id=?", new String[]{String.valueOf(id)});
+    }
+
+    /** Thêm lại các thẻ mặc định đã bị xóa (không đụng thẻ người dùng tự tạo). */
+    public int restoreDefaultCards() {
+        return SeedData.restoreMissingCards(getWritableDatabase());
+    }
+
+    // ---------------- Nháp hội thoại đang diễn ra (chống mất khi app bị tắt) ----------------
+
+    public void addDraft(Message m) {
+        ContentValues v = new ContentValues();
+        v.put("from_deaf", m.fromDeaf ? 1 : 0);
+        v.put("text", m.text);
+        v.put("time", m.time);
+        m.id = getWritableDatabase().insert("draft_messages", null, v);
+    }
+
+    public List<Message> getDraft() {
+        List<Message> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT id, from_deaf, text, time FROM draft_messages ORDER BY id",
+                null)) {
+            while (c.moveToNext()) {
+                Message m = new Message();
+                m.id = c.getLong(0);
+                m.fromDeaf = c.getInt(1) == 1;
+                m.text = c.getString(2);
+                m.time = c.getLong(3);
+                list.add(m);
+            }
+        }
+        return list;
+    }
+
+    public void clearDraft() {
+        getWritableDatabase().delete("draft_messages", null, null);
+    }
+
+    // ---------------- Ký hiệu tự dạy (few-shot, lưu trên máy, không cần đăng nhập) ----------------
+
+    public void addCustomSample(String phrase, float[] embedding) {
+        ByteBuffer bb = ByteBuffer.allocate(embedding.length * 4).order(ByteOrder.LITTLE_ENDIAN);
+        for (float f : embedding) bb.putFloat(f);
+        ContentValues v = new ContentValues();
+        v.put("phrase", phrase);
+        v.put("embedding", bb.array());
+        v.put("created_at", System.currentTimeMillis());
+        getWritableDatabase().insert("custom_signs", null, v);
+    }
+
+    /** @return cụm từ → các embedding mẫu */
+    public Map<String, List<float[]>> getCustomSamples() {
+        Map<String, List<float[]>> out = new LinkedHashMap<>();
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT phrase, embedding FROM custom_signs ORDER BY phrase, id",
+                null)) {
+            while (c.moveToNext()) {
+                ByteBuffer bb = ByteBuffer.wrap(c.getBlob(1)).order(ByteOrder.LITTLE_ENDIAN);
+                float[] e = new float[bb.remaining() / 4];
+                for (int i = 0; i < e.length; i++) e[i] = bb.getFloat();
+                List<float[]> l = out.get(c.getString(0));
+                if (l == null) out.put(c.getString(0), l = new ArrayList<>());
+                l.add(e);
+            }
+        }
+        return out;
+    }
+
+    public void deleteCustomSign(String phrase) {
+        getWritableDatabase().delete("custom_signs", "phrase=?", new String[]{phrase});
+    }
+
+    // ---------------- Tần suất dùng từ (thanh gợi ý) ----------------
+
+    public void recordWordUse(String code) {
+        // Không dùng UPSERT: SQLite trên Android 7-10 chưa hỗ trợ "ON CONFLICT DO UPDATE"
+        SQLiteDatabase db = getWritableDatabase();
+        long now = System.currentTimeMillis();
+        db.execSQL("UPDATE word_usage SET count = count + 1, last_used = ? WHERE code = ?", new Object[]{now, code});
+        db.execSQL("INSERT OR IGNORE INTO word_usage(code, count, last_used) VALUES(?, 1, ?)", new Object[]{code, now});
+    }
+
+    public List<String> topWords(int limit) {
+        List<String> out = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT code FROM word_usage ORDER BY count DESC, last_used DESC LIMIT " + limit, null)) {
+            while (c.moveToNext()) out.add(c.getString(0));
+        }
+        return out;
+    }
+
+    // ---------------- Dữ liệu đóng góp (chỉ khi người dùng bật, xem Contribution) ----------------
+
+    public void addContribution(String label, String source, List<float[][]> segment) {
+        int points = segment.get(0).length;
+        ByteBuffer bb = ByteBuffer.allocate(segment.size() * points * 3 * 4).order(ByteOrder.LITTLE_ENDIAN);
+        for (float[][] row : segment) for (float[] p : row) for (int k = 0; k < 3; k++) bb.putFloat(p[k]);
+        ContentValues v = new ContentValues();
+        v.put("label", label);
+        v.put("source", source);
+        v.put("frames", segment.size());
+        v.put("data", bb.array());
+        v.put("created_at", System.currentTimeMillis());
+        getWritableDatabase().insert("contrib_samples", null, v);
+    }
+
+    public int countContributions() {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM contrib_samples", null)) {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        }
+    }
+
+    /** Duyệt từng mẫu: nhãn, nguồn, thời điểm, chuỗi khung (frames × điểm × 3). */
+    public void forEachContribution(Contribution.SampleVisitor visitor) throws java.io.IOException {
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT label, source, created_at, frames, data FROM contrib_samples ORDER BY id", null)) {
+            while (c.moveToNext()) {
+                int frames = c.getInt(3);
+                ByteBuffer bb = ByteBuffer.wrap(c.getBlob(4)).order(ByteOrder.LITTLE_ENDIAN);
+                int points = bb.remaining() / 4 / 3 / Math.max(1, frames);
+                float[][][] seq = new float[frames][points][3];
+                for (float[][] row : seq) for (float[] p : row) for (int k = 0; k < 3; k++) p[k] = bb.getFloat();
+                visitor.visit(c.getString(0), c.getString(1), c.getLong(2), seq);
+            }
+        }
+    }
+
+    public void clearContributions() {
+        getWritableDatabase().delete("contrib_samples", null, null);
+    }
+}
