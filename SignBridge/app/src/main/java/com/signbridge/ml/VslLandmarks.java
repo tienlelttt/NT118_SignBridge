@@ -1,0 +1,88 @@
+package com.signbridge.ml;
+
+import androidx.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Dựng một "hàng" landmark (53 điểm × xyz) cho mô hình VSL, giống hệt ml/vsl/extract_landmarks.py và vsl_common.py:
+ * 0..20 tay trái người ký, 21..41 tay phải, 42..52 thân trên (Pose). Toạ độ theo ảnh KHÔNG lật gương,
+ * y chia chiều cao, x và z nhân W/H. Điểm không thấy = NaN.
+ */
+public final class VslLandmarks {
+    public static final int T = 64, POINTS = 53;
+    /** Mũi, mắt T/P, miệng T/P, vai T/P, khuỷu T/P, cổ tay T/P trong 33 điểm Pose của MediaPipe. */
+    public static final int[] POSE_IDX = {0, 2, 5, 9, 10, 11, 12, 13, 14, 15, 16};
+
+    private VslLandmarks() {}
+
+    /**
+     * @param hands  mỗi tay 21×3 (x, y chuẩn hoá 0..1, z), ảnh không lật gương
+     * @param pose33 33×2 (x, y) hoặc null
+     * @param aspect W/H của ảnh đưa vào MediaPipe
+     */
+    public static float[][] row(List<float[][]> hands, @Nullable float[][] pose33, float aspect) {
+        float[][] r = new float[POINTS][3];
+        for (float[] p : r) java.util.Arrays.fill(p, Float.NaN);
+        float[][] pose = null;
+        if (pose33 != null) {
+            pose = new float[POSE_IDX.length][3];
+            for (int i = 0; i < POSE_IDX.length; i++) {
+                pose[i][0] = pose33[POSE_IDX[i]][0];
+                pose[i][1] = pose33[POSE_IDX[i]][1];
+                r[42 + i][0] = pose[i][0];
+                r[42 + i][1] = pose[i][1];
+                r[42 + i][2] = 0f;
+            }
+        }
+        float[][][] lr = assignHands(hands, pose);
+        for (int h = 0; h < 2; h++) {
+            if (lr[h] == null) continue;
+            for (int i = 0; i < 21; i++) System.arraycopy(lr[h][i], 0, r[h * 21 + i], 0, 3);
+        }
+        for (int i = 0; i < POINTS; i++) {
+            r[i][0] *= aspect;
+            if (i < 42) r[i][2] *= aspect;
+        }
+        return r;
+    }
+
+    /** Gán tay trái/phải theo cổ tay Pose gần nhất; không có Pose thì theo vị trí ngang. @return {trái, phải} */
+    static float[][][] assignHands(List<float[][]> hands, @Nullable float[][] pose11) {
+        float[][][] out = new float[2][][];
+        if (hands.isEmpty()) return out;
+        if (pose11 != null) {
+            float[] lw = pose11[9], rw = pose11[10];
+            if (hands.size() == 1) {
+                float[][] h = hands.get(0);
+                out[dist(h[0], lw) <= dist(h[0], rw) ? 0 : 1] = h;
+                return out;
+            }
+            float[][] a = hands.get(0), b = hands.get(1);
+            boolean ab = dist(a[0], lw) + dist(b[0], rw) <= dist(b[0], lw) + dist(a[0], rw);
+            out[0] = ab ? a : b;
+            out[1] = ab ? b : a;
+            return out;
+        }
+        // Ảnh không lật gương: tay phải người ký nằm bên trái ảnh
+        if (hands.size() == 1) {
+            float[][] h = hands.get(0);
+            out[h[0][0] < 0.5f ? 1 : 0] = h;
+            return out;
+        }
+        float[][] a = hands.get(0), b = hands.get(1);
+        boolean aLeftInImage = a[0][0] <= b[0][0];
+        out[1] = aLeftInImage ? a : b;
+        out[0] = aLeftInImage ? b : a;
+        return out;
+    }
+
+    private static float dist(float[] p, float[] q) {
+        float dx = p[0] - q[0], dy = p[1] - q[1];
+        return (float) Math.sqrt(dx * dx + dy * dy);
+    }
+
+    public static boolean hasHand(float[][] row) {
+        return !Float.isNaN(row[0][0]) || !Float.isNaN(row[21][0]);
+    }}
