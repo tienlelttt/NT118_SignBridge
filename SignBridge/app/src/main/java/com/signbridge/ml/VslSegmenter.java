@@ -1,0 +1,68 @@
+package com.signbridge.ml;
+
+import androidx.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Tách luồng khung hình liên tục thành từng ký hiệu (giống clip trong dữ liệu huấn luyện: bắt đầu khi tay
+ * xuất hiện, kết thúc khi tay hạ xuống/ra khỏi khung, hoặc tay đứng yên đủ lâu sau khi đã ra dấu).
+ */
+public class VslSegmenter {
+    static final int MIN_FRAMES = 8, MAX_FRAMES = 150, END_MISSING = 6, STILL_FRAMES = 18;
+    /** Ngưỡng "đứng yên": dịch chuyển cổ tay mỗi khung, tính theo chiều cao ảnh. */
+    static final float STILL_EPS = 0.006f;
+
+    private final List<float[][]> buf = new ArrayList<>();
+    private int missing, still, active;
+    private float[][] prev;
+
+    /** @return chuỗi khung của một ký hiệu vừa hoàn tất (đã cắt khung trống), hoặc null */
+    @Nullable
+    public List<float[][]> feed(float[][] row) {
+        boolean hand = VslLandmarks.hasHand(row);
+        if (buf.isEmpty() && !hand) return null;
+        buf.add(row);
+        if (hand) {
+            missing = 0;
+            active++;
+            still = prev != null && moved(prev, row) < STILL_EPS ? still + 1 : 0;
+            prev = row;
+        } else {
+            missing++;
+        }
+        boolean end = missing >= END_MISSING || buf.size() >= MAX_FRAMES
+                || (active >= MIN_FRAMES + STILL_FRAMES && still >= STILL_FRAMES);
+        if (!end) return null;
+        List<float[][]> seg = VslLandmarks.trim(buf);
+        if (still >= STILL_FRAMES && missing == 0) seg = seg.subList(0, seg.size() - STILL_FRAMES / 2);
+        boolean ok = active >= MIN_FRAMES;
+        reset();
+        return ok ? new ArrayList<>(seg) : null;
+    }
+
+    /** Đang có ký hiệu dở dang (để giao diện hiện "đang ghi"). */
+    public boolean inProgress() {
+        return active > 0;
+    }
+
+    public float progress() {
+        return Math.min(1f, active / (float) (MIN_FRAMES * 3));
+    }
+
+    public void reset() {
+        buf.clear();
+        missing = still = active = 0;
+        prev = null;
+    }
+
+    private static float moved(float[][] a, float[][] b) {
+        float m = 0;
+        for (int w : new int[]{0, 21}) {
+            if (Float.isNaN(a[w][0]) || Float.isNaN(b[w][0])) continue;
+            m = Math.max(m, Math.abs(a[w][0] - b[w][0]) + Math.abs(a[w][1] - b[w][1]));
+        }
+        return m;
+    }
+}
