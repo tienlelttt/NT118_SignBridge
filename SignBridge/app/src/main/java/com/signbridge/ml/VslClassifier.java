@@ -101,6 +101,10 @@ public class VslClassifier implements Closeable {
         return false;
     }
 
+    public void setCustom(Map<String, float[]> prototypes) {
+        custom = new HashMap<>(prototypes);
+    }
+
     /** @param segment chuỗi khung của một ký hiệu (đã cắt khung trống) */
     public Result classify(List<float[][]> segment, int topK) {
         long t0 = System.nanoTime();
@@ -133,9 +137,40 @@ public class VslClassifier implements Closeable {
         return r;
     }
 
+    /**
+     * Quy cosine (embedding ký hiệu vừa ra dấu vs nguyên mẫu tự dạy) về thang điểm như xác suất: cos 0.4 → 0,
+     * cos 0.65 → 0.7 (= ngưỡng tự nhận), cos ≥ 0.76 → 1. Đo few-shot 5 mẫu trên lớp chưa từng học, người ký lạ
+     * (report_fewshot.json): cos ≥ 0.6 nhận 80% mẫu, đúng 97%; cos ≥ 0.7 nhận 55%, đúng 99%.
+     */
+    static float customScore(float cos) {
+        return Math.max(0f, Math.min(1f, (cos - COS_ZERO) / (COS_AUTO - COS_ZERO) * 0.7f));
+    }
+
     static final float COS_ZERO = 0.4f, COS_AUTO = 0.65f;
+
+    public static float cosine(float[] a, float[] b) {
+        float d = 0, na = 0, nb = 0;
+        for (int i = 0; i < a.length; i++) {
+            d += a[i] * b[i];
+            na += a[i] * a[i];
+            nb += b[i] * b[i];
+        }
+        return (float) (d / Math.sqrt(Math.max(1e-12, na * nb)));
+    }
+
+    /** Trung bình các embedding mẫu rồi chuẩn hoá: nguyên mẫu của một ký hiệu tự dạy. */
+    public static float[] prototype(List<float[]> samples) {
+        float[] p = new float[EMB];
+        for (float[] s : samples) for (int i = 0; i < EMB; i++) p[i] += s[i];
+        float n = 0;
+        for (float x : p) n += x * x;
+        n = (float) Math.sqrt(Math.max(1e-12, n));
+        for (int i = 0; i < EMB; i++) p[i] /= n;
+        return p;
+    }
 
     @Override
     public void close() {
         interpreter.close();
-    }}
+    }
+}
