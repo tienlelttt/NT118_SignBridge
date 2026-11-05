@@ -67,6 +67,38 @@ public final class Account {
         return FirebaseAuth.getInstance().sendPasswordResetEmail(email.trim());
     }
 
+    /** Đăng xuất và xóa bộ nhớ đệm Firestore của tài khoản khỏi máy (máy dùng chung không lộ lịch sử). */
+    public static void signOut() {
+        if (!Cloud.available()) return;
+        FirebaseAuth.getInstance().signOut();
+        Cloud.clearLocalCache();
+    }
+
+    /**
+     * Xóa toàn bộ dữ liệu trên máy chủ rồi xóa tài khoản (yêu cầu của Google Play với app có tạo tài khoản).
+     * Chạy hoàn toàn phía app nên dùng được trên gói Firebase miễn phí (không cần Cloud Functions); rules cho
+     * phép chủ sở hữu xóa. Đọc thẳng máy chủ (không bộ đệm) để không sót tài liệu.
+     */
+    public static Task<Void> deleteAccount() {
+        FirebaseUser u = user();
+        if (u == null) return Tasks.forException(new IllegalStateException("Chưa đăng nhập"));
+        DocumentReference ref = FirebaseFirestore.getInstance().collection("users").document(u.getUid());
+        List<Task<QuerySnapshot>> reads = new ArrayList<>();
+        for (String sub : new String[]{"conversations", "daily", "signs"}) reads.add(ref.collection(sub).get(Source.SERVER));
+        return Tasks.whenAllSuccess(reads).onSuccessTask(snaps -> {
+            List<DocumentReference> docs = new ArrayList<>();
+            for (Object o : snaps) for (DocumentSnapshot d : ((QuerySnapshot) o).getDocuments()) docs.add(d.getReference());
+            docs.add(ref);
+            List<Task<Void>> commits = new ArrayList<>();
+            for (int i = 0; i < docs.size(); i += 450) { // giới hạn 500 thao tác mỗi batch
+                WriteBatch b = FirebaseFirestore.getInstance().batch();
+                for (DocumentReference d : docs.subList(i, Math.min(docs.size(), i + 450))) b.delete(d);
+                commits.add(b.commit());
+            }
+            return Tasks.whenAll(commits);
+        }).onSuccessTask(v -> u.delete()).addOnSuccessListener(v -> signOut());
+    }
+
     // ---------------- Kiểm tra dữ liệu nhập ----------------
 
     /** @return thông báo lỗi hoặc null nếu hợp lệ */
@@ -92,4 +124,24 @@ public final class Account {
         if (s.isEmpty()) return "Nhập tên hiển thị";
         if (s.length() > 40) return "Tên tối đa 40 ký tự";
         return null;
-    }}
+    }
+
+    /** Đổi lỗi Firebase sang tiếng Việt dễ hiểu. */
+    public static String errorText(Exception e) {
+        String code = e instanceof FirebaseAuthException ? ((FirebaseAuthException) e).getErrorCode() : "";
+        switch (code) {
+            case "ERROR_INVALID_EMAIL": return "Email không hợp lệ";
+            case "ERROR_WRONG_PASSWORD":
+            case "ERROR_INVALID_CREDENTIAL":
+            case "ERROR_USER_NOT_FOUND": return "Sai email hoặc mật khẩu";
+            case "ERROR_EMAIL_ALREADY_IN_USE": return "Email này đã có tài khoản – hãy đăng nhập";
+            case "ERROR_WEAK_PASSWORD": return "Mật khẩu quá yếu";
+            case "ERROR_TOO_MANY_REQUESTS": return "Thử quá nhiều lần, hãy đợi ít phút";
+            case "ERROR_USER_DISABLED": return "Tài khoản đã bị khóa";
+            case "ERROR_REQUIRES_RECENT_LOGIN": return "Hãy đăng nhập lại rồi thử lại";
+            default:
+                return e instanceof com.google.firebase.FirebaseNetworkException
+                        ? "Không có kết nối mạng" : "Có lỗi xảy ra, thử lại sau";
+        }
+    }
+}
