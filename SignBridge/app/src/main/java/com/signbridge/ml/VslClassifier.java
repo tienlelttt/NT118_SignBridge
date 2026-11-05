@@ -1,0 +1,141 @@
+package com.signbridge.ml;
+
+import android.content.Context;
+import android.content.res.AssetFileDescriptor;
+
+import org.tensorflow.lite.Interpreter;
+
+import java.io.BufferedReader;
+import java.io.Closeable;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.MappedByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Mô hình nhận dạng ký hiệu VSL theo chuỗi (ml/vsl/train.py): đầu vào 64 khung × 53 điểm × xyz,
+ * đầu ra xác suất các lớp + embedding 256 chiều (dùng cho ký hiệu do người dùng tự dạy).
+ */
+public class VslClassifier implements Closeable {
+    public static final int EMB = 256;
+
+    public static class Candidate {
+        public final String label;
+        public final float score;
+        /** true = lớp đã được đánh giá trên người ký lạ; false = lớp phụ hoặc ký hiệu tự dạy. */
+        public final boolean verified, custom;
+
+        Candidate(String label, float score, boolean verified, boolean custom) {
+            this.label = label;
+            this.score = score;
+            this.verified = verified;
+            this.custom = custom;
+        }
+    }
+
+    public static class Result {
+        public final List<Candidate> top = new ArrayList<>();
+        public float[] embedding;
+        public long inferenceMs;
+        /** Chuỗi khung của ký hiệu vừa phân loại (đã cắt khung trống): dùng cho dữ liệu đóng góp. */
+        public List<float[][]> segment;
+        float[] probs;
+        String[] labels;
+        Map<String, float[]> customSnapshot;
+
+        /** Điểm 0..1 của một nhãn bất kỳ (lớp của mô hình hoặc ký hiệu tự dạy): dùng chấm điểm luyện tập. */
+        public float scoreOf(String label) {
+            for (int i = 0; i < labels.length; i++) if (labels[i].equals(label)) return probs[i];
+            float[] proto = customSnapshot.get(label);
+            return proto != null ? customScore(cosine(embedding, proto)) : 0f;
+        }
+    }
+
+    private final Interpreter interpreter;
+    private final String[] labels;
+    private final boolean[] verified;
+    private final int probsOut, embOut;
+    /** Nguyên mẫu ký hiệu tự dạy: nhãn -> embedding trung bình đã chuẩn hoá. */
+    private volatile Map<String, float[]> custom = new HashMap<>(); // thay nguyên khối: an toàn giữa các luồng
+
+    public VslClassifier(Context c) throws IOException {
+        try (AssetFileDescriptor fd = c.getAssets().openFd("vsl_model.tflite");
+             FileInputStream in = new FileInputStream(fd.getFileDescriptor())) {
+            MappedByteBuffer m = in.getChannel().map(FileChannel.MapMode.READ_ONLY, fd.getStartOffset(),
+                    fd.getDeclaredLength());
+            interpreter = new Interpreter(m, new Interpreter.Options().setNumThreads(2));
+        }
+        List<String> l = new ArrayList<>();
+        List<Boolean> v = new ArrayList<>();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open("vsl_labels.txt"),
+                StandardCharsets.UTF_8))) {
+            for (String line; (line = r.readLine()) != null; ) {
+                if (line.trim().isEmpty()) continue;
+                String[] p = line.split("\t");
+                l.add(p[0]);
+                v.add(p.length > 1 && p[1].trim().equals("1"));
+            }
+        }
+        labels = l.toArray(new String[0]);
+        verified = new boolean[labels.length];
+        for (int i = 0; i < verified.length; i++) verified[i] = v.get(i);
+        int a = interpreter.getOutputTensor(0).shape()[1] == EMB && labels.length != EMB ? 1 : 0;
+        probsOut = a;
+        embOut = 1 - a;
+        if (interpreter.getOutputTensor(probsOut).shape()[1] != labels.length)
+            throw new IOException("vsl_labels.txt không khớp mô hình");
+    }
+
+    public String[] labels() {
+        return labels;
+    }
+
+    public boolean isVerified(String label) {
+        for (int i = 0; i < labels.length; i++) if (labels[i].equals(label)) return verified[i];
+        return false;
+    }
+
+    /** @param segment chuỗi khung của một ký hiệu (đã cắt khung trống) */
+    public Result classify(List<float[][]> segment, int topK) {
+        long t0 = System.nanoTime();
+        float[][][][] in = {VslLandmarks.resample(segment)};
+        float[][] probs = new float[1][labels.length];
+        float[][] emb = new float[1][EMB];
+        Map<Integer, Object> outs = new HashMap<>();
+        outs.put(probsOut, probs);
+        outs.put(embOut, emb);
+        interpreter.runForMultipleInputsOutputs(new Object[]{in}, outs);
+        Result r = new Result();
+        r.embedding = emb[0];
+        r.probs = probs[0];
+        r.labels = labels;
+        Map<String, float[]> customNow = custom;
+        r.customSnapshot = customNow;
+        List<Candidate> all = new ArrayList<>();
+        for (int i = 0; i < labels.length; i++) all.add(new Candidate(labels[i], probs[0][i], verified[i], false));
+        for (Map.Entry<String, float[]> e : customNow.entrySet()) // bản chụp: không đổi giữa chừng
+            all.add(new Candidate(e.getKey(), customScore(cosine(emb[0], e.getValue())), false, true));
+        all.sort((x, y) -> Float.compare(y.score, x.score));
+        for (Candidate cand : all) {
+            if (r.top.size() == topK) break;
+            boolean dup = false;
+            for (Candidate c : r.top) dup |= c.label.equalsIgnoreCase(cand.label);
+            if (!dup) r.top.add(cand);
+        }
+        r.segment = segment;
+        r.inferenceMs = (System.nanoTime() - t0) / 1_000_000;
+        return r;
+    }
+
+    static final float COS_ZERO = 0.4f, COS_AUTO = 0.65f;
+
+    @Override
+    public void close() {
+        interpreter.close();
+    }}
