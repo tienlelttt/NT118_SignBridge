@@ -151,4 +151,101 @@ public final class UserRepository {
             c.due = due != null ? LocalDate.parse(due) : null;
             return c;
         }
-    }}
+    }
+
+    /** Đọc toàn bộ tiến độ (vài trăm tài liệu nhỏ, đọc từ bộ đệm khi offline). */
+    public Task<Progress> loadProgress() {
+        Task<DocumentSnapshot> profile = user().get();
+        Task<com.google.firebase.firestore.QuerySnapshot> daily = col("daily")
+                .whereGreaterThanOrEqualTo("day", LocalDate.now().minusDays(400).toString()).get();
+        Task<com.google.firebase.firestore.QuerySnapshot> signs = col("signs").get();
+        return Tasks.whenAllComplete(profile, daily, signs).continueWith(x -> {
+            Progress p = new Progress();
+            if (profile.isSuccessful() && profile.getResult().exists()) {
+                DocumentSnapshot d = profile.getResult();
+                p.goal = intOf(d.getLong("goal"), Learning.DEFAULT_GOAL);
+                p.practicePasses = intOf(d.getLong("practicePasses"), 0);
+                p.perfectQuizzes = intOf(d.getLong("perfectQuizzes"), 0);
+                p.quizBest = intOf(d.getLong("quizBest"), -1);
+            }
+            if (daily.isSuccessful()) for (DocumentSnapshot d : daily.getResult()) {
+                LocalDate day = LocalDate.parse(d.getId());
+                p.points.put(day, intOf(d.getLong("points"), 0));
+                if (d.getLong("goal") != null) p.goals.put(day, intOf(d.getLong("goal"), p.goal));
+            }
+            if (signs.isSuccessful()) for (DocumentSnapshot d : signs.getResult()) {
+                SignProgress s = new SignProgress();
+                s.box = intOf(d.getLong("box"), 1);
+                s.best = intOf(d.getLong("best"), -1);
+                s.seen = intOf(d.getLong("seen"), 0);
+                s.due = d.getString("due");
+                p.signs.put(d.getId(), s);
+            }
+            if (!profile.isSuccessful() && !daily.isSuccessful()) throw profile.getException();
+            return p;
+        });
+    }
+
+    private static int intOf(Long v, int def) {
+        return v != null ? v.intValue() : def;
+    }
+
+    /** Cộng điểm hôm nay (ghi offline được: không dùng transaction). */
+    public void addPoints(int points, int goal) {
+        Map<String, Object> d = new HashMap<>();
+        String day = LocalDate.now().toString();
+        d.put("day", day);
+        d.put("points", FieldValue.increment(points));
+        d.put("goal", goal);
+        col("daily").document(day).set(d, SetOptions.merge());
+    }
+
+    public void setGoal(int goal) {
+        Map<String, Object> d = new HashMap<>();
+        d.put("goal", goal);
+        user().set(d, SetOptions.merge());
+        Map<String, Object> today = new HashMap<>();
+        String day = LocalDate.now().toString();
+        today.put("day", day);
+        today.put("goal", goal);
+        col("daily").document(day).set(today, SetOptions.merge());
+    }
+
+    /** Ghi kết quả một lần ôn (quiz/luyện tập) theo Leitner. */
+    public void recordReview(String code, SignProgress current, boolean correct, int practiceScore) {
+        Learning.Card next = Learning.review(current != null ? current.card() : new Learning.Card(), correct,
+                LocalDate.now());
+        Map<String, Object> d = new HashMap<>();
+        d.put("box", next.box);
+        d.put("due", next.due.toString());
+        d.put("seen", FieldValue.increment(1));
+        if (practiceScore >= 0 && (current == null || practiceScore > current.best)) d.put("best", practiceScore);
+        col("signs").document(docId(code)).set(d, SetOptions.merge());
+    }
+
+    /** Lần đầu xem một ký hiệu: thêm vào bộ ôn tập (hộp 1, ôn ngày mai). */
+    public void markSeen(String code) {
+        Map<String, Object> d = new HashMap<>();
+        d.put("box", 1);
+        d.put("due", LocalDate.now().plusDays(1).toString());
+        d.put("seen", 1);
+        col("signs").document(docId(code)).set(d);
+    }
+
+    public void incrementCounter(String field) {
+        Map<String, Object> d = new HashMap<>();
+        d.put(field, FieldValue.increment(1));
+        user().set(d, SetOptions.merge());
+    }
+
+    public void setQuizBest(int score) {
+        Map<String, Object> d = new HashMap<>();
+        d.put("quizBest", score);
+        user().set(d, SetOptions.merge());
+    }
+
+    /** Mã tài liệu Firestore không được chứa '/': nhãn ký hiệu được thay khoảng trắng và ký tự lạ. */
+    public static String docId(String code) {
+        return code.trim().replaceAll("[/\\s.#$\\[\\]]+", "_");
+    }
+}
