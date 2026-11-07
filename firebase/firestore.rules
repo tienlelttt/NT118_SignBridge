@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// Mỗi người chỉ đọc/ghi được dữ liệu của chính mình. Mọi trường được kiểm tra kiểu và kích thước,
+// để app bị sửa đổi cũng không ghi được dữ liệu rác hay quá lớn.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function onlyKeys(keys) {
+      return request.resource.data.keys().hasOnly(keys);
+    }
+
+    function intIn(v, lo, hi) {
+      return v is int && v >= lo && v <= hi;
+    }
+
+    function isDay(s) {
+      return s is string && s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    match /users/{uid} {
+      allow read, delete: if signedIn(uid);
+      allow create, update: if signedIn(uid)
+        && onlyKeys(['goal', 'practicePasses', 'perfectQuizzes', 'quizBest'])
+        && (!('goal' in request.resource.data) || request.resource.data.goal in [5, 10, 20])
+        && (!('practicePasses' in request.resource.data) || intIn(request.resource.data.practicePasses, 0, 1000000))
+        && (!('perfectQuizzes' in request.resource.data) || intIn(request.resource.data.perfectQuizzes, 0, 1000000))
+        && (!('quizBest' in request.resource.data) || intIn(request.resource.data.quizBest, -1, 10));
+
+      match /conversations/{cid} {
+        allow read, delete: if signedIn(uid);
+        allow create: if signedIn(uid)
+          && onlyKeys(['title', 'createdAt', 'messages', 'summary'])
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 80
+          && request.resource.data.createdAt is int
+          && request.resource.data.messages is list
+          && request.resource.data.messages.size() > 0 && request.resource.data.messages.size() <= 300
+          && request.resource.data.summary == null;
+        // Chỉ được cập nhật bản tóm tắt; nội dung hội thoại đã lưu là bất biến
+        allow update: if signedIn(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['summary'])
+          && request.resource.data.summary is string && request.resource.data.summary.size() <= 2000;
+      }
+
+      match /daily/{day} {
+        allow read, delete: if signedIn(uid);
+        allow create, update: if signedIn(uid) && isDay(day)
+          && onlyKeys(['day', 'points', 'goal'])
+          && request.resource.data.day == day
+          && (!('points' in request.resource.data) || intIn(request.resource.data.points, 0, 10000))
+          && (!('goal' in request.resource.data) || request.resource.data.goal in [5, 10, 20]);
+      }
+
+      match /signs/{code} {
+        allow read, delete: if signedIn(uid);
+        allow create, update: if signedIn(uid) && code.size() <= 80
+          && onlyKeys(['box', 'due', 'seen', 'best'])
+          && intIn(request.resource.data.box, 1, 5)
+          && isDay(request.resource.data.due)
+          && (!('seen' in request.resource.data) || intIn(request.resource.data.seen, 0, 1000000))
+          && (!('best' in request.resource.data) || intIn(request.resource.data.best, 0, 100));
+      }
+    }
+
+    // Bộ đếm giới hạn tần suất của Cloud Functions: chỉ máy chủ (Admin SDK) truy cập
+    match /rateLimits/{key} {
+      allow read, write: if false;
+    }
+  }
+}
