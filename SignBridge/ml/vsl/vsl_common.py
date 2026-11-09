@@ -106,18 +106,81 @@ class Preprocess(tf.keras.layers.Layer):
         return tf.concat(feats, axis=-1)
 
 
+def eca(x, k=5):
+    c = x.shape[-1]
+    s = tf.keras.layers.GlobalAveragePooling1D()(x)
+    s = tf.keras.layers.Reshape((c, 1))(s)
+    s = tf.keras.layers.Conv1D(1, k, padding="same", use_bias=False, activation="sigmoid")(s)
+    s = tf.keras.layers.Reshape((1, c))(s)
+    return x * s
 
 
+def conv_block(x, dim, k=15, drop=0.2):
+    skip = x
+    x = tf.keras.layers.Dense(dim * 2, activation="swish")(x)
+    x = tf.keras.layers.DepthwiseConv1D(k, padding="same")(x)
+    x = tf.keras.layers.BatchNormalization(momentum=0.95)(x)
+    x = eca(x)
+    x = tf.keras.layers.Dense(dim)(x)
+    x = tf.keras.layers.Dropout(drop, noise_shape=(None, 1, 1))(x)
+    return skip + x
 
 
+def transformer_block(x, dim, heads=4, drop=0.2):
+    y = tf.keras.layers.LayerNormalization()(x)
+    y = tf.keras.layers.MultiHeadAttention(heads, dim // heads, dropout=drop)(y, y)
+    x = x + tf.keras.layers.Dropout(drop)(y)
+    y = tf.keras.layers.LayerNormalization()(x)
+    y = tf.keras.layers.Dense(dim * 2, activation="swish")(y)
+    y = tf.keras.layers.Dense(dim)(y)
+    return x + tf.keras.layers.Dropout(drop)(y)
 
 
+def build_model(n_classes, dim=128, emb=256):
+    inp = tf.keras.Input((T, N_POINTS, 3), name="landmarks")
+    x = Preprocess()(inp)
+    x = tf.keras.layers.Dense(dim, use_bias=False)(x)
+    x = tf.keras.layers.BatchNormalization(momentum=0.95)(x)
+    for _ in range(2):
+        for _ in range(3):
+            x = conv_block(x, dim)
+        x = transformer_block(x, dim)
+    x = tf.keras.layers.Dense(emb, activation="swish")(x)
+    x = tf.keras.layers.GlobalAveragePooling1D()(x)
+    embedding = tf.keras.layers.UnitNormalization(name="embedding")(x)
+    h = tf.keras.layers.Dropout(0.4)(x)
+    probs = tf.keras.layers.Dense(n_classes, activation="softmax", name="probs")(h)
+    # Mô hình huấn luyện chỉ có đầu ra xác suất; mô hình xuất dùng chung trọng số và có thêm embedding
+    return tf.keras.Model(inp, probs), tf.keras.Model(inp, [probs, embedding])
 
 
 # ---------------- Ghép nhiều mô hình (ensemble) ----------------
 # Đã thử TTA lật gương: không cải thiện (train đã tăng cường bằng lật gương) nên không dùng.
 
+def build_deploy(members):
+    """Mô hình phát hành: trung bình xác suất và embedding của các mô hình thành viên (cùng danh sách lớp)."""
+    if len(members) == 1:
+        return members[0]
+    inp = tf.keras.Input((T, N_POINTS, 3), name="landmarks")
+    outs = [m(inp) for m in members]
+    p = tf.keras.layers.Average(name="probs")([o[0] for o in outs])
+    e = tf.keras.layers.UnitNormalization(name="embedding")(tf.keras.layers.Average()([o[1] for o in outs]))
+    return tf.keras.Model(inp, [p, e])
 
 
+class KeepClasses(tf.keras.layers.Layer):
+    """Giữ một phần các lớp (bỏ lớp phụ không tên như mvsl_*) rồi chuẩn hoá lại tổng xác suất = 1."""
+
+    def __init__(self, idx, **kw):
+        super().__init__(**kw)
+        self.idx = [int(i) for i in idx]
+
+    def call(self, p):
+        q = tf.gather(p, self.idx, axis=-1)
+        return q / tf.reduce_sum(q, axis=-1, keepdims=True)
 
 
+def keep_classes(model, idx):
+    inp = tf.keras.Input((T, N_POINTS, 3), name="landmarks")
+    p, e = model(inp)
+    return tf.keras.Model(inp, [KeepClasses(idx, name="probs")(p), e])
