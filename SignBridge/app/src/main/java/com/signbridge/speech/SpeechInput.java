@@ -80,6 +80,17 @@ public class SpeechInput {
         return listening;
     }
 
+    /** Phụ đề liên tục: tự nghe tiếp sau mỗi câu cho tới khi người dùng bấm dừng (bác sĩ giải thích dài). */
+    public void setContinuous(boolean c) {
+        continuous = c;
+    }
+
+    private void restart() {
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            if (continuous && !userStopped && !listening) start();
+        }, 250);
+    }
+
     public void start() {
         userStopped = false;
         if (recognizer == null) {
@@ -94,6 +105,16 @@ public class SpeechInput {
         i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !GeminiClient.get(context).isOnline());
         recognizer.startListening(i);
         setListening(true);
+    }
+
+    public void stop() {
+        userStopped = true;
+        if (recognizer != null && listening) recognizer.stopListening();
+    }
+
+    public void destroy() {
+        userStopped = true;
+        if (recognizer != null) recognizer.destroy();
     }
 
     private void setListening(boolean l) {
@@ -120,4 +141,5 @@ public class SpeechInput {
                 return "Chưa tải gói nhận dạng tiếng Việt offline – hãy bật mạng hoặc tải gói trong Cài đặt";
             default: return "Lỗi nhận dạng giọng nói (" + code + ")";
         }
-    }}
+    }
+}
