@@ -304,8 +304,77 @@ def normalize_xy(seq):
     return (seq[..., :2] - c) / max(sc, 1e-3)
 
 
+def export_refs(model, classes, seqs, labels, frames=32):
+    """Mỗi lớp: mẫu huấn luyện gần tâm embedding nhất (đại diện điển hình) -> vsl_refs.bin cho hình động."""
+    import struct
+    by = defaultdict(list)
+    for s, y in zip(seqs, labels):
+        by[y].append(s)
+    out = bytearray(b"VSLR") + struct.pack(">iiii", 1, len(classes), frames, N_POINTS)
+    for c in classes:
+        cand = by[c]
+        if cand:
+            emb = model.predict(eval_arrays(cand), verbose=0)[1]
+            best = cand[int(np.argmax(emb @ emb.mean(0)))]
+            xy = normalize_xy(best)[np.arange(frames) * len(best) // frames]
+            q = np.where(np.isnan(xy), -128, np.clip(np.round(xy * 32), -127, 127)).astype(np.int8)
+        else:  # chỉ xảy ra với lớp chính thiếu mẫu (đã cảnh báo): app hiện chữ thay cho hình động
+            q = np.full((frames, N_POINTS, 2), -128, np.int8)
+        name = c.replace("_", " ").encode("utf-8")
+        out += struct.pack(">i", len(name)) + name + q.tobytes()
+    with open(os.path.join(ASSETS, "vsl_refs.bin"), "wb") as f:
+        f.write(out)
+    return {"refs_kb": round(len(out) / 1024), "classes": len(classes)}
 
 
+def export(model, classes, core, te_x, te_p, te_s):
+    conv = tf.lite.TFLiteConverter.from_keras_model(model)
+    conv.optimizations = [tf.lite.Optimize.DEFAULT]
+    conv.target_spec.supported_types = [tf.float16]
+    conv.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS]
+    blob = conv.convert()
+    path = os.path.join(ASSETS, "vsl_model.tflite")
+    with open(path, "wb") as f:
+        f.write(blob)
+    with open(os.path.join(ASSETS, "vsl_labels.txt"), "w", encoding="utf-8") as f:
+        for c in classes:  # nhãn \t 1 = đã đánh giá trên người ký lạ (giao thức SI447), 0 = lớp phụ
+            f.write(f"{c.replace('_', ' ')}\t{1 if c in core else 0}\n")
+    interp = tf.lite.Interpreter(model_content=blob)
+    interp.allocate_tensors()
+    inp = interp.get_input_details()[0]
+    outs = {d["name"]: d for d in interp.get_output_details()}
+    probs_out = max(outs.values(), key=lambda d: d["shape"][-1] if d["shape"][-1] != 256 else -1)
+    agree, times, tfl_top = 0, [], []
+    n = min(300, len(te_x))
+    for i in range(n):
+        interp.set_tensor(inp["index"], te_x[i:i + 1])
+        t = time.perf_counter()
+        interp.invoke()
+        times.append((time.perf_counter() - t) * 1000)
+        pr = interp.get_tensor(probs_out["index"])[0]
+        tfl_top.append((int(pr.argmax()), float(pr.max())))
+        agree += int(pr.argmax() == te_p[i].argmax())
+    # Mẫu cho instrumented test trên Android (LiteRT thật + tiền xử lý Java): chuỗi thô -> nhãn TFLite Python
+    dev = os.path.join(HERE, "..", "..", "app", "src", "androidTest", "assets")
+    os.makedirs(dev, exist_ok=True)
+    with open(os.path.join(dev, "vsl_device_fixture.json"), "w", encoding="utf-8") as f:
+        json.dump([{"raw": np.nan_to_num(te_s[i], nan=-999).round(5).tolist(),
+                    "label": classes[tfl_top[i][0]].replace("_", " "), "prob": round(tfl_top[i][1], 4)}
+                   for i in range(min(20, n))], f, ensure_ascii=False)
+    # Bộ mẫu đối chiếu cho unit test Java: chuỗi thô (chưa cắt) -> tensor đã cắt + lấy mẫu lại
+    os.makedirs(TEST_RES, exist_ok=True)
+    fx = []
+    for i in range(3):
+        raw = te_s[i]
+        pad = np.full((3, N_POINTS, 3), np.nan, np.float32)
+        raw_padded = np.concatenate([pad, raw, pad])
+        fx.append({"raw": np.nan_to_num(raw_padded, nan=-999).round(5).tolist(),
+                   "expected": np.nan_to_num(resample(trim(raw_padded)), nan=-999).round(5).tolist()})
+    with open(os.path.join(TEST_RES, "vsl_preprocess_fixture.json"), "w", encoding="utf-8") as f:
+        json.dump(fx, f)
+    return {"tflite_kb": round(len(blob) / 1024), "tflite_vs_keras_agree": f"{agree}/{n}",
+            "latency_ms_pc_median": round(float(np.median(times)), 2),
+            "outputs": {k: v["shape"].tolist() for k, v in outs.items()}, "input": inp["shape"].tolist()}
 
 
 if __name__ == "__main__":
