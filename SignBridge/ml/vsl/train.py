@@ -257,8 +257,51 @@ def main():
         json.dump(report, f, ensure_ascii=False, indent=1)
 
 
+def fewshot_eval(model, data, rows, holdout, rng):
+    """Lớp chưa từng huấn luyện, người ký test: K mẫu làm "dạy", phần còn lại làm truy vấn."""
+    by_cls = defaultdict(list)
+    for r in rows:
+        if r["Meaning"] in holdout:
+            s = load_seq(data, r["ID_video"])
+            if s is not None:
+                by_cls[r["Meaning"]].append((r["Signer"], s))
+    out = {}
+    for k in (1, 3, 5):
+        protos, queries = {}, []
+        for c, items in by_cls.items():
+            if len(items) <= k:
+                continue
+            idx = rng.permutation(len(items))
+            sup = [items[i][1] for i in idx[:k]]
+            protos[c] = model.predict(eval_arrays(sup), verbose=0)[1].mean(0)
+            queries += [(c, items[i][1]) for i in idx[k:]]
+        names = list(protos)
+        P = np.stack([protos[c] / np.linalg.norm(protos[c]) for c in names])
+        E = model.predict(eval_arrays([q[1] for q in queries]), verbose=0)[1]
+        sims = E @ P.T
+        pred = sims.argmax(1)
+        ok = np.array([names[p] == q[0] for p, q in zip(pred, queries)])
+        best = sims.max(1)
+        thr = {}
+        for t in (0.6, 0.7, 0.75, 0.8, 0.85, 0.9):
+            acc = best >= t
+            thr[str(t)] = {"chấp_nhận": float(acc.mean()), "đúng_khi_chấp_nhận": float(ok[acc].mean()) if acc.any() else None}
+        out[f"{k}-shot"] = {"lớp": len(names), "truy_vấn": len(queries), "top1": float(ok.mean()), "ngưỡng": thr}
+    return out
 
 
+def normalize_xy(seq):
+    """Giống Preprocess: tâm = giữa hai vai, 1 đơn vị = bề rộng vai (trung bình các khung thấy vai)."""
+    from vsl_common import SH_L, SH_R
+    sh = seq[:, [SH_L, SH_R], :2]
+    ok = ~np.isnan(sh).any(axis=(1, 2))
+    if ok.any():
+        c = sh[ok].mean(axis=(0, 1))
+        sc = np.linalg.norm(sh[ok, 0] - sh[ok, 1], axis=-1).mean()
+    else:
+        c = np.nanmean(seq[..., :2].reshape(-1, 2), axis=0)
+        sc = 0.3
+    return (seq[..., :2] - c) / max(sc, 1e-3)
 
 
 
