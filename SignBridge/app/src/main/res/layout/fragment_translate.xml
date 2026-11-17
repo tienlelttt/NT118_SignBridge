@@ -29,14 +29,63 @@
 
                 <TextView android:id="@+id/tvSpeechStatus" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="3" android:text="Nhấn micro và nói tiếng Việt" android:textColor="?attr/colorOnPrimaryContainer" android:textSize="15sp" />
 
-                </LinearLayout>
+                <Button android:id="@+id/btnTypeHearing" style="?attr/materialIconButtonFilledTonalStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:contentDescription="Gõ chữ thay vì nói" app:icon="@drawable/ic_edit" />
+
+                <Button android:id="@+id/btnReplay" style="?attr/materialIconButtonFilledTonalStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:contentDescription="Đọc lại" app:icon="@drawable/ic_volume" />
+
+                <com.google.android.material.button.MaterialButton android:id="@+id/fabMic" style="?attr/materialIconButtonFilledStyle" android:layout_width="64dp" android:layout_height="64dp" android:contentDescription="Nói" app:icon="@drawable/ic_mic" app:iconSize="30dp" />
+            </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
     
     <com.google.android.material.card.MaterialCardView android:id="@+id/cardCamera" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginStart="12dp" android:layout_marginTop="10dp" android:layout_marginEnd="12dp" android:layout_weight="1" app:cardBackgroundColor="@color/camera_bg" app:strokeWidth="0dp">
 
-        </com.google.android.material.card.MaterialCardView>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+
+            <androidx.camera.view.PreviewView android:id="@+id/previewView" android:layout_width="match_parent" android:layout_height="match_parent" />
+
+            <com.signbridge.widget.HandOverlayView android:id="@+id/overlay" android:layout_width="match_parent" android:layout_height="match_parent" />
+
+            <LinearLayout android:id="@+id/detectBadge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|start" android:layout_margin="10dp" android:background="@drawable/bg_scrim_pill" android:gravity="center_vertical" android:paddingStart="8dp" android:paddingTop="6dp" android:paddingEnd="12dp" android:paddingBottom="6dp">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator android:id="@+id/stability" android:layout_width="wrap_content" android:layout_height="wrap_content" android:max="100" app:indicatorColor="?attr/colorTertiary" app:indicatorSize="22dp" app:trackColor="#40FFFFFF" app:trackThickness="3dp" />
+
+                <TextView android:id="@+id/tvDetect" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Đưa tay vào khung hình" android:textColor="@color/white" android:textSize="14sp" android:textStyle="bold" />
+            </LinearLayout>
+
+            <Button android:id="@+id/btnFlip" style="?attr/materialIconButtonFilledTonalStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|end" android:layout_margin="6dp" android:contentDescription="Đổi camera" app:icon="@drawable/ic_flip_camera" />
+
+            
+            </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="12dp" android:paddingTop="6dp" android:paddingEnd="12dp" android:paddingBottom="6dp">
+
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup android:id="@+id/chipWords" android:layout_width="wrap_content" android:layout_height="wrap_content" app:singleLine="true" />
+        </HorizontalScrollView>
+
+        <TextView android:id="@+id/tvWordsHint" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="10dp" android:paddingBottom="10dp" android:text="Các ký hiệu nhận diện được sẽ ghép ở đây" android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <TextView android:id="@+id/tvSuggestLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Gợi ý từ" android:textColor="?attr/colorOnSurfaceVariant" android:textSize="12sp" android:textStyle="bold" />
+
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup android:id="@+id/chipSuggest" android:layout_width="wrap_content" android:layout_height="wrap_content" app:chipSpacingHorizontal="6dp" app:singleLine="true" />
+        </HorizontalScrollView>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+
+            <Button android:id="@+id/btnBackspace" style="?attr/materialIconButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="Xóa từ cuối" app:icon="@drawable/ic_backspace" />
+
+            <Button android:id="@+id/btnClear" style="?attr/materialIconButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="Xóa tất cả" app:icon="@drawable/ic_delete" />
+
+            <Button android:id="@+id/btnTypeDeaf" style="?attr/materialIconButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="Gõ chữ để đọc to" app:icon="@drawable/ic_edit" />
+
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnDone" android:layout_width="0dp" android:layout_height="56dp" android:layout_marginStart="8dp" android:layout_weight="1" android:text="Ghép câu &amp; đọc to" android:textSize="16sp" app:icon="@drawable/ic_volume" />
+        </LinearLayout>
     </LinearLayout>
+</LinearLayout>
