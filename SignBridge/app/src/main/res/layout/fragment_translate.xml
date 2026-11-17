@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+
+    
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingStart="20dp" android:paddingTop="8dp" android:paddingEnd="12dp">
+
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Phiên dịch" android:textAppearance="?attr/textAppearanceHeadlineSmall" android:textStyle="bold" />
+
+        <com.google.android.material.chip.Chip android:id="@+id/chipAi" style="@style/Widget.Material3.Chip.Assist" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Offline" app:chipIcon="@drawable/ic_cloud_off" app:chipIconTint="?attr/colorOnSurfaceVariant" />
+
+        <Button android:id="@+id/btnNew" style="?attr/materialIconButtonStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="Hội thoại mới" app:icon="@drawable/ic_add" />
+
+        <Button android:id="@+id/btnSave" style="?attr/materialIconButtonStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="Lưu hội thoại" app:icon="@drawable/ic_save" />
+    </LinearLayout>
+
+    
+    <com.google.android.material.card.MaterialCardView android:id="@+id/cardHearing" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginStart="12dp" android:layout_marginTop="4dp" android:layout_marginEnd="12dp" android:layout_weight="0.85" app:cardBackgroundColor="?attr/colorPrimaryContainer" app:strokeWidth="0dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp">
+
+            <TextView android:id="@+id/tvHearingLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:letterSpacing="0.08" android:text="NGƯỜI NGHE · LỜI NGƯỜI KHIẾM THÍNH" android:textColor="?attr/colorOnPrimaryContainer" android:textSize="11sp" android:textStyle="bold" />
+
+            <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+
+                <TextView android:id="@+id/tvForHearing" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="8dp" android:text="Lời của người khiếm thính sẽ hiện ở đây bằng chữ lớn và được đọc to." android:textColor="?attr/colorOnPrimaryContainer" android:textSize="28sp" android:textStyle="bold" />
+            </ScrollView>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+
+                <TextView android:id="@+id/tvSpeechStatus" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="3" android:text="Nhấn micro và nói tiếng Việt" android:textColor="?attr/colorOnPrimaryContainer" android:textSize="15sp" />
+
+                </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    
+    <com.google.android.material.card.MaterialCardView android:id="@+id/cardCamera" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginStart="12dp" android:layout_marginTop="10dp" android:layout_marginEnd="12dp" android:layout_weight="1" app:cardBackgroundColor="@color/camera_bg" app:strokeWidth="0dp">
+
+        </com.google.android.material.card.MaterialCardView>
+
+    
+    </LinearLayout>
