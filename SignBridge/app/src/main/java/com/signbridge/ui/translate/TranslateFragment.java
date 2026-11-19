@@ -1,0 +1,246 @@
+package com.signbridge.ui.translate;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.StyleSpan;
+import android.text.style.UnderlineSpan;
+import android.view.HapticFeedbackConstants;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
+
+import com.google.android.material.chip.Chip;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
+import com.signbridge.MainActivity;
+import com.signbridge.R;
+import com.signbridge.ai.GeminiClient;
+import com.signbridge.data.Account;
+import com.signbridge.data.DbHelper;
+import com.signbridge.data.Models.Message;
+import com.signbridge.data.SignEntry;
+import com.signbridge.data.SignMatcher;
+import com.signbridge.data.UserRepository;
+import com.signbridge.databinding.FragmentTranslateBinding;
+import com.signbridge.ml.HandTracker;
+import com.signbridge.ml.SignSession;
+import com.signbridge.ml.VslClassifier;
+import com.signbridge.speech.Speaker;
+import com.signbridge.speech.SpeechInput;
+import com.signbridge.ui.AppSettings;
+import com.signbridge.ui.Chips;
+import com.signbridge.ui.Dialogs;
+import com.signbridge.ui.account.AuthGate;
+import com.signbridge.ui.history.SettingsActivity;
+import com.signbridge.widget.SignAnimationView;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Tab Phiên dịch: hội thoại hai chiều trên một điện thoại, không cần đăng nhập.
+ * Chiều 1 (người khiếm thính → người nghe): ký hiệu VSL trước camera (hoặc gõ chữ) → từ → câu → chữ lớn + đọc to.
+ * Chiều 2 (người nghe → người khiếm thính): nói (hoặc gõ) tiếng Việt → phụ đề + hình động ký hiệu VSL.
+ * Hội thoại đang diễn ra được lưu nháp trên máy; lưu vào Nhật ký cần đăng nhập.
+ */
+public class TranslateFragment extends Fragment implements SignSession.Listener, SpeechInput.Listener {
+    private static final long AUTO_FINALIZE_MS = 3500;
+    /**
+     * Tự nhận từ khi mô hình chắc chắn: xác suất ≥ AUTO_ACCEPT và hơn ứng viên thứ hai ≥ AUTO_MARGIN.
+     * Chọn trên tập val người ký lạ (ml/vsl/out/report_bench.json): 0.7 → tự nhận 17% ký hiệu, đúng 91%;
+     * còn lại hiện 3 lựa chọn (top-3 đúng 54%) để người dùng chạm.
+     */
+    static final float AUTO_ACCEPT = 0.7f, AUTO_MARGIN = 0.25f, MIN_CANDIDATE = 0.08f;
+    /** Từ gợi ý mặc định khi chưa có lịch sử dùng: ưu tiên giao tiếp thiết yếu. */
+    private static final List<String> DEFAULT_SUGGEST = Arrays.asList("giúp đỡ", "bác sĩ", "nhà vệ sinh", "nước",
+            "hiểu", "không hiểu", "cấp cứu", "điện thoại", "đau", "mẹ", "bố");
+
+    private FragmentTranslateBinding b;
+    private SignSession session;
+    private SpeechInput speech;
+    private DbHelper db;
+    private GeminiClient ai;
+    private SharedPreferences prefs;
+    private List<SignEntry> words;
+    private List<Message> messages;
+    private final Map<String, SignEntry> byCode = new HashMap<>();
+    private SignMatcher matcher;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable autoFinalize = this::finalizeSentence;
+    private boolean signing, composing, captioning;
+    private List<SignEntry> animEntries = new ArrayList<>();
+    private List<VslClassifier.Candidate> candidates = new ArrayList<>();
+
+    private final ActivityResultLauncher<String> cameraPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) startCamera();
+                else if (b != null) b.tvDetect.setText(deniedForever(Manifest.permission.CAMERA)
+                        ? "Cần quyền camera – chạm để mở Cài đặt" : "Cần quyền camera – chạm để cấp");
+            });
+    private final ActivityResultLauncher<String> micPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) startListening();
+                else if (b != null && deniedForever(Manifest.permission.RECORD_AUDIO))
+                    Snackbar.make(b.getRoot(), "Cần quyền micro để nhận dạng giọng nói", Snackbar.LENGTH_LONG)
+                            .setAction("Mở Cài đặt", v -> AppSettings.open(requireContext())).show();
+                else toast("Cần quyền micro để nhận dạng giọng nói");
+            });
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
+        b = FragmentTranslateBinding.inflate(inflater, container, false);
+        return b.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        db = DbHelper.get(requireContext());
+        ai = GeminiClient.get(requireContext());
+        prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
+        List<SignEntry> all = db.getAllSigns();
+        matcher = new SignMatcher(all);
+        for (SignEntry e : all) byCode.put(e.code, e);
+        MainActivity.Conversation vm = new ViewModelProvider(requireActivity()).get(MainActivity.Conversation.class);
+        vm.restoreDraft(db);
+        messages = vm.messages;
+        words = vm.words;
+        restoreLastLines();
+        speech = new SpeechInput(requireContext(), this);
+
+        applyMode();
+        b.btnMode.setOnClickListener(v -> {
+            prefs.edit().putBoolean("split_mode", !prefs.getBoolean("split_mode", true)).apply();
+            applyMode();
+            toast(prefs.getBoolean("split_mode", true)
+                    ? "Chế độ chia đôi: đặt điện thoại nằm giữa hai người" : "Chế độ cầm tay");
+        });
+        b.btnSave.setOnClickListener(v -> saveConversation());
+        b.btnNew.setOnClickListener(v -> newConversation());
+        b.chipAi.setOnClickListener(v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
+        b.fabMic.setOnClickListener(v -> toggleMic());
+        b.fabMic.setOnLongClickListener(v -> {
+            captioning = !captioning;
+            speech.setContinuous(captioning);
+            toast(captioning ? "Phụ đề liên tục: bật (bấm micro để dừng)" : "Phụ đề liên tục: tắt");
+            if (captioning && !speech.isListening()) toggleMic();
+            return true;
+        });
+        b.btnReplay.setOnClickListener(v -> Speaker.get(requireContext()).speak(b.tvForHearing.getText().toString()));
+        b.btnTypeHearing.setOnClickListener(v -> Dialogs.input(requireContext(), "Người nghe gõ chữ",
+                "Câu muốn nói với người khiếm thính", "", 300, text -> onHearingText(text, true)));
+        b.btnTypeDeaf.setOnClickListener(v -> Dialogs.input(requireContext(), "Gõ chữ để đọc to",
+                "Câu muốn nói với người nghe", "", 300, this::deliverSentence));
+        b.btnFlip.setOnClickListener(v -> {
+            if (session != null) session.switchCamera();
+        });
+        b.btnBackspace.setOnClickListener(v -> {
+            if (!words.isEmpty()) words.remove(words.size() - 1);
+            renderWords();
+        });
+        b.btnClear.setOnClickListener(v -> {
+            words.clear();
+            candidates.clear();
+            renderWords();
+        });
+        b.btnDone.setOnClickListener(v -> finalizeSentence());
+        b.detectBadge.setOnClickListener(v -> {
+            if (hasPermission(Manifest.permission.CAMERA)) return;
+            if (deniedForever(Manifest.permission.CAMERA)) AppSettings.open(requireContext());
+            else cameraPermission.launch(Manifest.permission.CAMERA);
+        });
+        b.cardAnim.setOnClickListener(v -> b.signAnim.restart());
+        b.signAnim.setListener(new SignAnimationView.Listener() {
+            @Override
+            public void onEntryChanged(int i) {
+                if (b != null && i < animEntries.size()) b.tvAnimWord.setText(animEntries.get(i).phrase);
+            }
+
+            @Override
+            public void onFinished() {
+            }
+        });
+        renderWords();
+        if (!hasPermission(Manifest.permission.CAMERA)) cameraPermission.launch(Manifest.permission.CAMERA);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateAiChip();
+        if (hasPermission(Manifest.permission.CAMERA)) startCamera(); // cả khi vừa bật quyền trong Cài đặt rồi quay lại
+        if (Speaker.get(requireContext()).state() == Speaker.State.NO_VIETNAMESE && b != null)
+            Snackbar.make(b.getRoot(), "Máy chưa có giọng đọc tiếng Việt: người nghe sẽ không nghe được lời dịch",
+                    Snackbar.LENGTH_INDEFINITE).setAction("Cài đặt", v -> Speaker.openTtsSettings(requireContext())).show();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        handler.removeCallbacksAndMessages(null);
+        if (session != null) session.close();
+        session = null;
+        speech.destroy();
+        b = null;
+    }
+
+    private boolean hasPermission(String p) {
+        return ContextCompat.checkSelfPermission(requireContext(), p) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Sau một lần từ chối mà Android không còn muốn giải thích nữa = đã ngừng hỏi; chỉ còn cách mở Cài đặt. */
+    private boolean deniedForever(String permission) {
+        return !shouldShowRequestPermissionRationale(permission);
+    }
+
+    private void startCamera() {
+        if (session != null || b == null) return;
+        session = new SignSession(requireContext(), getViewLifecycleOwner(), b.previewView, 3, this);
+        b.tvDetect.setText("Ra dấu trước camera");
+    }
+
+    // ---------------- Chiều 1: Ký hiệu → Chữ/Giọng nói ----------------
+
+    @Override
+    public void onFrame(HandTracker.Result r, float progress) {
+        if (b == null) return;
+        b.overlay.setResult(r, progress > 0);
+        b.stability.setProgressCompat(Math.round(progress * 100), true);
+        if (progress > 0) {
+            if (!signing) {
+                signing = true;
+                handler.removeCallbacks(autoFinalize);
+            }
+            b.tvDetect.setText("Đang ghi ký hiệu…");
+        } else if (!r.hasHand) {
+            b.tvDetect.setText("Ra dấu trước camera");
+            if (signing) {
+                signing = false;
+                if (prefs.getBoolean("auto_finalize", true) && !words.isEmpty() && candidates.isEmpty())
+                    handler.postDelayed(autoFinalize, AUTO_FINALIZE_MS);
+            }
+        }
+    }}
