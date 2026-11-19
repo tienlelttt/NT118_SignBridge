@@ -243,4 +243,32 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                     handler.postDelayed(autoFinalize, AUTO_FINALIZE_MS);
             }
         }
+    }
+
+    @Override
+    public void onSign(VslClassifier.Result res) {
+        if (b == null || res.top.isEmpty()) return;
+        VslClassifier.Candidate top = res.top.get(0);
+        float second = res.top.size() > 1 ? res.top.get(1).score : 0f;
+        boolean sure = (top.verified || top.custom) && top.score >= AUTO_ACCEPT && top.score - second >= AUTO_MARGIN;
+        if (sure) {
+            accept(top.label, top.custom);
+            b.tvDetect.setText(entryFor(top.label, top.custom).phrase + "  " + Math.round(top.score * 100) + "%");
+            return;
+        }
+        candidates = new ArrayList<>();
+        for (VslClassifier.Candidate c : res.top) if (c.score >= MIN_CANDIDATE) candidates.add(c);
+        b.tvDetect.setText(candidates.isEmpty() ? "Chưa nhận ra – hãy ra dấu lại" : "Chọn từ bạn vừa ra dấu");
+        renderWords();
+    }
+
+    private SignEntry entryFor(String label, boolean custom) {
+        SignEntry e = custom ? null : byCode.get(label);
+        if (e == null) {
+            e = new SignEntry();
+            e.code = label;
+            e.phrase = label;
+            e.custom = true;
+        }
+        return e;
     }}
