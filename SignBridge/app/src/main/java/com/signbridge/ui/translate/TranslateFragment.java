@@ -336,4 +336,66 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         b.chipWords.post(() -> {
             if (b != null) ((View) b.chipWords.getParent()).scrollTo(b.chipWords.getWidth(), 0);
         });
+    }
+
+    private void finalizeSentence() {
+        handler.removeCallbacks(autoFinalize);
+        if (b == null || words.isEmpty() || composing) return;
+        // Chụp đúng các từ đang gửi đi: từ người dùng thêm trong lúc AI ghép câu không bị xóa mất
+        List<SignEntry> sent = new ArrayList<>(words);
+        List<String> glosses = new ArrayList<>();
+        for (SignEntry e : sent) glosses.add(e.phrase);
+        if (ai.isReady()) {
+            composing = true;
+            b.btnDone.setEnabled(false);
+            b.btnDone.setText("AI đang ghép câu…");
+            ai.composeSentence(glosses, new GeminiClient.ResultCallback<String>() {
+                @Override
+                public void onResult(String s) {
+                    finish(s.isEmpty() ? localCompose(glosses) : s);
+                }
+
+                @Override
+                public void onError(String m) {
+                    toast(m + " – dùng chế độ offline");
+                    finish(localCompose(glosses));
+                }
+
+                private void finish(String sentence) {
+                    composing = false;
+                    for (SignEntry e : sent) words.remove(e);
+                    if (b != null) b.btnDone.setText("Ghép câu & đọc to");
+                    deliverSentence(sentence);
+                }
+            });
+        } else {
+            words.removeAll(sent);
+            deliverSentence(localCompose(glosses));
+        }
+    }
+
+    /** Ghép câu offline: nối các từ, viết hoa chữ đầu và thêm dấu câu. */
+    public static String localCompose(List<String> glosses) {
+        StringBuilder sb = new StringBuilder();
+        for (String g : glosses) {
+            String w = g.contains(" / ") ? g.substring(0, g.indexOf(" / ")) : g;
+            if (sb.length() > 0) sb.append(' ').append(w.toLowerCase(new Locale("vi")));
+            else sb.append(w.isEmpty() ? w : w.substring(0, 1).toUpperCase(new Locale("vi")) + w.substring(1));
+        }
+        String s = sb.toString().replaceAll("\\s*([?!.])\\s*", "$1 ").trim();
+        return s.matches(".*[?!.]$") ? s : s + ".";
+    }
+
+    /** Lời người khiếm thính (từ ký hiệu hoặc gõ chữ) → chữ lớn cho người nghe + đọc to. */
+    private void deliverSentence(String sentence) {
+        if (b == null || sentence.trim().isEmpty()) return;
+        b.tvForHearing.setText(sentence);
+        b.tvForHearing.setAlpha(0f);
+        b.tvForHearing.animate().alpha(1f).setDuration(300).start();
+        addMessage(new Message(true, sentence));
+        renderWords();
+        if (Speaker.autoSpeak(requireContext())) {
+            if (speech.isListening()) speech.stop(); // không để micro thu lại chính giọng đọc
+            Speaker.get(requireContext()).speak(sentence);
+        }
     }}
