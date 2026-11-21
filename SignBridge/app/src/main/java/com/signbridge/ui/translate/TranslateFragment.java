@@ -398,4 +398,82 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
             if (speech.isListening()) speech.stop(); // không để micro thu lại chính giọng đọc
             Speaker.get(requireContext()).speak(sentence);
         }
+    }
+
+    // ---------------- Chiều 2: Giọng nói/chữ gõ → Chữ/Ký hiệu ----------------
+
+    private void toggleMic() {
+        if (speech.isListening() || captioning) {
+            captioning = false;
+            speech.setContinuous(false);
+            speech.stop();
+            onListening(false);
+            return;
+        }
+        if (hasPermission(Manifest.permission.RECORD_AUDIO)) startListening();
+        else micPermission.launch(Manifest.permission.RECORD_AUDIO);
+    }
+
+    private void startListening() {
+        Speaker.get(requireContext()).stop();
+        speech.start();
+    }
+
+    /** Lời người nghe (nói hoặc gõ) → phụ đề cho người khiếm thính + hình động ký hiệu VSL. */
+    private void onHearingText(String text, boolean typed) {
+        if (b == null) return;
+        b.tvSpeechStatus.setText((typed ? "Đã gõ: “" : "“") + text + "”");
+        b.tvForDeaf.setText(text);
+        b.tvForDeaf.setVisibility(View.VISIBLE);
+        b.tvForDeaf.setAlpha(0.3f);
+        b.tvForDeaf.animate().alpha(1f).setDuration(350).start();
+        b.getRoot().performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); // người khiếm thính "cảm" được có lời mới
+        addMessage(new Message(false, text));
+        if (ai.isReady()) {
+            List<String> vocab = new ArrayList<>(byCode.keySet());
+            ai.extractSigns(text, vocab, new GeminiClient.ResultCallback<List<String>>() {
+                @Override
+                public void onResult(List<String> codes) {
+                    List<SignEntry> list = new ArrayList<>();
+                    for (String c : codes) if (byCode.containsKey(c)) list.add(byCode.get(c));
+                    playSigns(text, list.isEmpty() ? matcher.match(text) : list);
+                }
+
+                @Override
+                public void onError(String m) {
+                    playSigns(text, matcher.match(text));
+                }
+            });
+        } else {
+            playSigns(text, matcher.match(text));
+        }
+    }
+
+    private void playSigns(String text, List<SignEntry> list) {
+        if (b == null) return;
+        // Tô đậm + gạch chân phần câu đã có ký hiệu, để người khiếm thính biết phần nào cần đọc chữ
+        boolean[] cov = SignMatcher.coverage(text, list);
+        SpannableStringBuilder sb = new SpannableStringBuilder();
+        String[] parts = text.split("(?<=[^\\p{L}\\p{N}])|(?=[^\\p{L}\\p{N}])");
+        int w = 0;
+        for (String p : parts) {
+            int start = sb.length();
+            sb.append(p);
+            if (!p.isEmpty() && p.matches("[\\p{L}\\p{N}]+")) {
+                if (w < cov.length && cov[w]) {
+                    sb.setSpan(new UnderlineSpan(), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    sb.setSpan(new StyleSpan(Typeface.BOLD_ITALIC), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
+                w++;
+            }
+        }
+        b.tvForDeaf.setText(sb);
+        animEntries = list;
+        if (list.isEmpty()) {
+            b.cardAnim.setVisibility(View.GONE);
+            return;
+        }
+        b.cardAnim.setVisibility(View.VISIBLE);
+        b.tvAnimWord.setText(list.get(0).phrase);
+        b.signAnim.play(list);
     }}
