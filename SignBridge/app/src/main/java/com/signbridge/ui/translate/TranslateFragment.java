@@ -271,4 +271,69 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
             e.custom = true;
         }
         return e;
+    }
+
+    private void accept(String label, boolean custom) {
+        SignEntry e = entryFor(label, custom);
+        words.add(e);
+        if (!custom) db.recordWordUse(e.code);
+        candidates.clear();
+        b.getRoot().performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        renderWords();
+    }
+
+    private void renderWords() {
+        if (b == null) return;
+        b.chipWords.removeAllViews();
+        for (int i = 0; i < words.size(); i++) {
+            int index = i;
+            Chip c = new Chip(requireContext());
+            c.setText(words.get(i).phrase);
+            c.setTextSize(16);
+            c.setCloseIconVisible(true);
+            c.setCloseIconContentDescription("Xóa " + words.get(i).phrase);
+            c.setChipBackgroundColorResource(R.color.sb_primary_container);
+            c.setTextColor(ContextCompat.getColor(requireContext(), R.color.sb_on_primary_container));
+            c.setOnCloseIconClickListener(v -> {
+                if (index < words.size()) words.remove(index);
+                renderWords();
+            });
+            b.chipWords.addView(c);
+        }
+        b.tvWordsHint.setVisibility(words.isEmpty() ? View.VISIBLE : View.GONE);
+        b.btnDone.setEnabled(!words.isEmpty() && !composing);
+
+        b.chipSuggest.removeAllViews();
+        if (!candidates.isEmpty()) {
+            b.tvSuggestLabel.setText("Bạn vừa ra dấu từ nào?");
+            for (VslClassifier.Candidate cand : candidates) {
+                SignEntry e = entryFor(cand.label, cand.custom);
+                Chip c = Chips.suggestion(b.chipSuggest, e.phrase + " · " + Math.round(cand.score * 100) + "%");
+                c.setOnClickListener(v -> accept(cand.label, cand.custom));
+                b.chipSuggest.addView(c);
+            }
+            Chip none = Chips.suggestion(b.chipSuggest, "Không phải");
+            none.setOnClickListener(v -> {
+                candidates.clear();
+                renderWords();
+            });
+            b.chipSuggest.addView(none);
+        } else {
+            b.tvSuggestLabel.setText("Gợi ý từ (chạm để thêm)");
+            List<String> codes = new ArrayList<>(db.topWords(8));
+            for (String d : DEFAULT_SUGGEST) if (codes.size() < 8 && !codes.contains(d)) codes.add(d);
+            for (String code : codes) {
+                SignEntry e = byCode.get(code);
+                if (e == null) continue;
+                Chip c = Chips.suggestion(b.chipSuggest, e.phrase);
+                c.setOnClickListener(v -> {
+                    handler.removeCallbacks(autoFinalize);
+                    accept(e.code, false);
+                });
+                b.chipSuggest.addView(c);
+            }
+        }
+        b.chipWords.post(() -> {
+            if (b != null) ((View) b.chipWords.getParent()).scrollTo(b.chipWords.getWidth(), 0);
+        });
     }}
