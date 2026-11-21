@@ -74,6 +74,23 @@ public final class Learning {
         public LocalDate due;
     }
 
+    /** Đúng: lên hộp, ôn lại xa hơn. Sai: về hộp 1, ôn lại ngày mai. */
+    public static Card review(Card c, boolean correct, LocalDate today) {
+        Card n = new Card();
+        n.box = correct ? Math.min(MAX_BOX, c.box + 1) : 1;
+        n.due = today.plusDays(INTERVALS[n.box - 1]);
+        return n;
+    }
+
+    public static boolean isDue(Card c, LocalDate today) {
+        return c.due == null || !c.due.isAfter(today);
+    }
+
+    /** Ký hiệu được coi là "đã thuộc" khi lên tới hộp 3 (đã nhớ qua ít nhất 2 lần ôn cách ngày). */
+    public static boolean mastered(Card c) {
+        return c.box >= 3;
+    }
+
     // ---------------- Huy hiệu ----------------
 
     public static class Badge {
@@ -86,4 +103,20 @@ public final class Learning {
             this.detail = detail;
             this.earned = earned;
         }
-    }}
+    }
+
+    public static List<Badge> badges(int bestStreak, int mastered, int practicePasses, int perfectQuizzes) {
+        List<Badge> b = new ArrayList<>();
+        b.add(new Badge("🔥", "Khởi động", "Học 3 ngày liên tiếp", bestStreak >= 3));
+        b.add(new Badge("📅", "Một tuần bền bỉ", "Học 7 ngày liên tiếp", bestStreak >= 7));
+        b.add(new Badge("🏅", "Một tháng kiên trì", "Học 30 ngày liên tiếp", bestStreak >= 30));
+        b.add(new Badge("💯", "Trăm ngày", "Học 100 ngày liên tiếp", bestStreak >= 100));
+        b.add(new Badge("🌱", "Mười ký hiệu", "Thuộc 10 ký hiệu", mastered >= 10));
+        b.add(new Badge("🌳", "Năm mươi ký hiệu", "Thuộc 50 ký hiệu", mastered >= 50));
+        b.add(new Badge("📚", "Hai trăm ký hiệu", "Thuộc 200 ký hiệu", mastered >= 200));
+        b.add(new Badge("📷", "Lần đầu trước camera", "Đạt 1 bài luyện camera", practicePasses >= 1));
+        b.add(new Badge("🎯", "Tay vững", "Đạt 50 bài luyện camera", practicePasses >= 50));
+        b.add(new Badge("🧠", "Quiz hoàn hảo", "Đúng 10/10 một lượt quiz", perfectQuizzes >= 1));
+        return b;
+    }
+}
