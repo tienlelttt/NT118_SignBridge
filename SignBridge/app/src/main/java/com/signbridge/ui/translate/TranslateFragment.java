@@ -222,11 +222,28 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         b.tvDetect.setText("Ra dấu trước camera");
     }
 
+    /** Hiện lại câu cuối của mỗi bên sau khi đổi tab / màn hình bị tạo lại / mở lại app (nháp). */
+    private void restoreLastLines() {
+        for (Message m : messages) {
+            if (m.fromDeaf) {
+                b.tvForHearing.setText(m.text);
+            } else {
+                b.tvForDeaf.setText(m.text);
+                b.tvForDeaf.setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
     private void applyMode() {
         boolean split = prefs.getBoolean("split_mode", true);
         b.cardHearing.setRotation(split ? 180f : 0f);
         b.tvHearingLabel.setText(split ? "NGƯỜI NGHE (PHÍA ĐỐI DIỆN) · LỜI NGƯỜI KHIẾM THÍNH"
                 : "NGƯỜI NGHE · LỜI NGƯỜI KHIẾM THÍNH");
+    }
+
+    private void addMessage(Message m) {
+        messages.add(m);
+        db.addDraft(m);
     }
 
     // ---------------- Chiều 1: Ký hiệu → Chữ/Giọng nói ----------------
@@ -508,4 +525,23 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         b.cardAnim.setVisibility(View.VISIBLE);
         b.tvAnimWord.setText(list.get(0).phrase);
         b.signAnim.play(list);
+    }
+
+    // ---------------- Lưu / bắt đầu hội thoại ----------------
+
+    private void saveConversation() {
+        if (messages.isEmpty()) {
+            Snackbar.make(b.getRoot(), "Chưa có nội dung hội thoại để lưu", Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+        AuthGate.require(this, "Đăng nhập để lưu hội thoại vào Nhật ký (ví dụ lời dặn của bác sĩ) và xem lại trên "
+                + "mọi thiết bị. Phiên dịch vẫn dùng bình thường khi chưa đăng nhập.", () -> {
+            String def = "Hội thoại " + new SimpleDateFormat("HH:mm dd/MM", Locale.getDefault()).format(new Date());
+            Dialogs.input(requireContext(), "Lưu hội thoại (" + messages.size() + " câu)", "Tên hội thoại", def,
+                    UserRepository.MAX_TITLE, title -> {
+                        UserRepository.get().saveConversation(title, new ArrayList<>(messages));
+                        clearConversation();
+                        if (b != null) Snackbar.make(b.getRoot(), "Đã lưu vào Nhật ký", Snackbar.LENGTH_SHORT).show();
+                    });
+        });
     }}
