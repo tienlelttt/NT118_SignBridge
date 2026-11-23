@@ -241,6 +241,14 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                 : "NGƯỜI NGHE · LỜI NGƯỜI KHIẾM THÍNH");
     }
 
+    private void updateAiChip() {
+        boolean ready = ai.isReady();
+        b.chipAi.setText(ready ? "AI trực tuyến" : "Offline");
+        b.chipAi.setChipIconResource(ready ? R.drawable.ic_cloud_done : R.drawable.ic_cloud_off);
+        b.chipAi.setChipIconTint(ContextCompat.getColorStateList(requireContext(),
+                ready ? R.color.sb_secondary : R.color.sb_on_surface_variant));
+    }
+
     private void addMessage(Message m) {
         messages.add(m);
         db.addDraft(m);
@@ -304,6 +312,12 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         candidates.clear();
         b.getRoot().performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
         renderWords();
+    }
+
+    @Override
+    public void onSessionError(String message) {
+        toast(message);
+        if (b != null) b.tvDetect.setText(message);
     }
 
     private void renderWords() {
@@ -527,6 +541,19 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         b.signAnim.play(list);
     }
 
+    @Override
+    public void onError(String message) {
+        if (b != null) b.tvSpeechStatus.setText(message);
+    }
+
+    @Override
+    public void onLevel(float rmsDb) {
+        if (b == null) return;
+        float s = 1f + Math.max(0f, Math.min(10f, rmsDb)) / 40f;
+        b.fabMic.setScaleX(s);
+        b.fabMic.setScaleY(s);
+    }
+
     // ---------------- Lưu / bắt đầu hội thoại ----------------
 
     private void saveConversation() {
@@ -544,4 +571,32 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                         if (b != null) Snackbar.make(b.getRoot(), "Đã lưu vào Nhật ký", Snackbar.LENGTH_SHORT).show();
                     });
         });
-    }}
+    }
+
+    private void newConversation() {
+        if (messages.isEmpty() && words.isEmpty()) return;
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Bắt đầu hội thoại mới?")
+                .setMessage(Account.isSignedIn() ? "Nội dung chưa lưu sẽ bị xóa." : "Nội dung hiện tại sẽ bị xóa (chưa đăng nhập nên không lưu được).")
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Xóa & bắt đầu", (d, w) -> clearConversation())
+                .show();
+    }
+
+    private void clearConversation() {
+        messages.clear();
+        words.clear();
+        candidates.clear();
+        db.clearDraft();
+        if (b == null) return;
+        b.tvForHearing.setText("Lời của người khiếm thính sẽ hiện ở đây bằng chữ lớn và được đọc to.");
+        b.tvForDeaf.setVisibility(View.GONE);
+        b.cardAnim.setVisibility(View.GONE);
+        b.tvSpeechStatus.setText("Nhấn micro và nói tiếng Việt");
+        renderWords();
+    }
+
+    private void toast(String m) {
+        if (getContext() != null) Toast.makeText(getContext(), m, Toast.LENGTH_SHORT).show();
+    }
+}
