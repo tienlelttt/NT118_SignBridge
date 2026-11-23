@@ -222,6 +222,13 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         b.tvDetect.setText("Ra dấu trước camera");
     }
 
+    private void applyMode() {
+        boolean split = prefs.getBoolean("split_mode", true);
+        b.cardHearing.setRotation(split ? 180f : 0f);
+        b.tvHearingLabel.setText(split ? "NGƯỜI NGHE (PHÍA ĐỐI DIỆN) · LỜI NGƯỜI KHIẾM THÍNH"
+                : "NGƯỜI NGHE · LỜI NGƯỜI KHIẾM THÍNH");
+    }
+
     // ---------------- Chiều 1: Ký hiệu → Chữ/Giọng nói ----------------
 
     @Override
@@ -417,6 +424,31 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private void startListening() {
         Speaker.get(requireContext()).stop();
         speech.start();
+    }
+
+    @Override
+    public void onListening(boolean listening) {
+        if (b == null) return;
+        b.fabMic.setIconResource(listening || captioning ? R.drawable.ic_stop : R.drawable.ic_mic);
+        b.fabMic.setContentDescription(listening || captioning ? "Dừng nghe" : "Nói");
+        if (listening) b.tvSpeechStatus.setText(captioning ? "Phụ đề liên tục… nói tiếng Việt" : "Đang nghe… hãy nói tiếng Việt");
+        else {
+            b.fabMic.setScaleX(1f);
+            b.fabMic.setScaleY(1f);
+        }
+    }
+
+    @Override
+    public void onPartial(String text) {
+        if (b == null) return;
+        b.tvSpeechStatus.setText(text);
+        b.tvForDeaf.setText(text); // người khiếm thính đọc được ngay khi người nghe đang nói
+        b.tvForDeaf.setVisibility(View.VISIBLE);
+    }
+
+    @Override
+    public void onFinal(String text) {
+        onHearingText(text, false);
     }
 
     /** Lời người nghe (nói hoặc gõ) → phụ đề cho người khiếm thính + hình động ký hiệu VSL. */
