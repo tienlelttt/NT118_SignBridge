@@ -83,6 +83,42 @@ public class QuickCardsFragment extends Fragment {
         adapter.notifyDataSetChanged();
     }
 
+    /** Thêm (card = null) hoặc sửa một thẻ. Câu bắt buộc 1–200 ký tự. */
+    private void showCardDialog(@Nullable QuickCard card) {
+        DialogAddCardBinding d = DialogAddCardBinding.inflate(getLayoutInflater());
+        String selected = card != null ? card.category : category.equals(ALL) ? Topics.DAILY : category;
+        for (String c : Topics.CARDS) {
+            Chip chip = Chips.filter(d.chipGroup, c);
+            chip.setChecked(c.equals(selected));
+            d.chipGroup.addView(chip);
+        }
+        if (card != null) {
+            d.etText.setText(card.text);
+            d.etEmoji.setText(card.emoji);
+        }
+        androidx.appcompat.app.AlertDialog dlg = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(card == null ? "Thêm câu nhanh" : "Sửa câu nhanh")
+                .setView(d.getRoot())
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton(card == null ? "Thêm" : "Lưu", null)
+                .create();
+        dlg.setOnShowListener(x -> dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String text = d.etText.getText() == null ? "" : d.etText.getText().toString().trim();
+            if (text.isEmpty() || text.length() > 200) {
+                d.etText.setError(text.isEmpty() ? "Nhập nội dung câu" : "Tối đa 200 ký tự");
+                return;
+            }
+            Chip checked = d.chipGroup.findViewById(d.chipGroup.getCheckedChipId());
+            String cat = checked != null ? checked.getText().toString() : Topics.DAILY;
+            String emoji = d.etEmoji.getText() == null ? "" : d.etEmoji.getText().toString().trim();
+            if (card == null) db.addCard(text, cat, emoji.isEmpty() ? "💬" : emoji);
+            else db.updateCard(card.id, text, cat, emoji.isEmpty() ? "💬" : emoji);
+            dlg.dismiss();
+            reload();
+        }));
+        dlg.show();
+    }
+
     private class Adapter extends RecyclerView.Adapter<Adapter.Holder> {
         class Holder extends RecyclerView.ViewHolder {
             final ItemQuickCardBinding v;
@@ -135,4 +171,5 @@ public class QuickCardsFragment extends Fragment {
         public int getItemCount() {
             return shown.size();
         }
-    }}
+    }
+}
