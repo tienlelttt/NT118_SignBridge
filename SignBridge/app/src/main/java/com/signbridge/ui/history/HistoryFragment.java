@@ -1,0 +1,167 @@
+package com.signbridge.ui.history;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.firebase.auth.FirebaseUser;
+import com.signbridge.data.Account;
+import com.signbridge.data.Models.Conversation;
+import com.signbridge.data.UserRepository;
+import com.signbridge.databinding.FragmentHistoryBinding;
+import com.signbridge.databinding.ItemConversationBinding;
+import com.signbridge.ui.account.LoginActivity;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/** Tab Nhật ký & Hồ sơ: tài khoản, thẻ khẩn cấp (luôn trên máy), cài đặt, hội thoại đã lưu (cần đăng nhập). */
+public class HistoryFragment extends Fragment {
+    private FragmentHistoryBinding b;
+    private List<Conversation> items = new ArrayList<>();
+    private final Adapter adapter = new Adapter();
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
+        b = FragmentHistoryBinding.inflate(inflater, container, false);
+        return b.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        b.recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        b.recycler.setAdapter(adapter);
+        b.btnEditEmergency.setOnClickListener(v -> startActivity(EmergencyActivity.intent(requireContext(), true)));
+        b.btnShowEmergency.setOnClickListener(v -> startActivity(EmergencyActivity.intent(requireContext(), false)));
+        b.cardSettings.setOnClickListener(v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
+        b.btnAccount.setOnClickListener(v -> {
+            if (Account.isSignedIn()) accountMenu();
+            else startActivity(LoginActivity.intent(requireContext()));
+        });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        String summary = EmergencyActivity.summary(requireContext());
+        b.tvEmergency.setText(summary.isEmpty()
+                ? "Chưa có thông tin. Nhấn ✎ để thêm họ tên, nhóm máu, dị ứng và người liên hệ khẩn cấp." : summary);
+        renderAccount();
+        load();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        b = null;
+    }
+
+    private void renderAccount() {
+        FirebaseUser u = Account.user();
+        String name = Account.displayName();
+        b.tvAccountAvatar.setText(u == null ? "?" : name.substring(0, name.offsetByCodePoints(0, 1)).toUpperCase(Locale.getDefault()));
+        b.tvAccountName.setText(u == null ? "Chưa đăng nhập" : name);
+        b.tvAccountSub.setText(u == null ? "Đăng nhập để lưu lịch sử hội thoại và tiến độ học" : u.getEmail());
+        b.btnAccount.setText(u == null ? "Đăng nhập" : "Tài khoản");
+    }
+
+    private void load() {
+        if (!Account.isSignedIn()) {
+            items = new ArrayList<>();
+            adapter.notifyDataSetChanged();
+            b.emptyState.setVisibility(View.VISIBLE);
+            b.tvEmptyText.setText("Lịch sử hội thoại chỉ được lưu khi bạn đăng nhập.\nPhiên dịch vẫn dùng bình thường khi chưa đăng nhập.");
+            return;
+        }
+        b.tvEmptyText.setText("Chưa có hội thoại nào.\nNhấn biểu tượng lưu ở tab Phiên dịch để giữ lại những cuộc trò chuyện quan trọng.");
+        UserRepository.get().listConversations().addOnCompleteListener(t -> {
+            if (b == null) return;
+            items = t.isSuccessful() ? t.getResult() : new ArrayList<>();
+            if (!t.isSuccessful()) Toast.makeText(requireContext(), "Không tải được lịch sử", Toast.LENGTH_SHORT).show();
+            adapter.notifyDataSetChanged();
+            b.emptyState.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+        });
+    }
+
+    private void accountMenu() {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(Account.displayName())
+                .setItems(new String[]{"Đăng xuất", "Xóa tài khoản và toàn bộ dữ liệu"}, (d, which) -> {
+                    if (which == 0) {
+                        Account.signOut();
+                        renderAccount();
+                        load();
+                    } else confirmDelete();
+                })
+                .setNegativeButton("Đóng", null)
+                .show();
+    }
+
+    private void confirmDelete() {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Xóa tài khoản?")
+                .setMessage("Toàn bộ hội thoại đã lưu, chuỗi ngày học và tiến độ ôn tập trên máy chủ sẽ bị xóa vĩnh viễn, "
+                        + "không thể khôi phục. Thẻ khẩn cấp và câu nhanh trên máy này vẫn giữ nguyên.")
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Xóa vĩnh viễn", (d, w) -> Account.deleteAccount().addOnCompleteListener(t -> {
+                    if (getContext() == null) return;
+                    Toast.makeText(getContext(), t.isSuccessful() ? "Đã xóa tài khoản"
+                            : "Chưa xóa được: " + Account.errorText(t.getException()), Toast.LENGTH_LONG).show();
+                    if (b != null) {
+                        renderAccount();
+                        load();
+                    }
+                }))
+                .show();
+    }
+
+    private class Adapter extends RecyclerView.Adapter<Adapter.Holder> {
+        private final SimpleDateFormat fmt = new SimpleDateFormat("HH:mm · dd/MM/yyyy", Locale.getDefault());
+
+        class Holder extends RecyclerView.ViewHolder {
+            final ItemConversationBinding v;
+
+            Holder(ItemConversationBinding v) {
+                super(v.getRoot());
+                this.v = v;
+            }
+        }
+
+        @NonNull
+        @Override
+        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+            return new Holder(ItemConversationBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull Holder h, int pos) {
+            Conversation c = items.get(pos);
+            // Cắt theo code point: tiêu đề bắt đầu bằng emoji không bị vỡ ký tự
+            h.v.tvAvatar.setText(c.title.isEmpty() ? "?"
+                    : c.title.substring(0, c.title.offsetByCodePoints(0, 1)).toUpperCase(Locale.getDefault()));
+            h.v.tvTitle.setText(c.title);
+            h.v.tvPreview.setText(c.summary != null ? c.summary.replace('\n', ' ') : c.preview);
+            h.v.tvMeta.setText(fmt.format(new Date(c.createdAt)) + " · " + c.messageCount + " câu"
+                    + (c.summary != null ? " · đã tóm tắt AI" : ""));
+            h.v.card.setOnClickListener(v -> startActivity(ConversationActivity.intent(requireContext(), c.id)));
+        }
+
+        @Override
+        public int getItemCount() {
+            return items.size();
+        }
+    }
+}
