@@ -61,6 +61,12 @@ public class QuickCardsFragment extends Fragment {
         }
         b.fabAdd.setOnClickListener(v -> showCardDialog(null));
         b.cardSos.setOnClickListener(v -> startActivity(com.signbridge.ui.history.EmergencyActivity.intent(requireContext(), false)));
+        b.btnRestore.setOnClickListener(v -> {
+            int n = db.restoreDefaultCards();
+            reload();
+            android.widget.Toast.makeText(requireContext(), n == 0 ? "Các thẻ mặc định vẫn còn đủ"
+                    : "Đã khôi phục " + n + " thẻ mặc định", android.widget.Toast.LENGTH_SHORT).show();
+        });
         b.recycler.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
