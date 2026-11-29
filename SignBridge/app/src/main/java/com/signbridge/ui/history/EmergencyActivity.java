@@ -37,6 +37,64 @@ public class EmergencyActivity extends AppCompatActivity {
     private SharedPreferences prefs;
     private final TextInputEditText[] inputs = new TextInputEditText[FIELDS.length];
 
+    public static Intent intent(Context c, boolean edit) {
+        return new Intent(c, EmergencyActivity.class).putExtra(EXTRA_EDIT, edit);
+    }
+
+    /** Tóm tắt nhiều dòng "Nhãn: giá trị" của các trường đã điền. */
+    public static String summary(Context c) {
+        SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(c);
+        StringBuilder sb = new StringBuilder();
+        for (Object[] f : FIELDS) {
+            String v = p.getString((String) f[0], "").trim();
+            if (v.isEmpty()) continue;
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(f[1]).append(": ").append(v);
+        }
+        return sb.toString();
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        b = ActivityEmergencyBinding.inflate(getLayoutInflater());
+        setContentView(b.getRoot());
+        prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        b.toolbar.setNavigationOnClickListener(v -> finish());
+        buildForm();
+        if (getIntent().getBooleanExtra(EXTRA_EDIT, false) || summary(this).isEmpty()) showEdit();
+        else showView();
+    }
+
+    private void buildForm() {
+        int gap = (int) (10 * getResources().getDisplayMetrics().density);
+        for (int i = 0; i < FIELDS.length; i++) {
+            TextInputLayout til = new TextInputLayout(this, null,
+                    com.google.android.material.R.attr.textInputOutlinedStyle);
+            til.setHint((String) FIELDS[i][1]);
+            TextInputEditText et = new TextInputEditText(til.getContext());
+            int flags = (int) FIELDS[i][2];
+            boolean numeric = flags == InputType.TYPE_CLASS_NUMBER || flags == InputType.TYPE_CLASS_PHONE;
+            et.setInputType(numeric ? flags : InputType.TYPE_CLASS_TEXT | flags);
+            et.setText(prefs.getString((String) FIELDS[i][0], ""));
+            til.addView(et);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = gap;
+            b.form.addView(til, i, lp);
+            inputs[i] = et;
+        }
+        b.btnSave.setOnClickListener(v -> {
+            if (!validate()) return;
+            SharedPreferences.Editor e = prefs.edit();
+            for (int i = 0; i < FIELDS.length; i++)
+                e.putString((String) FIELDS[i][0], inputs[i].getText() == null ? "" : inputs[i].getText().toString().trim());
+            e.apply();
+            Toast.makeText(this, "Đã lưu thẻ khẩn cấp", Toast.LENGTH_SHORT).show();
+            showView();
+        });
+    }
+
     /** Kiểm tra dữ liệu nhập: thông tin này được đọc cho nhân viên y tế nên phải đúng định dạng. */
     private boolean validate() {
         boolean ok = true;
@@ -71,4 +129,22 @@ public class EmergencyActivity extends AppCompatActivity {
             default:
                 return null;
         }
+    }
+
+    private void showEdit() {
+        b.toolbar.setTitle("Sửa thẻ khẩn cấp");
+        b.viewMode.setVisibility(View.GONE);
+        b.editMode.setVisibility(View.VISIBLE);
+    }
+
+    private void showView() {
+        String info = summary(this);
+        b.toolbar.setTitle("Thẻ khẩn cấp");
+        b.editMode.setVisibility(View.GONE);
+        b.viewMode.setVisibility(View.VISIBLE);
+        b.tvInfo.setText(info);
+        String phone = prefs.getString("em_contact_phone", "").trim();
+        b.btnSpeakInfo.setOnClickListener(v -> Speaker.get(this).speak(
+                "Tôi là người khiếm thính. " + info.replace('\n', '.')));
+        // Mở app nhắn tin với nội dung soạn sẵn: người dùng tự bấm gửi (không cần quyền SMS)
     }}
