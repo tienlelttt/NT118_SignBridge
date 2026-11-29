@@ -131,6 +131,10 @@ public class EmergencyActivity extends AppCompatActivity {
         }
     }
 
+    private void dial(String number) {
+        startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)));
+    }
+
     private void showEdit() {
         b.toolbar.setTitle("Sửa thẻ khẩn cấp");
         b.viewMode.setVisibility(View.GONE);
@@ -144,7 +148,17 @@ public class EmergencyActivity extends AppCompatActivity {
         b.viewMode.setVisibility(View.VISIBLE);
         b.tvInfo.setText(info);
         String phone = prefs.getString("em_contact_phone", "").trim();
+        b.btnCall.setEnabled(!phone.isEmpty());
+        b.btnCall.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null))));
         b.btnSpeakInfo.setOnClickListener(v -> Speaker.get(this).speak(
                 "Tôi là người khiếm thính. " + info.replace('\n', '.')));
+        b.btn115.setOnClickListener(v -> dial("115"));
+        b.btn114.setOnClickListener(v -> dial("114"));
+        b.btn113.setOnClickListener(v -> dial("113"));
+        b.btnSms.setEnabled(!phone.isEmpty());
         // Mở app nhắn tin với nội dung soạn sẵn: người dùng tự bấm gửi (không cần quyền SMS)
-    }}
+        b.btnSms.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + phone))
+                .putExtra("sms_body", "KHẨN CẤP: Tôi cần giúp đỡ. Tôi là người khiếm thính, không gọi điện được. "
+                        + "Hãy nhắn tin lại hoặc đến chỗ tôi.\n" + info)));
+    }
+}
