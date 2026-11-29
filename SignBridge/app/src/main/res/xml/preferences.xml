@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="Học mỗi ngày" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="reminder_on"
+            app:summary="Nhắc học nếu hôm nay chưa đạt mục tiêu (giữ chuỗi ngày học)"
+            app:title="Nhắc học hằng ngày" />
+        <ListPreference
+            app:defaultValue="20"
+            app:dependency="reminder_on"
+            app:entries="@array/reminder_hour_entries"
+            app:entryValues="@array/reminder_hour_values"
+            app:iconSpaceReserved="false"
+            app:key="reminder_hour"
+            app:negativeButtonText="Hủy"
+            app:title="Giờ nhắc"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:key="cat_ai" app:title="AI trực tuyến (tùy chọn)" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="ai_enabled"
+            app:summary="Ghép câu tự nhiên hơn, chọn ký hiệu sát nghĩa hơn, tóm tắt hội thoại. Nội dung được gửi lên máy chủ AI; tắt thì mọi chức năng vẫn chạy offline."
+            app:title="Dùng AI khi có Internet" />
+        <EditTextPreference
+            app:negativeButtonText="Hủy"
+            app:positiveButtonText="Lưu"
+            app:dependency="ai_enabled"
+            app:iconSpaceReserved="false"
+            app:key="gemini_key"
+            app:title="Gemini API key (chỉ bản phát triển)" />
+        <EditTextPreference
+            app:negativeButtonText="Hủy"
+            app:positiveButtonText="Lưu"
+            app:defaultValue="gemini-flash-lite-latest"
+            app:dependency="ai_enabled"
+            app:iconSpaceReserved="false"
+            app:key="gemini_model"
+            app:title="Mô hình (chỉ bản phát triển)"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            app:dependency="ai_enabled"
+            app:iconSpaceReserved="false"
+            app:key="test_ai"
+            app:summary="Gửi một yêu cầu thử tới Gemini"
+            app:title="Kiểm tra kết nối AI" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Giọng đọc (Text-to-Speech)" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="auto_speak"
+            app:summary="Đọc to câu đã dịch từ ký hiệu"
+            app:title="Tự động đọc to" />
+        <SeekBarPreference
+            android:max="200"
+            app:defaultValue="100"
+            app:iconSpaceReserved="false"
+            app:key="tts_rate"
+            app:min="50"
+            app:showSeekBarValue="true"
+            app:title="Tốc độ đọc (%)" />
+        <SeekBarPreference
+            android:max="200"
+            app:defaultValue="100"
+            app:iconSpaceReserved="false"
+            app:key="tts_pitch"
+            app:min="50"
+            app:showSeekBarValue="true"
+            app:title="Cao độ giọng (%)" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="test_voice"
+            app:summary="Xin chào, tôi là SignBridge"
+            app:title="Nghe thử" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Nhận diện ký hiệu" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="auto_finalize"
+            app:summary="Hạ tay 3,5 giây sau ký hiệu cuối để ghép câu và đọc to"
+            app:title="Tự ghép câu khi hạ tay" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Đóng góp dữ liệu (giúp nhận dạng chính xác hơn)" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="contribute_data"
+            app:summary="Lưu toạ độ khung xương khi luyện tập / dạy ký hiệu (không có hình ảnh) để gửi nhóm phát triển"
+            app:title="Đóng góp mẫu ký hiệu" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="export_contrib"
+            app:title="Gửi dữ liệu đã đóng góp" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="clear_contrib"
+            app:summary="Xóa toàn bộ mẫu đã lưu trên máy"
+            app:title="Xóa dữ liệu đóng góp" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Bảo mật" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="lock_history"
+            app:summary="Yêu cầu vân tay / khuôn mặt / mã PIN khi mở tab Nhật ký"
+            app:title="Khóa Nhật ký" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Giao diện" app:iconSpaceReserved="false">
+        <ListPreference
+            app:negativeButtonText="Hủy"
+            app:defaultValue="system"
+            app:entries="@array/theme_entries"
+            app:entryValues="@array/theme_values"
+            app:iconSpaceReserved="false"
+            app:key="theme"
+            app:title="Chủ đề màu"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Thông tin" app:iconSpaceReserved="false">
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="about"
+            app:summary="Đồ án NT118 · AI trên máy: MediaPipe + LiteRT · Dữ liệu ký hiệu: VieSign-10K (CC BY 4.0)"
+            app:title="SignBridge" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="privacy"
+            app:summary="Dữ liệu nào ở trên máy, dữ liệu nào lên máy chủ"
+            app:title="Chính sách quyền riêng tư" />
+    </PreferenceCategory>
+</PreferenceScreen>
