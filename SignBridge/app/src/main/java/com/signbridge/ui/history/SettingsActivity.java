@@ -42,6 +42,54 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     public static class Prefs extends PreferenceFragmentCompat {
+        private void setupContribution() {
+            com.signbridge.data.DbHelper db = com.signbridge.data.DbHelper.get(requireContext());
+            Preference export = findPreference("export_contrib"), clear = findPreference("clear_contrib");
+            Runnable refresh = () -> {
+                int n = db.countContributions();
+                if (export != null) {
+                    export.setSummary(n == 0 ? "Chưa có mẫu nào" : n + " mẫu · gửi file .json.gz qua email, Zalo, Drive…");
+                    export.setEnabled(n > 0);
+                }
+                if (clear != null) clear.setEnabled(n > 0);
+            };
+            refresh.run();
+            SwitchPreferenceCompat on = findPreference(com.signbridge.data.Contribution.PREF);
+            if (on != null) on.setOnPreferenceChangeListener((p, v) -> {
+                if (!(Boolean) v) return true;
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("Đóng góp mẫu ký hiệu?")
+                        .setMessage("Khi luyện tập hoặc dạy ký hiệu mới, app lưu toạ độ khung xương bàn tay và thân "
+                                + "(không lưu hình ảnh, không gắn tài khoản, chỉ có mã ẩn danh của máy). Dữ liệu chỉ rời "
+                                + "máy khi bạn bấm \"Gửi dữ liệu\". Nhóm phát triển dùng để huấn luyện lại mô hình "
+                                + "nhận dạng. Bạn có thể xóa bất cứ lúc nào.")
+                        .setNegativeButton("Không", null)
+                        .setPositiveButton("Đồng ý", (d, w) -> on.setChecked(true))
+                        .show();
+                return false;
+            });
+            if (export != null) export.setOnPreferenceClickListener(p -> {
+                try {
+                    startActivity(com.signbridge.data.Contribution.exportIntent(requireContext()));
+                } catch (java.io.IOException e) {
+                    Toast.makeText(requireContext(), "Không xuất được dữ liệu", Toast.LENGTH_LONG).show();
+                }
+                return true;
+            });
+            if (clear != null) clear.setOnPreferenceClickListener(p -> {
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("Xóa dữ liệu đóng góp?")
+                        .setMessage("Xóa vĩnh viễn " + db.countContributions() + " mẫu trên máy này (file đã gửi đi không bị ảnh hưởng).")
+                        .setNegativeButton("Hủy", null)
+                        .setPositiveButton("Xóa", (d, w) -> {
+                            db.clearContributions();
+                            refresh.run();
+                        })
+                        .show();
+                return true;
+            });
+        }
+
         private final ActivityResultLauncher<String> notifPermission = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(), granted -> {
                     SwitchPreferenceCompat p = findPreference("reminder_on");
@@ -131,6 +179,21 @@ public class SettingsActivity extends AppCompatActivity {
                 Reminders.schedule(requireContext());
                 return true;
             });
+
+            SwitchPreferenceCompat lock = findPreference("lock_history");
+            if (lock != null) lock.setOnPreferenceChangeListener((p, v) -> {
+                if (!(Boolean) v) return true;
+                int can = BiometricManager.from(requireContext()).canAuthenticate(
+                        BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+                if (can != BiometricManager.BIOMETRIC_SUCCESS) {
+                    Toast.makeText(requireContext(), "Hãy đặt khóa màn hình (vân tay hoặc mã PIN) cho điện thoại trước",
+                            Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                return true;
+            });
+
+            setupContribution();
 
             Preference theme = findPreference("theme");
             if (theme != null) theme.setOnPreferenceChangeListener((p, v) -> {
