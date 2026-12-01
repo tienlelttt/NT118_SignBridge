@@ -1,0 +1,37 @@
+CHÍNH SÁCH QUYỀN RIÊNG TƯ – SIGNBRIDGE
+Cập nhật: 18/11/2026
+
+1. Dữ liệu xử lý ngay trên điện thoại (không gửi đi)
+• Hình ảnh camera: chỉ dùng để nhận dạng ký hiệu tay ngay trên máy (MediaPipe + TensorFlow Lite). Ứng dụng không lưu, không ghi hình và không gửi hình ảnh đi đâu.
+• Âm thanh micro: được chuyển thành chữ bởi dịch vụ nhận dạng giọng nói của hệ điều hành Android (có thể dùng máy chủ của Google tùy thiết lập máy). SignBridge không lưu bản ghi âm.
+• Thẻ thông tin khẩn cấp (họ tên, nhóm máu, dị ứng, bệnh nền, người liên hệ): chỉ lưu trên máy này, không đồng bộ lên máy chủ.
+• Câu nhanh tự tạo, ký hiệu tự dạy, hội thoại đang diễn ra (bản nháp): chỉ lưu trên máy này.
+
+2. Dữ liệu lưu trên máy chủ (chỉ khi bạn đăng nhập)
+• Tài khoản: email, tên hiển thị, mật khẩu (được Firebase Authentication mã hóa, chúng tôi không đọc được).
+• Hội thoại bạn chủ động bấm "Lưu" và bản tóm tắt AI của hội thoại đó.
+• Tiến độ học: điểm theo ngày, chuỗi ngày học, kết quả ôn tập từng ký hiệu, điểm quiz/luyện tập.
+Dữ liệu được lưu trên Google Cloud Firestore, mã hóa khi truyền và khi lưu trữ. Quy tắc bảo mật chỉ cho phép chính tài khoản của bạn đọc và ghi.
+
+3. AI trực tuyến (tùy chọn, tắt mặc định cho tới khi bạn đồng ý)
+Khi bạn bật và đồng ý, nội dung cần xử lý (danh sách từ ký hiệu, câu vừa nói, hoặc hội thoại cần tóm tắt) được gửi tới máy chủ của SignBridge rồi tới Google Gemini để ghép câu, chọn ký hiệu hoặc tóm tắt. Thẻ khẩn cấp không bao giờ được gửi. Khi tắt AI, mọi chức năng phiên dịch vẫn chạy offline.
+
+3b. Đóng góp dữ liệu ký hiệu (tùy chọn, tắt mặc định)
+Nếu bạn bật "Đóng góp mẫu ký hiệu" trong Cài đặt, khi luyện tập hoặc dạy ký hiệu mới app lưu trên máy toạ độ khung xương bàn tay và thân (không có hình ảnh, không gắn tài khoản, chỉ kèm một mã ẩn danh ngẫu nhiên của lượt cài). Dữ liệu chỉ rời máy khi bạn tự bấm "Gửi dữ liệu đã đóng góp" và chọn nơi gửi. Nhóm phát triển dùng dữ liệu này để huấn luyện lại mô hình nhận dạng. Bạn có thể xóa dữ liệu trên máy bất cứ lúc nào; để xóa dữ liệu đã gửi, liên hệ nhóm phát triển kèm mã ẩn danh trong tên file.
+
+4. Không quảng cáo, không bán dữ liệu
+SignBridge không hiển thị quảng cáo, không chia sẻ hay bán dữ liệu cá nhân cho bên thứ ba. Báo cáo lỗi (Firebase Crashlytics) chỉ chứa thông tin kỹ thuật về lỗi, không chứa nội dung hội thoại.
+
+5. Quyền của bạn
+• Xóa từng hội thoại trong Nhật ký.
+• Xóa tài khoản và TOÀN BỘ dữ liệu trên máy chủ: Nhật ký → Tài khoản → Xóa tài khoản. Việc xóa không thể hoàn tác.
+• Đăng xuất sẽ xóa dữ liệu tài khoản khỏi bộ nhớ đệm của máy này.
+
+6. Trẻ em
+Ứng dụng phục vụ mọi lứa tuổi học ngôn ngữ ký hiệu. Người dưới 16 tuổi cần có sự đồng ý của cha mẹ/người giám hộ trước khi tạo tài khoản.
+
+7. Nguồn dữ liệu ký hiệu
+Mô hình nhận dạng và hình động ký hiệu được xây dựng từ bộ dữ liệu VieSign-10K (giấy phép CC BY 4.0) dưới dạng toạ độ khung xương, không chứa hình ảnh người ký. Kết quả nhận dạng có thể sai; trong tình huống y tế/khẩn cấp hãy xác nhận lại bằng chữ viết.
+
+8. Liên hệ
+Nhóm phát triển SignBridge – Trường ĐH Công nghệ Thông tin, ĐHQG TP.HCM. Mọi yêu cầu về dữ liệu cá nhân xin gửi qua mục Liên hệ trên trang Google Play của ứng dụng.
