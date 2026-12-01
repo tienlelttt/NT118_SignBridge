@@ -134,8 +134,32 @@ public class TeachSignActivity extends AppCompatActivity implements SignSession.
         renderCustom();
     }
 
+    private void renderCustom() {
+        b.chipCustom.removeAllViews();
+        List<String> phrases = new ArrayList<>(db.getCustomSamples().keySet());
+        b.tvEmpty.setVisibility(phrases.isEmpty() ? View.VISIBLE : View.GONE);
+        for (String p : phrases) {
+            Chip c = new Chip(this);
+            c.setText(p);
+            c.setCloseIconVisible(true);
+            c.setCloseIconContentDescription("Xóa ký hiệu " + p);
+            c.setOnCloseIconClickListener(v -> new MaterialAlertDialogBuilder(this)
+                    .setTitle("Xóa ký hiệu \"" + p + "\"?")
+                    .setMessage("App sẽ không nhận ra ký hiệu tự dạy này nữa.")
+                    .setNegativeButton("Hủy", null)
+                    .setPositiveButton("Xóa", (d, w) -> {
+                        db.deleteCustomSign(p);
+                        SignSession.reloadCustom(this);
+                        renderCustom();
+                    })
+                    .show());
+            b.chipCustom.addView(c);
+        }
+    }
+
     @Override
     public void onSessionError(String message) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         b.tvStatus.setText(message);
-    }}
+    }
+}
