@@ -1,0 +1,758 @@
+' Sơ đồ tuần tự cho 23 Use Case theo mô hình Boundary - Control - Entity.
+' Boundary là màn hình (Activity/Fragment), Control là lớp xử lý, Entity là bảng SQLite hoặc collection Firestore.
+' Lời gọi dùng mũi tên liền đầu đặc (->), phản hồi dùng nét đứt đầu hở (-->>).
+
+@startuml 04_sd_uc01
+!include _sd.iuml
+mainframe **sd** Phiên dịch ký hiệu sang chữ
+actor ": Người dùng" as U
+boundary ": TranslateFragment" as GUI
+control ": SignSession" as SS
+control ": VslClassifier" as CL
+control ": GeminiClient" as AI
+entity ": WORD_USAGE" as WU
+entity ": DRAFT_MESSAGES" as DR
+
+U -> GUI ++ : Mở tab Phiên dịch
+GUI -> SS ++ : Khởi tạo phiên camera
+SS -> CL ++ : Nạp mô hình và ký hiệu tự dạy
+CL -->> SS -- : Mô hình sẵn sàng
+SS -->> GUI -- : Bắt đầu theo dõi tay
+GUI -->> U -- : Hiển thị camera và khung xương
+loop Mỗi ký hiệu
+  U -> GUI ++ : Ra dấu ký hiệu rồi hạ tay
+  GUI -> SS ++ : Gửi khung hình
+  SS -> SS : Cắt đoạn ký hiệu
+  SS -> CL ++ : classify(đoạn, 3)
+  CL -->> SS -- : 3 ứng viên và độ tin cậy
+  SS -->> GUI -- : onSign(kết quả)
+  alt Đủ ngưỡng tự nhận
+    GUI -> GUI : Thêm từ vào dải từ
+  else Chưa chắc chắn
+    GUI -->> U : Hiển thị 3 ứng viên
+    U -> GUI : Chạm chọn từ đúng
+  end
+  GUI -> WU ++ : Ghi tần suất dùng từ
+  WU -->> GUI -- : Đã ghi
+  GUI -->> U -- : Cập nhật dải từ
+end
+U -> GUI ++ : Nhấn "Ghép câu & đọc to"
+alt AI trực tuyến sẵn sàng
+  GUI -> AI ++ : composeSentence(các từ)
+  AI -->> GUI -- : Câu tiếng Việt
+else Không có AI hoặc lỗi
+  GUI -> GUI : Ghép câu offline
+end
+GUI -> DR ++ : Lưu câu vào nháp
+DR -->> GUI -- : Đã lưu
+GUI -->> U -- : Hiển thị chữ lớn và đọc to
+@enduml
+
+@startuml 04_sd_uc02
+!include _sd.iuml
+mainframe **sd** Phiên dịch lời nói sang ký hiệu
+actor ": Người dùng" as U
+boundary ": TranslateFragment" as GUI
+control ": SpeechInput" as SI
+control ": GeminiClient" as AI
+control ": SignMatcher" as SM
+entity ": DRAFT_MESSAGES" as DR
+
+U -> GUI ++ : Nhấn micro và nói
+GUI -> SI ++ : start()
+SI -->> GUI : onPartial(chữ tạm thời)
+GUI -->> U : Hiển thị phụ đề tạm thời
+alt Nhận dạng thành công
+  SI -->> GUI -- : onFinal(câu)
+else Lỗi nhận dạng
+  SI -->> GUI : onError(mã lỗi)
+  GUI -->> U : Thông báo lỗi và cách khắc phục
+end
+GUI -> DR ++ : Lưu câu vào nháp
+DR -->> GUI -- : Đã lưu
+alt AI trực tuyến sẵn sàng
+  GUI -> AI ++ : extractSigns(câu, từ vựng)
+  AI -->> GUI -- : Danh sách mã ký hiệu
+else Không có AI hoặc kết quả rỗng
+  GUI -> SM ++ : match(câu)
+  SM -->> GUI -- : Danh sách ký hiệu khớp
+end
+GUI -> SM ++ : coverage(câu, ký hiệu)
+SM -->> GUI -- : Vị trí các từ có ký hiệu
+GUI -->> U -- : Phụ đề tô đậm và hình động ký hiệu
+@enduml
+
+@startuml 04_sd_uc03
+!include _sd.iuml
+mainframe **sd** Lưu hội thoại
+actor ": Người dùng" as U
+boundary ": TranslateFragment" as GUI
+control ": AuthGate" as AG
+control ": UserRepository" as UR
+entity ": CONVERSATIONS" as CV
+entity ": DRAFT_MESSAGES" as DR
+
+U -> GUI ++ : Nhấn "Lưu"
+alt Hội thoại rỗng
+  GUI -->> U : Thông báo chưa có nội dung
+else Có nội dung
+  GUI -> AG ++ : require(lý do, thao tác lưu)
+  opt Chưa đăng nhập
+    ref over U, AG : Sequence - Đăng nhập
+  end
+  AG -->> GUI -- : Cho phép thực hiện
+  GUI -->> U : Hiển thị hộp đặt tên
+  U -> GUI : Xác nhận tên hội thoại
+  GUI -> UR ++ : saveConversation(tên, tin nhắn)
+  UR -> UR : Cắt 300 câu, 1.000 ký tự
+  UR -> CV ++ : Ghi tài liệu hội thoại
+  CV -->> UR -- : Đã ghi vào bộ đệm
+  UR -->> GUI -- : Mã hội thoại
+  GUI -> DR ++ : clearDraft()
+  DR -->> GUI -- : Đã xóa nháp
+  GUI -->> U -- : Thông báo đã lưu vào Nhật ký
+end
+@enduml
+
+@startuml 04_sd_uc04
+!include _sd.iuml
+mainframe **sd** Dùng thẻ câu nhanh
+actor ": Người dùng" as U
+boundary ": QuickCardsFragment" as GUI
+boundary ": BigTextDialog" as DLG
+control ": DbHelper" as DB
+control ": Speaker" as SP
+entity ": QUICK_CARDS" as QC
+
+U -> GUI ++ : Mở tab Câu nhanh
+GUI -> DB ++ : getCards()
+DB -> QC ++ : Truy xuất danh sách thẻ
+QC -->> DB -- : Danh sách thẻ
+DB -->> GUI -- : Danh sách thẻ
+GUI -->> U -- : Hiển thị lưới thẻ
+opt Lọc theo nhóm
+  U -> GUI ++ : Chọn nhóm thẻ
+  GUI -->> U -- : Hiển thị thẻ của nhóm
+end
+U -> GUI ++ : Chạm vào thẻ
+GUI -> DLG ++ : show(biểu tượng, nội dung)
+DLG -> SP ++ : speak(nội dung)
+SP -->> DLG -- : Đang đọc
+DLG -->> U : Hiển thị chữ lớn toàn màn hình
+U -> DLG : Đóng hộp
+DLG -> SP ++ : stop()
+SP -->> DLG -- : Đã dừng
+DLG -->> GUI -- : Đã đóng
+GUI -->> U -- : Quay lại danh sách
+@enduml
+
+@startuml 04_sd_uc05
+!include _sd.iuml
+mainframe **sd** Sửa thẻ câu nhanh
+actor ": Người dùng" as U
+boundary ": QuickCardsFragment" as GUI
+control ": DbHelper" as DB
+entity ": QUICK_CARDS" as QC
+
+U -> GUI ++ : Nhấn giữ thẻ, chọn "Sửa"
+GUI -->> U -- : Hiển thị biểu mẫu với thông tin hiện tại
+U -> GUI ++ : Sửa thông tin và nhấn "Lưu"
+GUI -> GUI : Kiểm tra tính hợp lệ
+alt Nội dung rỗng hoặc quá 200 ký tự
+  GUI -->> U : Hiển thị lỗi và yêu cầu sửa lại
+else Hợp lệ
+  GUI -> DB ++ : updateCard(id, nội dung, nhóm, biểu tượng)
+  DB -> QC ++ : Cập nhật bản ghi thẻ
+  QC -->> DB -- : Xác nhận lưu thành công
+  DB -->> GUI -- : Hoàn tất
+  GUI -> DB ++ : getCards()
+  DB -> QC ++ : Truy xuất danh sách thẻ
+  QC -->> DB -- : Danh sách thẻ
+  DB -->> GUI -- : Danh sách thẻ
+  GUI -->> U -- : Đóng hộp và làm mới danh sách
+end
+@enduml
+
+@startuml 04_sd_uc06
+!include _sd.iuml
+mainframe **sd** Cập nhật thẻ khẩn cấp
+actor ": Người dùng" as U
+boundary ": EmergencyActivity" as GUI
+entity ": EMERGENCY_CARD" as EC
+
+U -> GUI ++ : Nhấn biểu tượng "Sửa"
+GUI -> EC ++ : Đọc 8 trường thông tin
+EC -->> GUI -- : Thông tin hiện tại
+GUI -->> U -- : Hiển thị biểu mẫu
+U -> GUI ++ : Nhập thông tin và nhấn "Lưu"
+GUI -> GUI : validateField() cho từng trường
+alt Có trường không hợp lệ
+  GUI -->> U : Hiển thị lỗi dưới trường sai
+else Tất cả hợp lệ
+  GUI -> EC ++ : Lưu 8 trường
+  EC -->> GUI -- : Đã lưu
+  GUI -->> U -- : Thông báo đã lưu, chuyển sang chế độ xem
+end
+@enduml
+
+@startuml 04_sd_uc07
+!include _sd.iuml
+mainframe **sd** Gọi trợ giúp khẩn cấp
+actor ": Người dùng" as U
+boundary ": EmergencyActivity" as GUI
+control ": Speaker" as SP
+participant ": Dịch vụ Android" as AND
+entity ": EMERGENCY_CARD" as EC
+
+U -> GUI ++ : Nhấn SOS
+GUI -> EC ++ : summary()
+EC -->> GUI -- : Thông tin thẻ
+alt Thẻ trống
+  GUI -->> U : Mở chế độ sửa thẻ
+else Có thông tin
+  GUI -->> U -- : Hiển thị thẻ toàn màn hình
+  alt Gọi 115 / 114 / 113 hoặc người thân
+    U -> GUI ++ : Nhấn nút gọi
+    GUI -> AND ++ : ACTION_DIAL(số điện thoại)
+    AND -->> U -- : Mở trình gọi điện
+    deactivate GUI
+  else Nhắn tin người thân
+    U -> GUI ++ : Nhấn "Nhắn tin"
+    GUI -> GUI : Soạn tin khẩn cấp kèm thẻ
+    GUI -> AND ++ : ACTION_SENDTO(smsto, nội dung)
+    AND -->> U -- : Mở ứng dụng SMS, người dùng tự gửi
+    deactivate GUI
+  else Đọc to thông tin
+    U -> GUI ++ : Nhấn "Đọc to"
+    GUI -> SP ++ : speak(thông tin thẻ)
+    SP -->> U -- : Phát giọng đọc
+    deactivate GUI
+  end
+end
+@enduml
+
+@startuml 04_sd_uc08
+!include _sd.iuml
+mainframe **sd** Tra cứu từ điển
+actor ": Người dùng" as U
+boundary ": LearnFragment" as GUI
+boundary ": SignDetailActivity" as DET
+control ": DbHelper" as DB
+control ": SignMatcher" as SM
+entity ": SIGNS" as SG
+entity ": SIGN_REFS" as RF
+
+U -> GUI ++ : Mở tab Từ điển & Học
+GUI -> DB ++ : getAllSigns()
+DB -> SG ++ : Truy xuất từ điển
+SG -->> DB -- : Danh sách ký hiệu
+DB -->> GUI -- : Danh sách ký hiệu
+GUI -->> U -- : Hiển thị từ điển
+U -> GUI ++ : Chọn chủ đề hoặc gõ từ khóa
+GUI -> SM ++ : fold(từ khóa)
+SM -->> GUI -- : Từ khóa không dấu
+GUI -> GUI : filter()
+GUI -->> U -- : Danh sách đã lọc
+U -> GUI ++ : Chạm vào ký hiệu
+GUI -> DET ++ : Mở chi tiết ký hiệu
+DET -> RF ++ : Lấy quỹ đạo ký hiệu mẫu
+RF -->> DET -- : Chuỗi khung xương
+DET -->> U : Phát hình động
+deactivate GUI
+opt Đánh dấu yêu thích
+  U -> DET : Nhấn biểu tượng sao
+  DET -> DB ++ : setFavorite(id, true)
+  DB -> SG ++ : Cập nhật cột favorite
+  SG -->> DB -- : Đã lưu
+  DB -->> DET -- : Hoàn tất
+  DET -->> U : Đổi biểu tượng sao
+end
+deactivate DET
+@enduml
+
+@startuml 04_sd_uc09
+!include _sd.iuml
+mainframe **sd** Luyện tập với camera
+actor ": Người học" as U
+boundary ": PracticeActivity" as GUI
+control ": SignSession" as SS
+control ": VslClassifier" as CL
+control ": LearnTracker" as LT
+entity ": SIGN_PROGRESS" as SPG
+entity ": DAILY" as DL
+
+U -> GUI ++ : Nhấn "Luyện tập với camera"
+GUI -> SS ++ : Khởi tạo phiên camera
+SS -->> GUI -- : Camera sẵn sàng
+GUI -->> U -- : Hiển thị động tác mẫu
+loop Tối đa 3 lượt
+  U -> GUI ++ : Ra dấu rồi hạ tay
+  GUI -> SS ++ : Gửi khung hình
+  SS -> CL ++ : classify(đoạn, 3)
+  CL -->> SS -- : Ứng viên và xác suất
+  SS -->> GUI -- : onSign(kết quả)
+  GUI -> GUI : Điểm = xác suất ký hiệu mẫu × 100
+  alt Ký hiệu mẫu đứng đầu và điểm ≥ 60
+    GUI -->> U : Thông báo "Chính xác"
+  else Chưa đạt
+    GUI -->> U -- : Phản hồi và gợi ý sửa động tác
+  end
+end
+GUI -> LT ++ : review(mã, đạt, điểm)
+alt Đã đăng nhập
+  LT -> SPG ++ : Cập nhật hộp Leitner và điểm tốt nhất
+  SPG -->> LT -- : Đã lưu
+  LT -> DL ++ : Cộng 3 điểm nếu đạt
+  DL -->> LT -- : Đã lưu
+else Chưa đăng nhập
+  LT -->> U : Thông báo tiến độ không được lưu
+end
+LT -->> GUI -- : Hoàn tất
+GUI -->> U : Hiển thị kết quả luyện tập
+@enduml
+
+@startuml 04_sd_uc10
+!include _sd.iuml
+mainframe **sd** Làm quiz và ôn tập
+actor ": Người học" as U
+boundary ": QuizActivity" as GUI
+control ": LearnTracker" as LT
+control ": DbHelper" as DB
+entity ": SIGN_PROGRESS" as SPG
+entity ": USERS" as US
+
+U -> GUI ++ : Chọn "Ôn tập" hoặc "Quiz"
+GUI -> DB ++ : getAllSigns()
+DB -->> GUI -- : Danh sách ký hiệu
+GUI -> LT ++ : cached()
+LT -->> GUI -- : Tiến độ và ký hiệu đến hạn
+GUI -> GUI : start() tạo tối đa 10 câu hỏi
+loop Mỗi câu hỏi
+  GUI -->> U : Hình động và 4 lựa chọn
+  U -> GUI : Chọn đáp án
+  GUI -> GUI : answer() chấm đáp án
+  GUI -> LT ++ : review(mã, đúng, -1)
+  LT -> SPG ++ : Cập nhật hộp Leitner
+  SPG -->> LT -- : Đã lưu
+  LT -->> GUI -- : Hoàn tất
+end
+opt Là quiz (không phải ôn tập)
+  GUI -> LT ++ : quizFinished(điểm, số câu)
+  LT -> US ++ : Cập nhật kỷ lục, quiz hoàn hảo
+  US -->> LT -- : Đã lưu
+  LT -->> GUI -- : Hoàn tất
+end
+GUI -->> U -- : Hiển thị kết quả
+@enduml
+
+@startuml 04_sd_uc11
+!include _sd.iuml
+mainframe **sd** Dạy ký hiệu riêng
+actor ": Người dùng" as U
+boundary ": TeachSignActivity" as GUI
+control ": SignSession" as SS
+control ": VslClassifier" as CL
+control ": DbHelper" as DB
+entity ": CUSTOM_SIGNS" as CS
+
+U -> GUI ++ : Nhập tên, nhấn "Bắt đầu ghi"
+GUI -> GUI : Kiểm tra tên 1-40 ký tự
+alt Tên không hợp lệ
+  GUI -->> U : Thông báo lỗi
+else Hợp lệ
+  loop Đến khi đủ 5 mẫu
+    U -> GUI : Ra dấu một mẫu
+    GUI -> SS ++ : Gửi khung hình
+    SS -> CL ++ : classify(đoạn, 3)
+    CL -->> SS -- : Embedding 256 chiều
+    SS -->> GUI -- : onSign(kết quả)
+    GUI -> CL ++ : cosine(nguyên mẫu, embedding)
+    CL -->> GUI -- : Độ tương đồng
+    alt Độ tương đồng < 0,5
+      GUI -->> U : Yêu cầu ra dấu lại
+    else Đạt
+      GUI -->> U : Nhận mẫu, tăng tiến độ
+    end
+  end
+  GUI -> DB ++ : addCustomSample(tên, embedding) × 5
+  DB -> CS ++ : Lưu 5 mẫu
+  CS -->> DB -- : Đã lưu
+  DB -->> GUI -- : Hoàn tất
+  GUI -> SS ++ : reloadCustom()
+  SS -->> GUI -- : Đã cập nhật bộ nhận dạng
+  GUI -->> U -- : Thông báo đã dạy xong
+end
+@enduml
+
+@startuml 04_sd_uc12
+!include _sd.iuml
+mainframe **sd** Xem thành tích và đặt mục tiêu
+actor ": Người dùng" as U
+boundary ": ProgressActivity" as GUI
+control ": LearnTracker" as LT
+control ": UserRepository" as UR
+entity ": USERS" as US
+entity ": DAILY" as DL
+
+U -> GUI ++ : Nhấn "Thành tích"
+GUI -> LT ++ : refresh()
+LT -> UR ++ : loadProgress()
+UR -> US ++ : Đọc hồ sơ học
+US -->> UR -- : Mục tiêu, bộ đếm
+UR -> DL ++ : Đọc điểm 400 ngày gần nhất
+DL -->> UR -- : Điểm theo ngày
+UR -->> LT -- : Tiến độ
+LT -->> GUI -- : Tiến độ
+GUI -> GUI : render() chuỗi ngày, bản đồ nhiệt, huy hiệu
+GUI -->> U -- : Hiển thị thành tích
+opt Đổi mục tiêu ngày
+  U -> GUI ++ : Chọn 5, 10 hoặc 20 điểm
+  GUI -> LT ++ : setGoal(mục tiêu)
+  LT -> UR ++ : setGoal(mục tiêu)
+  UR -> US ++ : Lưu mục tiêu
+  US -->> UR -- : Đã lưu
+  UR -->> LT -- : Hoàn tất
+  LT -->> GUI -- : Hoàn tất
+  GUI -->> U -- : Hiển thị lại thành tích
+end
+@enduml
+
+@startuml 04_sd_uc13
+!include _sd.iuml
+mainframe **sd** Cài đặt nhắc học
+actor ": Người dùng" as U
+boundary ": SettingsActivity" as GUI
+control ": Reminders" as RM
+participant ": WorkManager" as WM
+control ": LearnTracker" as LT
+
+U -> GUI ++ : Bật nhắc học, chọn giờ
+opt Android 13+ chưa có quyền thông báo
+  GUI -->> U : Hỏi quyền thông báo
+  U -> GUI : Cho phép
+end
+GUI -> RM ++ : schedule()
+RM -> WM ++ : enqueueUniqueWork(giờ nhắc)
+WM -->> RM -- : Đã hẹn
+RM -->> GUI -- : Hoàn tất
+GUI -->> U -- : Lưu cài đặt
+...Đến giờ nhắc...
+WM -> RM ++ : doWork()
+RM -> LT ++ : Lấy điểm hôm nay
+LT -->> RM -- : Điểm và mục tiêu
+alt Chưa đạt mục tiêu
+  RM -->> U : Hiển thị thông báo nhắc học
+else Đã đạt
+  RM -> RM : Bỏ qua lần nhắc
+end
+RM -> WM ++ : Hẹn lần nhắc ngày hôm sau
+WM -->> RM -- : Đã hẹn
+deactivate RM
+@enduml
+
+@startuml 04_sd_uc14
+!include _sd.iuml
+mainframe **sd** Đăng ký
+actor ": Người dùng" as U
+boundary ": LoginActivity" as GUI
+control ": Account" as AC
+entity ": AUTH_USER" as AU
+
+U -> GUI ++ : Nhập tên, email, mật khẩu và nhấn "Đăng ký"
+GUI -> AC ++ : validateName, validateEmail, validatePassword
+AC -->> GUI -- : Kết quả kiểm tra
+alt Không hợp lệ hoặc chưa đồng ý điều khoản
+  GUI -->> U : Hiển thị lỗi tại trường sai
+else Hợp lệ
+  GUI -> AC ++ : signUp(tên, email, mật khẩu)
+  AC -> AU ++ : Tạo tài khoản
+  alt Thành công
+    AU -->> AC : Tài khoản mới
+    AC -> AU : Gửi email xác minh, cập nhật tên
+    AU -->> AC -- : Hoàn tất
+    AC -->> GUI : Đã đăng ký
+    GUI -->> U : Đóng màn hình, chạy tiếp thao tác đang chờ
+  else Thất bại
+    AU -->> AC : Mã lỗi
+    AC -->> GUI -- : errorText(lỗi)
+    GUI -->> U -- : Thông báo lỗi tiếng Việt
+  end
+end
+@enduml
+
+@startuml 04_sd_uc15
+!include _sd.iuml
+mainframe **sd** Đăng nhập
+actor ": Người dùng" as U
+boundary ": LoginActivity" as GUI
+control ": Account" as AC
+entity ": AUTH_USER" as AU
+
+U -> GUI ++ : Nhập email, mật khẩu và nhấn "Đăng nhập"
+GUI -> AC ++ : validateEmail(email)
+AC -->> GUI -- : Kết quả kiểm tra
+alt Không hợp lệ
+  GUI -->> U : Hiển thị lỗi tại trường sai
+else Hợp lệ
+  GUI -> AC ++ : signIn(email, mật khẩu)
+  AC -> AU ++ : Xác thực
+  alt Thành công
+    AU -->> AC : Phiên đăng nhập
+    AC -->> GUI : Đã đăng nhập
+    GUI -> GUI : Chạy pendingAction (nếu có)
+    GUI -->> U : Đóng màn hình đăng nhập
+  else Thất bại
+    AU -->> AC -- : Mã lỗi
+    AC -->> GUI -- : errorText(lỗi)
+    GUI -->> U -- : Thông báo sai email hoặc mật khẩu
+  end
+end
+@enduml
+
+@startuml 04_sd_uc16
+!include _sd.iuml
+mainframe **sd** Quên mật khẩu
+actor ": Người dùng" as U
+boundary ": LoginActivity" as GUI
+control ": Account" as AC
+entity ": AUTH_USER" as AU
+
+U -> GUI ++ : Nhập email, nhấn "Quên mật khẩu"
+GUI -> AC ++ : validateEmail(email)
+AC -->> GUI -- : Kết quả kiểm tra
+alt Email không hợp lệ
+  GUI -->> U : Thông báo email không hợp lệ
+else Hợp lệ
+  GUI -> AC ++ : resetPassword(email)
+  AC -> AU ++ : Gửi email đặt lại mật khẩu
+  AU -->> AC -- : Hoàn tất
+  AC -->> GUI -- : Hoàn tất
+  GUI -->> U -- : Thông báo kiểm tra hộp thư
+end
+@enduml
+
+@startuml 04_sd_uc17
+!include _sd.iuml
+mainframe **sd** Đăng xuất
+actor ": Người dùng" as U
+boundary ": HistoryFragment" as GUI
+control ": Account" as AC
+control ": Cloud" as CLD
+entity ": AUTH_USER" as AU
+
+U -> GUI ++ : Nhấn "Tài khoản"
+GUI -->> U -- : Hiển thị menu tài khoản
+U -> GUI ++ : Chọn "Đăng xuất"
+GUI -> AC ++ : signOut()
+AC -> AU ++ : Kết thúc phiên đăng nhập
+AU -->> AC -- : Hoàn tất
+AC -> CLD ++ : clearLocalCache()
+CLD -->> AC -- : Đã xóa bộ nhớ đệm
+AC -->> GUI -- : Hoàn tất
+GUI -> GUI : renderAccount(), load()
+GUI -->> U -- : Hiển thị trạng thái chưa đăng nhập
+@enduml
+
+@startuml 04_sd_uc18
+!include _sd.iuml
+mainframe **sd** Xóa tài khoản
+actor ": Người dùng" as U
+boundary ": HistoryFragment" as GUI
+control ": Account" as AC
+entity ": USERS" as US
+entity ": AUTH_USER" as AU
+
+U -> GUI ++ : Chọn "Xóa tài khoản"
+GUI -->> U -- : Cảnh báo xóa vĩnh viễn
+U -> GUI ++ : Nhấn "Xóa vĩnh viễn"
+GUI -> AC ++ : deleteAccount()
+AC -> US ++ : Đọc conversations, daily, signs từ máy chủ
+US -->> AC : Danh sách tài liệu
+AC -> US : Xóa theo lô (≤ 450 thao tác) và users/{uid}
+US -->> AC -- : Đã xóa
+AC -> AU ++ : Xóa tài khoản đăng nhập
+alt Thành công
+  AU -->> AC : Đã xóa
+  AC -> AC : signOut()
+  AC -->> GUI : Hoàn tất
+  GUI -->> U : Thông báo đã xóa tài khoản
+else Thất bại
+  AU -->> AC -- : Lỗi (cần đăng nhập lại, mất mạng)
+  AC -->> GUI -- : errorText(lỗi)
+  GUI -->> U -- : Thông báo chưa xóa được
+end
+@enduml
+
+@startuml 04_sd_uc19
+!include _sd.iuml
+mainframe **sd** Quản lý hội thoại đã lưu
+actor ": Người dùng" as U
+boundary ": HistoryFragment" as GUI
+boundary ": ConversationActivity" as DET
+control ": UserRepository" as UR
+entity ": CONVERSATIONS" as CV
+
+U -> GUI ++ : Mở tab Nhật ký
+opt Đã bật khóa Nhật ký
+  ref over U, GUI : Sequence - Khóa Nhật ký
+end
+GUI -> UR ++ : listConversations()
+UR -> CV ++ : Truy xuất 200 hội thoại mới nhất
+CV -->> UR -- : Danh sách hội thoại
+UR -->> GUI -- : Danh sách hội thoại
+GUI -->> U -- : Hiển thị danh sách
+U -> GUI ++ : Chạm vào một hội thoại
+GUI -> DET ++ : Mở chi tiết
+deactivate GUI
+DET -> UR ++ : getConversation(id)
+UR -> CV ++ : Đọc tài liệu
+CV -->> UR -- : Nội dung hội thoại
+UR -->> DET -- : Hội thoại
+DET -->> U : Hiển thị nội dung và tóm tắt
+alt Chia sẻ
+  U -> DET : Nhấn "Chia sẻ"
+  DET -->> U : Mở hộp chia sẻ văn bản
+else Xóa
+  U -> DET : Nhấn "Xóa" và xác nhận
+  DET -> UR ++ : deleteConversation(id)
+  UR -> CV ++ : Xóa tài liệu
+  CV -->> UR -- : Đã xóa
+  UR -->> DET -- : Hoàn tất
+  DET -->> U : Đóng chi tiết
+else Tóm tắt
+  ref over U, CV : Sequence - Tóm tắt hội thoại bằng AI
+end
+deactivate DET
+@enduml
+
+@startuml 04_sd_uc20
+!include _sd.iuml
+mainframe **sd** Tóm tắt hội thoại bằng AI
+actor ": Người dùng" as U
+boundary ": ConversationActivity" as GUI
+control ": GeminiClient" as AI
+participant ": aiTask (Cloud Function)" as FN
+participant ": Gemini API" as GM
+control ": UserRepository" as UR
+entity ": CONVERSATIONS" as CV
+
+U -> GUI ++ : Nhấn "Tóm tắt"
+GUI -> AI ++ : isReady()
+AI -->> GUI -- : Trạng thái AI
+alt Chưa sẵn sàng
+  GUI -->> U : Cần Internet hoặc bật AI
+else Sẵn sàng
+  GUI -> AI ++ : summarize(tin nhắn)
+  AI -> FN ++ : call(task = summarize)
+  FN -> FN : Kiểm tra App Check, giới hạn, tần suất
+  alt Không hợp lệ hoặc vượt tần suất
+    FN -->> AI : Lỗi
+    AI -->> GUI : onError(thông báo)
+    GUI -->> U : Hiển thị lỗi
+  else Hợp lệ
+    FN -> GM ++ : generateContent(prompt)
+    GM -->> FN -- : Văn bản tóm tắt
+    FN -->> AI -- : Bản tóm tắt
+    AI -->> GUI -- : onResult(tóm tắt)
+    GUI -> UR ++ : updateSummary(id, tóm tắt)
+    UR -> CV ++ : Cập nhật trường summary
+    CV -->> UR -- : Đã lưu
+    UR -->> GUI -- : Hoàn tất
+    GUI -->> U -- : Hiển thị bản tóm tắt
+  end
+end
+@enduml
+
+@startuml 04_sd_uc21
+!include _sd.iuml
+mainframe **sd** Bật AI trực tuyến
+actor ": Người dùng" as U
+boundary ": SettingsActivity" as GUI
+control ": GeminiClient" as AI
+entity ": PREFERENCES" as PF
+
+U -> GUI ++ : Bật "Dùng AI khi có Internet"
+GUI -> AI ++ : hasConsent()
+AI -> PF ++ : Đọc ai_consent
+PF -->> AI -- : Giá trị
+AI -->> GUI -- : Đã đồng ý hay chưa
+alt Chưa đồng ý
+  GUI -->> U : Hiển thị dữ liệu sẽ được gửi đi
+  alt Đồng ý
+    U -> GUI : Nhấn "Đồng ý & bật"
+    GUI -> AI ++ : setConsent(true)
+    AI -> PF ++ : Lưu ai_consent
+    PF -->> AI -- : Đã lưu
+    AI -->> GUI -- : Hoàn tất
+  else Từ chối
+    U -> GUI : Nhấn "Không"
+    GUI -->> U : Giữ AI ở trạng thái tắt
+  end
+end
+GUI -> PF ++ : Lưu ai_enabled
+PF -->> GUI -- : Đã lưu
+GUI -->> U -- : AI trực tuyến đã bật
+@enduml
+
+@startuml 04_sd_uc22
+!include _sd.iuml
+mainframe **sd** Khóa Nhật ký
+actor ": Người dùng" as U
+boundary ": MainActivity" as GUI
+participant ": BiometricPrompt" as BP
+entity ": PREFERENCES" as PF
+
+U -> GUI ++ : Mở tab Nhật ký
+GUI -> PF ++ : Đọc lock_history
+PF -->> GUI -- : Đang bật khóa
+GUI -> GUI : needsUnlock()
+alt Không cần mở khóa
+  GUI -->> U : Hiển thị Nhật ký
+else Cần mở khóa
+  GUI -> BP ++ : authenticate()
+  BP -->> U : Yêu cầu vân tay hoặc mã PIN
+  U -> BP : Xác thực
+  alt Thành công
+    BP -->> GUI : onAuthenticationSucceeded()
+    GUI -->> U : Hiển thị Nhật ký
+  else Thất bại hoặc hủy
+    BP -->> GUI -- : Không xác thực
+    GUI -->> U -- : Giữ ở tab Phiên dịch
+  end
+end
+@enduml
+
+@startuml 04_sd_uc23
+!include _sd.iuml
+mainframe **sd** Đóng góp dữ liệu
+actor ": Người dùng" as U
+boundary ": SettingsActivity" as GUI
+control ": Contribution" as CT
+control ": DbHelper" as DB
+entity ": CONTRIB_SAMPLES" as CS
+
+U -> GUI ++ : Mở mục "Đóng góp dữ liệu"
+GUI -> DB ++ : countContributions()
+DB -> CS ++ : Đếm số mẫu
+CS -->> DB -- : Số mẫu
+DB -->> GUI -- : Số mẫu
+GUI -->> U -- : Hiển thị số mẫu
+alt Gửi dữ liệu
+  U -> GUI ++ : Nhấn "Gửi dữ liệu đã đóng góp"
+  GUI -> CT ++ : exportIntent()
+  CT -> DB ++ : forEachContribution()
+  DB -> CS ++ : Đọc từng mẫu
+  CS -->> DB -- : Chuỗi khung xương
+  DB -->> CT -- : Các mẫu
+  CT -> CT : Ghi file .json.gz kèm mã ẩn danh
+  CT -->> GUI -- : Intent chia sẻ
+  GUI -->> U -- : Mở hộp chia sẻ
+else Xóa dữ liệu
+  U -> GUI ++ : Nhấn "Xóa" và xác nhận
+  GUI -> DB ++ : clearContributions()
+  DB -> CS ++ : Xóa toàn bộ mẫu
+  CS -->> DB -- : Đã xóa
+  DB -->> GUI -- : Hoàn tất
+  GUI -->> U -- : Cập nhật số mẫu
+end
+@enduml

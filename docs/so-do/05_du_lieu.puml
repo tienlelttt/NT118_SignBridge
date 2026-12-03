@@ -1,0 +1,242 @@
+' Mô hình thực thể - mối kết hợp (Chen) và mô hình dữ liệu quan hệ của toàn hệ thống.
+
+@startchen 05_erd
+!include _style.iuml
+skinparam dpi 110
+left to right direction
+
+entity TAIKHOAN {
+  MaTaiKhoan <<key>>
+  Email
+  TenHienThi
+}
+entity HOSOHOCTAP {
+  MaTaiKhoan <<key>>
+  MucTieuNgay
+  SoBaiLuyenDat
+  SoQuizHoanHao
+  KyLucQuiz
+}
+entity HOITHOAI {
+  MaHoiThoai <<key>>
+  TieuDe
+  ThoiGianTao
+  TomTat
+}
+entity TINNHAN <<weak>> {
+  ThuTu <<key>>
+  LaNguoiKhiemThinh
+  NoiDung
+  ThoiGian
+}
+entity DIEMNGAY <<weak>> {
+  Ngay <<key>>
+  Diem
+  MucTieu
+}
+entity TIENDOKYHIEU {
+  MaTienDo <<key>>
+  Hop
+  NgayDenHan
+  SoLanOn
+  DiemTotNhat
+}
+entity KYHIEU {
+  MaKyHieu <<key>>
+  Code
+  CumTu
+  ChuDe
+  TuKhoa
+  DaKiemDinh
+  YeuThich
+}
+entity TANSUATTU {
+  Code <<key>>
+  SoLan
+  LanCuoi
+}
+entity KYHIEUTUDAY {
+  CumTu <<key>>
+}
+entity MAUKYHIEU {
+  MaMau <<key>>
+  Embedding
+  ThoiGianTao
+}
+entity THECAUNHANH {
+  MaThe <<key>>
+  NoiDung
+  Nhom
+  BieuTuong
+  LaMacDinh
+}
+entity TINNHANNHAP {
+  MaNhap <<key>>
+  LaNguoiKhiemThinh
+  NoiDung
+  ThoiGian
+}
+entity MAUDONGGOP {
+  MaMau <<key>>
+  Nhan
+  Nguon
+  SoKhung
+  DuLieu
+  ThoiGianTao
+}
+entity THEKHANCAP {
+  HoTen
+  NamSinh
+  NhomMau
+  DiUng
+  BenhNen
+  NguoiLienHe
+  SoDienThoai
+  GhiChu
+}
+
+relationship CO {
+}
+relationship LUU {
+}
+relationship GOM <<identifying>> {
+}
+relationship GHI <<identifying>> {
+}
+relationship THEODOI {
+}
+relationship CUA {
+}
+relationship DEM {
+}
+relationship GOMMAU {
+}
+
+TAIKHOAN -(1,1)- CO
+CO -(0,1)- HOSOHOCTAP
+TAIKHOAN -(1,1)- LUU
+LUU -(0,N)- HOITHOAI
+HOITHOAI -(1,1)- GOM
+GOM -(1,N)- TINNHAN
+TAIKHOAN -(1,1)- GHI
+GHI -(0,N)- DIEMNGAY
+TAIKHOAN -(1,1)- THEODOI
+THEODOI -(0,N)- TIENDOKYHIEU
+TIENDOKYHIEU -(1,1)- CUA
+CUA -(0,N)- KYHIEU
+KYHIEU -(1,1)- DEM
+DEM -(0,1)- TANSUATTU
+KYHIEUTUDAY -(1,1)- GOMMAU
+GOMMAU -(5,N)- MAUKYHIEU
+@endchen
+
+@startuml 05_quan_he
+!include _style.iuml
+hide circle
+skinparam linetype ortho
+skinparam roundCorner 0
+
+package "Cloud Firestore" {
+  entity "USERS" as USERS {
+    * uid : string <<PK>>
+    --
+    goal : int
+    practicePasses : int
+    perfectQuizzes : int
+    quizBest : int
+  }
+  entity "CONVERSATIONS" as CONV {
+    * cid : string <<PK>>
+    * uid : string <<FK>>
+    --
+    title : string(80)
+    createdAt : int
+    messages : list(300)
+    summary : string(2000)
+  }
+  entity "DAILY" as DAILY {
+    * day : string(yyyy-MM-dd) <<PK>>
+    * uid : string <<FK>>
+    --
+    points : int
+    goal : int
+  }
+  entity "SIGN_PROGRESS" as SP {
+    * code : string(80) <<PK>>
+    * uid : string <<FK>>
+    --
+    box : int(1-5)
+    due : string(yyyy-MM-dd)
+    seen : int
+    best : int(0-100)
+  }
+  entity "RATE_LIMITS" as RL {
+    * key : string(120) <<PK>>
+    --
+    start : int
+    count : int
+    expireAt : timestamp
+  }
+}
+
+package "SQLite (signbridge)" {
+  entity "SIGNS" as SIGNS {
+    * id : INTEGER <<PK>>
+    --
+    code : TEXT <<UNIQUE>>
+    phrase : TEXT
+    topic : TEXT
+    keywords : TEXT
+    verified : INTEGER
+    favorite : INTEGER
+  }
+  entity "WORD_USAGE" as WU {
+    * code : TEXT <<PK>>
+    --
+    count : INTEGER
+    last_used : INTEGER
+  }
+  entity "CUSTOM_SIGNS" as CS {
+    * id : INTEGER <<PK>>
+    --
+    phrase : TEXT
+    embedding : BLOB
+    created_at : INTEGER
+  }
+  entity "QUICK_CARDS" as QC {
+    * id : INTEGER <<PK>>
+    --
+    text : TEXT
+    category : TEXT
+    emoji : TEXT
+    is_default : INTEGER
+  }
+  entity "DRAFT_MESSAGES" as DM {
+    * id : INTEGER <<PK>>
+    --
+    from_deaf : INTEGER
+    text : TEXT
+    time : INTEGER
+  }
+  entity "CONTRIB_SAMPLES" as CSA {
+    * id : INTEGER <<PK>>
+    --
+    label : TEXT
+    source : TEXT
+    frames : INTEGER
+    data : BLOB
+    created_at : INTEGER
+  }
+  entity "META" as META {
+    * key : TEXT <<PK>>
+    --
+    value : TEXT
+  }
+}
+
+USERS ||--o{ CONV
+USERS ||--o{ DAILY
+USERS ||--o{ SP
+SIGNS ||..o{ SP : code (logic)
+SIGNS ||..o| WU : code (logic)
+@enduml

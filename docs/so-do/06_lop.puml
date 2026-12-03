@@ -1,0 +1,417 @@
+' Sơ đồ lớp theo phân hệ (Boundary - Control - Entity) và sơ đồ lớp các thực thể.
+' Tên lớp và phương thức lấy từ mã nguồn; thực thể dùng tên bảng, kiểu dữ liệu theo SQLite hoặc Firestore.
+
+@startuml 06_lop_phien_dich
+!include _style.iuml
+skinparam roundCorner 0
+allowmixing
+hide empty members
+actor "Người khiếm thính" as U
+
+class TranslateFragment <<boundary>> {
+  + onSign(result)
+  + onFrame(frame, progress)
+  + toggleMic()
+  + finalizeSentence()
+  + deliverSentence(sentence)
+  + onHearingText(text, typed)
+  + playSigns(text, list)
+  + saveConversation()
+  + newConversation()
+}
+class SignSession <<control>> {
+  + classifier(context)
+  + loadCustom(context)
+  + reloadCustom(context)
+  + switchCamera()
+  + close()
+}
+class VslClassifier <<control>> {
+  + classify(segment, topK)
+  + cosine(a, b)
+  + prototype(samples)
+  + setCustom(prototypes)
+}
+class SignMatcher <<control>> {
+  + match(sentence)
+  + coverage(sentence, matched)
+  + fold(text)
+}
+class GeminiClient <<control>> {
+  + isReady()
+  + composeSentence(glosses, cb)
+  + extractSigns(text, vocab, cb)
+}
+class SpeechInput <<control>> {
+  + start()
+  + stop()
+  + setContinuous(on)
+}
+class WORD_USAGE <<entity>> {
+  - code : TEXT
+  - count : INTEGER
+  - last_used : INTEGER
+  + recordWordUse(code)
+  + topWords(limit)
+}
+class DRAFT_MESSAGES <<entity>> {
+  - id : INTEGER
+  - from_deaf : INTEGER
+  - text : TEXT
+  - time : INTEGER
+  + addDraft(message)
+  + getDraft()
+  + clearDraft()
+}
+class CUSTOM_SIGNS <<entity>> {
+  - id : INTEGER
+  - phrase : TEXT
+  - embedding : BLOB
+  - created_at : INTEGER
+  + getCustomSamples()
+}
+
+U - TranslateFragment
+TranslateFragment ..> SignSession
+TranslateFragment ..> SignMatcher
+TranslateFragment ..> GeminiClient
+TranslateFragment ..> SpeechInput
+SignSession "1" *-- "1" VslClassifier
+SignSession ..> CUSTOM_SIGNS
+TranslateFragment ..> WORD_USAGE
+TranslateFragment ..> DRAFT_MESSAGES
+@enduml
+
+@startuml 06_lop_cau_nhanh
+!include _style.iuml
+skinparam roundCorner 0
+allowmixing
+hide empty members
+actor "Người khiếm thính" as U
+
+class QuickCardsFragment <<boundary>> {
+  + reload()
+  + showCardDialog(card)
+}
+class BigTextDialog <<boundary>> {
+  + show(context, emoji, text, bg, fg)
+}
+class EmergencyActivity <<boundary>> {
+  + summary(context)
+  + validateField(key, value)
+  - showEdit()
+  - showView()
+  - dial(number)
+}
+class DbHelper <<control>> {
+  + getCards()
+  + addCard(text, category, emoji)
+  + updateCard(id, text, category, emoji)
+  + deleteCard(id)
+  + restoreDefaultCards()
+}
+class Speaker <<control>> {
+  + speak(text)
+  + stop()
+}
+class QUICK_CARDS <<entity>> {
+  - id : INTEGER
+  - text : TEXT
+  - category : TEXT
+  - emoji : TEXT
+  - is_default : INTEGER
+}
+class EMERGENCY_CARD <<entity>> {
+  - em_name : String
+  - em_birth : String
+  - em_blood : String
+  - em_allergy : String
+  - em_condition : String
+  - em_contact_name : String
+  - em_contact_phone : String
+  - em_note : String
+}
+
+U - QuickCardsFragment
+U - EmergencyActivity
+QuickCardsFragment ..> DbHelper
+QuickCardsFragment ..> BigTextDialog
+BigTextDialog ..> Speaker
+EmergencyActivity ..> Speaker
+DbHelper ..> QUICK_CARDS
+EmergencyActivity ..> EMERGENCY_CARD
+@enduml
+
+@startuml 06_lop_hoc
+!include _style.iuml
+skinparam roundCorner 0
+allowmixing
+hide empty members
+actor "Người học" as U
+
+class LearnFragment <<boundary>> {
+  + filter()
+  + startReview()
+  + startPractice()
+  + renderStats()
+}
+class SignDetailActivity <<boundary>> {
+  + updateFavIcon()
+}
+class PracticeActivity <<boundary>> {
+  + onSign(result)
+  + showScore(score)
+  + finishPractice(pass)
+}
+class QuizActivity <<boundary>> {
+  + start()
+  + show()
+  + answer()
+  + finishQuiz()
+}
+class TeachSignActivity <<boundary>> {
+  + toggle()
+  + onSign(result)
+  + renderCustom()
+}
+class ProgressActivity <<boundary>> {
+  + render(progress)
+}
+class LearnTracker <<control>> {
+  + refresh()
+  + award(points)
+  + seen(code)
+  + review(code, correct, score)
+  + quizFinished(score, total)
+  + setGoal(goal)
+}
+class Learning <<control>> {
+  + streak(points, goals, goal, today)
+  + review(card, correct, today)
+  + mastered(card)
+  + badges(...)
+}
+class Reminders <<control>> {
+  + schedule(context)
+  + createChannel(context)
+}
+class SIGNS <<entity>> {
+  - id : INTEGER
+  - code : TEXT
+  - phrase : TEXT
+  - topic : TEXT
+  - verified : INTEGER
+  - favorite : INTEGER
+}
+class SIGN_PROGRESS <<entity>> {
+  - code : string
+  - box : int
+  - due : string
+  - seen : int
+  - best : int
+}
+class DAILY <<entity>> {
+  - day : string
+  - points : int
+  - goal : int
+}
+class CUSTOM_SIGNS <<entity>> {
+  - phrase : TEXT
+  - embedding : BLOB
+}
+
+U - LearnFragment
+LearnFragment ..> SignDetailActivity
+LearnFragment ..> PracticeActivity
+LearnFragment ..> QuizActivity
+LearnFragment ..> TeachSignActivity
+LearnFragment ..> ProgressActivity
+PracticeActivity ..> LearnTracker
+QuizActivity ..> LearnTracker
+ProgressActivity ..> LearnTracker
+LearnTracker ..> Learning
+LearnTracker ..> SIGN_PROGRESS
+LearnTracker ..> DAILY
+LearnFragment ..> SIGNS
+TeachSignActivity ..> CUSTOM_SIGNS
+Reminders ..> LearnTracker
+@enduml
+
+@startuml 06_lop_tai_khoan
+!include _style.iuml
+skinparam roundCorner 0
+allowmixing
+hide empty members
+actor "Thành viên" as U
+
+class LoginActivity <<boundary>> {
+  + submit()
+  + forgot()
+  + setMode(signUp)
+}
+class HistoryFragment <<boundary>> {
+  + load()
+  + renderAccount()
+  + accountMenu()
+  + confirmDelete()
+}
+class ConversationActivity <<boundary>> {
+  + share()
+  + summarize()
+  + confirmDelete()
+}
+class SettingsActivity <<boundary>> {
+  + onCreatePreferences()
+  + setupContribution()
+}
+class Account <<control>> {
+  + signIn(email, password)
+  + signUp(name, email, password)
+  + resetPassword(email)
+  + signOut()
+  + deleteAccount()
+  + validateEmail(email)
+  + validatePassword(password)
+  + errorText(error)
+}
+class UserRepository <<control>> {
+  + saveConversation(title, messages)
+  + listConversations()
+  + getConversation(id)
+  + updateSummary(id, summary)
+  + deleteConversation(id)
+  + loadProgress()
+}
+class AuthGate <<control>> {
+  + require(owner, reason, action)
+}
+class GeminiClient <<control>> {
+  + summarize(messages, cb)
+  + setConsent(on)
+}
+class AUTH_USER <<entity>> {
+  - uid : string
+  - email : string
+  - displayName : string
+}
+class USERS <<entity>> {
+  - uid : string
+  - goal : int
+  - quizBest : int
+}
+class CONVERSATIONS <<entity>> {
+  - cid : string
+  - title : string
+  - createdAt : int
+  - messages : list
+  - summary : string
+}
+
+U - HistoryFragment
+HistoryFragment ..> ConversationActivity
+HistoryFragment ..> Account
+LoginActivity ..> Account
+AuthGate ..> LoginActivity
+ConversationActivity ..> UserRepository
+ConversationActivity ..> GeminiClient
+HistoryFragment ..> UserRepository
+SettingsActivity ..> GeminiClient
+Account ..> AUTH_USER
+UserRepository ..> USERS
+UserRepository ..> CONVERSATIONS
+AUTH_USER "1" -- "0..1" USERS
+USERS "1" *-- "0..*" CONVERSATIONS
+@enduml
+
+@startuml 06_lop_thuc_the
+!include _style.iuml
+skinparam roundCorner 0
+allowmixing
+hide empty members
+hide circle
+
+class AUTH_USER {
+  - uid : string
+  - email : string
+  - displayName : string
+}
+class USERS {
+  - uid : string
+  - goal : int
+  - practicePasses : int
+  - perfectQuizzes : int
+  - quizBest : int
+}
+class CONVERSATIONS {
+  - cid : string
+  - title : string
+  - createdAt : int
+  - summary : string
+}
+class MESSAGE {
+  - fromDeaf : boolean
+  - text : string
+  - time : int
+}
+class DAILY {
+  - day : string
+  - points : int
+  - goal : int
+}
+class SIGN_PROGRESS {
+  - code : string
+  - box : int
+  - due : string
+  - seen : int
+  - best : int
+}
+class SIGNS {
+  - id : INTEGER
+  - code : TEXT
+  - phrase : TEXT
+  - topic : TEXT
+  - keywords : TEXT
+  - verified : INTEGER
+  - favorite : INTEGER
+}
+class WORD_USAGE {
+  - code : TEXT
+  - count : INTEGER
+  - last_used : INTEGER
+}
+class CUSTOM_SIGNS {
+  - id : INTEGER
+  - phrase : TEXT
+  - embedding : BLOB
+  - created_at : INTEGER
+}
+class QUICK_CARDS {
+  - id : INTEGER
+  - text : TEXT
+  - category : TEXT
+  - emoji : TEXT
+  - is_default : INTEGER
+}
+class DRAFT_MESSAGES {
+  - id : INTEGER
+  - from_deaf : INTEGER
+  - text : TEXT
+  - time : INTEGER
+}
+class CONTRIB_SAMPLES {
+  - id : INTEGER
+  - label : TEXT
+  - source : TEXT
+  - frames : INTEGER
+  - data : BLOB
+  - created_at : INTEGER
+}
+
+AUTH_USER "1" -- "0..1" USERS
+USERS "1" *-- "0..*" CONVERSATIONS
+CONVERSATIONS "1" *-- "1..300" MESSAGE
+USERS "1" *-- "0..*" DAILY
+USERS "1" *-- "0..*" SIGN_PROGRESS
+SIGN_PROGRESS "0..*" -- "1" SIGNS
+SIGNS "1" -- "0..1" WORD_USAGE
+@enduml
