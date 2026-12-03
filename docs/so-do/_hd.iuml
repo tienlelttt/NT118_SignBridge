@@ -1,0 +1,4 @@
+' Sơ đồ hoạt động: hộp bo góc có bóng mờ như StarUML
+!include _style.iuml
+skinparam shadowing true
+skinparam roundCorner 14

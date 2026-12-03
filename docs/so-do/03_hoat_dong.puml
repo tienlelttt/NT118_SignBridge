@@ -1,0 +1,770 @@
+' Sơ đồ hoạt động cho 23 Use Case. Ba làn: tác nhân, hệ thống, cơ sở dữ liệu hoặc dịch vụ ngoài.
+' Bảng dữ liệu vẽ bằng hộp vuông in hoa (<<bang>>), tên trùng tên bảng SQLite hoặc collection Firestore.
+
+@startuml 03_hd_uc01
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Hệ thống|
+start
+|Cơ sở dữ liệu|
+:CUSTOM_SIGNS; <<bang>>
+|Hệ thống|
+:Bật camera, nạp mô hình\nvà ký hiệu tự dạy;
+if (Thiết bị hỗ trợ\nnhận dạng?) then (Không)
+  :Thông báo thiết bị\nkhông hỗ trợ;
+  stop
+else (Có)
+endif
+|Người dùng|
+repeat :Ra dấu ký hiệu rồi hạ tay;
+|Hệ thống|
+:Cắt đoạn và phân loại\nlấy 3 ứng viên;
+if (Đủ ngưỡng tự nhận?) then (Có)
+  :Thêm từ vào dải từ;
+else (Không)
+  :Hiển thị 3 ứng viên\nvà "Không phải";
+  |Người dùng|
+  :Chạm chọn từ đúng;
+  |Hệ thống|
+  :Thêm từ đã chọn;
+endif
+|Cơ sở dữ liệu|
+:WORD_USAGE; <<bang>>
+|Người dùng|
+repeat while (Còn ký hiệu?) is (Còn) not (Hết)
+:Nhấn "Ghép câu & đọc to";
+|Hệ thống|
+if (AI trực tuyến sẵn sàng?) then (Có)
+  :Gửi các từ tới AI ghép câu;
+else (Không)
+  :Ghép câu offline;
+endif
+:Hiển thị chữ lớn và đọc to;
+|Cơ sở dữ liệu|
+:DRAFT_MESSAGES; <<bang>>
+|Hệ thống|
+stop
+@enduml
+
+@startuml 03_hd_uc02
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Dịch vụ ngoài|
+|Hệ thống|
+start
+:Hiển thị nút micro\nvà nút gõ chữ;
+|Người dùng|
+if (Cách nhập?) then (Nói)
+  :Nhấn micro và nói;
+  |Hệ thống|
+  :Dừng giọng đọc đang phát,\nbắt đầu nghe;
+  |Dịch vụ ngoài|
+  :Nhận dạng giọng nói\ntiếng Việt;
+  |Hệ thống|
+  if (Nhận dạng được?) then (Không)
+    :Thông báo lỗi và\ncách khắc phục;
+    stop
+  else (Có)
+  endif
+else (Gõ)
+  |Người dùng|
+  :Gõ câu và nhấn Gửi;
+endif
+|Hệ thống|
+:Ghi câu vào hội thoại\nvà rung máy;
+if (AI trực tuyến sẵn sàng?) then (Có)
+  |Dịch vụ ngoài|
+  :AI chọn ký hiệu\ntrong từ vựng;
+  |Hệ thống|
+else (Không)
+  :Khớp ký hiệu offline;
+endif
+:Tô đậm phần câu có ký hiệu;
+if (Có ký hiệu khớp?) then (Có)
+  :Phát hình động ký hiệu;
+else (Không)
+  :Chỉ hiển thị phụ đề;
+endif
+stop
+@enduml
+
+@startuml 03_hd_uc03
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Người dùng|
+start
+:Nhấn biểu tượng "Lưu";
+|Hệ thống|
+if (Hội thoại có nội dung?) then (Không)
+  :Thông báo chưa có\nnội dung để lưu;
+  stop
+else (Có)
+endif
+if (Đã đăng nhập?) then (Chưa)
+  :Yêu cầu đăng nhập\n(Use Case Đăng nhập);
+else (Rồi)
+endif
+:Hiển thị hộp đặt tên\nvới tên mặc định;
+|Người dùng|
+:Xác nhận tên hội thoại;
+|Hệ thống|
+:Chuẩn hóa nội dung\n(300 câu, 1.000 ký tự);
+:Lưu hội thoại;
+|Cơ sở dữ liệu|
+:CONVERSATIONS; <<bang>>
+|Hệ thống|
+:Xóa nháp hội thoại;
+|Cơ sở dữ liệu|
+:DRAFT_MESSAGES; <<bang>>
+|Hệ thống|
+:Thông báo đã lưu\nvào Nhật ký;
+stop
+@enduml
+
+@startuml 03_hd_uc04
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Hệ thống|
+start
+|Cơ sở dữ liệu|
+:QUICK_CARDS; <<bang>>
+|Hệ thống|
+:Hiển thị danh sách\nthẻ câu nhanh;
+|Người dùng|
+if (Lọc theo nhóm?) then (Có)
+  :Chọn nhóm thẻ;
+  |Hệ thống|
+  :Hiển thị thẻ\ncủa nhóm đã chọn;
+  |Người dùng|
+else (Không)
+endif
+:Chạm vào thẻ cần dùng;
+|Hệ thống|
+:Phóng to chữ\ntoàn màn hình;
+:Đọc to nội dung thẻ;
+|Người dùng|
+:Đóng hộp chữ lớn;
+|Hệ thống|
+:Dừng giọng đọc;
+stop
+@enduml
+
+@startuml 03_hd_uc05
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Hệ thống|
+start
+|Cơ sở dữ liệu|
+:QUICK_CARDS; <<bang>>
+|Hệ thống|
+:Hiển thị danh sách
+thẻ câu nhanh;
+|Người dùng|
+:Chọn chức năng;
+switch ()
+case (Thêm)
+case (Sửa)
+case (Xóa)
+case (Khôi phục)
+endswitch
+|Hệ thống|
+:Chuyển sang chức năng
+tương ứng;
+stop
+@enduml
+
+@startuml 03_hd_uc05_sua
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Hệ thống|
+start
+|Cơ sở dữ liệu|
+:QUICK_CARDS; <<bang>>
+|Hệ thống|
+:Hiển thị chức năng\nsửa thẻ câu nhanh;
+|Người dùng|
+:Nhấn giữ thẻ, chọn "Sửa";
+|Hệ thống|
+:Hiển thị biểu mẫu với\nthông tin hiện tại;
+|Người dùng|
+repeat :Sửa nội dung, nhóm,\nbiểu tượng;
+:Nhấn "Lưu";
+|Hệ thống|
+:Kiểm tra tính hợp lệ;
+backward :Thông báo thông tin\nkhông hợp lệ;
+repeat while (Nội dung 1-200 ký tự?) is (Không hợp lệ) not (Hợp lệ)
+:Lưu thông tin thẻ;
+|Cơ sở dữ liệu|
+:QUICK_CARDS; <<bang>>
+|Hệ thống|
+:Thông báo lưu thành công\nvà làm mới danh sách;
+stop
+@enduml
+
+@startuml 03_hd_uc06
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Hệ thống|
+start
+|Cơ sở dữ liệu|
+:EMERGENCY_CARD; <<bang>>
+|Hệ thống|
+:Hiển thị thẻ khẩn cấp;
+|Người dùng|
+:Nhấn biểu tượng "Sửa";
+|Hệ thống|
+:Hiển thị biểu mẫu 8 trường\nvới thông tin hiện tại;
+|Người dùng|
+repeat :Nhập họ tên, năm sinh,\nnhóm máu, dị ứng, người liên hệ;
+:Nhấn "Lưu";
+|Hệ thống|
+:Kiểm tra từng trường;
+backward :Hiển thị lỗi dưới\ntrường không hợp lệ;
+repeat while (Tất cả trường hợp lệ?) is (Không) not (Có)
+:Lưu thẻ khẩn cấp;
+|Cơ sở dữ liệu|
+:EMERGENCY_CARD; <<bang>>
+|Hệ thống|
+:Thông báo đã lưu,\nchuyển sang chế độ xem;
+stop
+@enduml
+
+@startuml 03_hd_uc07
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Dịch vụ Android|
+|Người dùng|
+start
+:Nhấn SOS hoặc lối tắt
+"Khẩn cấp";
+|Hệ thống|
+if (Thẻ có thông tin?) then (Không)
+  :Mở chế độ sửa thẻ;
+  stop
+else (Có)
+endif
+:Hiển thị thẻ toàn màn hình
+cho nhân viên y tế;
+|Người dùng|
+:Chọn thao tác;
+|Hệ thống|
+switch ()
+case (Gọi 115/114/113)
+  :Chọn số dịch vụ
+khẩn cấp;
+case (Gọi người thân)
+  :Lấy số người liên hệ;
+case (Nhắn tin)
+  :Soạn tin khẩn cấp
+kèm thông tin thẻ;
+case (Đọc to)
+  :Chuẩn bị nội dung đọc;
+endswitch
+|Dịch vụ Android|
+:Mở trình gọi điện, ứng dụng SMS
+hoặc đọc to bằng giọng nói;
+|Hệ thống|
+stop
+@enduml
+
+@startuml 03_hd_uc08
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Hệ thống|
+start
+|Cơ sở dữ liệu|
+:SIGNS; <<bang>>
+|Hệ thống|
+:Hiển thị từ điển\nvà các chủ đề;
+|Người dùng|
+:Chọn chủ đề hoặc\ngõ từ khóa;
+|Hệ thống|
+:Bỏ dấu và lọc danh sách;
+if (Có kết quả?) then (Không)
+  :Gợi ý chọn "Tất cả";
+  stop
+else (Có)
+endif
+|Người dùng|
+:Chạm vào một ký hiệu;
+|Hệ thống|
+:Phát hình động\nngười ký thật;
+|Cơ sở dữ liệu|
+:SIGN_REFS; <<bang>>
+|Người dùng|
+if (Thao tác thêm?) then (Xem chậm)
+  |Hệ thống|
+  :Phát lại tốc độ 0.5x;
+else (Yêu thích)
+  |Hệ thống|
+  :Cập nhật trạng thái\nyêu thích;
+  |Cơ sở dữ liệu|
+  :SIGNS; <<bang>>
+endif
+|Hệ thống|
+stop
+@enduml
+
+@startuml 03_hd_uc09
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Hệ thống|
+start
+|Cơ sở dữ liệu|
+:SIGN_REFS; <<bang>>
+|Hệ thống|
+:Hiển thị động tác mẫu\nvà bật camera;
+|Người dùng|
+repeat :Ra dấu ký hiệu rồi hạ tay;
+|Hệ thống|
+:Chấm điểm bằng mô hình;
+backward :Phản hồi và gợi ý\nsửa động tác;
+repeat while (Đạt (đứng đầu, ≥ 60 điểm)\nhoặc hết 3 lượt?) is (Chưa) not (Rồi)
+if (Đã đăng nhập?) then (Có)
+  :Cập nhật tiến độ\nvà cộng điểm;
+  |Cơ sở dữ liệu|
+  :SIGN_PROGRESS; <<bang>>
+  |Hệ thống|
+else (Không)
+  :Thông báo tiến độ\nkhông được lưu;
+endif
+:Hiển thị kết quả luyện tập;
+stop
+@enduml
+
+@startuml 03_hd_uc10
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Người dùng|
+start
+:Chọn "Ôn tập" hoặc "Quiz";
+|Hệ thống|
+|Cơ sở dữ liệu|
+:SIGN_PROGRESS; <<bang>>
+|Hệ thống|
+if (Có ký hiệu đến hạn ôn?) then (Có)
+  :Tạo câu hỏi từ\nký hiệu đến hạn;
+else (Không)
+  :Tạo 10 câu hỏi từ\nký hiệu đã kiểm định;
+endif
+repeat :Phát hình động,\nhiển thị 4 lựa chọn;
+|Người dùng|
+:Chọn đáp án;
+|Hệ thống|
+:Chấm đáp án, cập nhật\nhộp ôn tập;
+|Cơ sở dữ liệu|
+:SIGN_PROGRESS; <<bang>>
+|Hệ thống|
+repeat while (Còn câu hỏi?) is (Còn) not (Hết)
+:Cập nhật kỷ lục quiz;
+|Cơ sở dữ liệu|
+:USERS; <<bang>>
+|Hệ thống|
+:Hiển thị kết quả;
+stop
+@enduml
+
+@startuml 03_hd_uc11
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Hệ thống|
+start
+:Hiển thị màn hình\ndạy ký hiệu;
+|Người dùng|
+:Nhập tên ký hiệu,\nnhấn "Bắt đầu ghi";
+|Hệ thống|
+if (Tên 1-40 ký tự?) then (Không)
+  :Thông báo tên\nkhông hợp lệ;
+  stop
+else (Có)
+endif
+|Người dùng|
+repeat :Ra dấu một mẫu rồi hạ tay;
+|Hệ thống|
+:Kiểm tra độ nhất quán\nvới các mẫu trước;
+backward :Nhận mẫu hoặc\nyêu cầu ra dấu lại;
+repeat while (Đủ 5 mẫu?) is (Chưa) not (Đủ)
+:Lưu 5 mẫu ký hiệu;
+|Cơ sở dữ liệu|
+:CUSTOM_SIGNS; <<bang>>
+|Hệ thống|
+:Cập nhật bộ nhận dạng\nvà danh sách đã dạy;
+stop
+@enduml
+
+@startuml 03_hd_uc12
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Người dùng|
+start
+:Nhấn "Thành tích";
+|Hệ thống|
+|Cơ sở dữ liệu|
+:USERS; <<bang>>
+:DAILY; <<bang>>
+|Hệ thống|
+:Tính chuỗi ngày học,\nbản đồ nhiệt, huy hiệu;
+:Hiển thị thành tích;
+|Người dùng|
+if (Đổi mục tiêu ngày?) then (Có)
+  :Chọn 5, 10 hoặc 20 điểm;
+  |Hệ thống|
+  :Lưu mục tiêu mới;
+  |Cơ sở dữ liệu|
+  :USERS; <<bang>>
+  |Hệ thống|
+  :Hiển thị lại thành tích;
+else (Không)
+endif
+stop
+@enduml
+
+@startuml 03_hd_uc13
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Dịch vụ Android|
+|Người dùng|
+start
+:Bật "Nhắc học hằng ngày"\nvà chọn giờ;
+|Hệ thống|
+if (Android 13+ và chưa có\nquyền thông báo?) then (Có)
+  |Dịch vụ Android|
+  :Hỏi quyền thông báo;
+  |Hệ thống|
+else (Không)
+endif
+:Lưu cài đặt nhắc học;
+|Dịch vụ Android|
+:Hẹn giờ chạy nhắc học;
+:Đến giờ nhắc;
+|Hệ thống|
+if (Hôm nay đã đạt mục tiêu?) then (Có)
+  :Bỏ qua lần nhắc;
+else (Chưa)
+  |Dịch vụ Android|
+  :Hiển thị thông báo nhắc học;
+  |Hệ thống|
+endif
+:Hẹn lần nhắc ngày hôm sau;
+stop
+@enduml
+
+@startuml 03_hd_uc14
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Firebase|
+|Hệ thống|
+start
+:Hiển thị màn hình đăng ký;
+|Người dùng|
+repeat :Nhập tên, email, mật khẩu,\nđồng ý điều khoản;
+:Nhấn "Đăng ký";
+|Hệ thống|
+:Kiểm tra tính hợp lệ;
+backward :Hiển thị lỗi\ntại trường sai;
+repeat while (Dữ liệu hợp lệ?) is (Không) not (Có)
+|Firebase|
+:AUTH_USER; <<bang>>
+|Hệ thống|
+if (Tạo tài khoản thành công?) then (Không)
+  :Thông báo lỗi\n(email đã dùng, mất mạng);
+  stop
+else (Có)
+endif
+:Gửi email xác minh,\ncập nhật tên hiển thị;
+:Đăng nhập và quay lại\nthao tác đang chờ;
+stop
+@enduml
+
+@startuml 03_hd_uc15
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Firebase|
+|Hệ thống|
+start
+:Hiển thị màn hình đăng nhập;
+|Người dùng|
+repeat :Nhập email và mật khẩu;
+:Nhấn "Đăng nhập";
+|Hệ thống|
+:Kiểm tra tính hợp lệ;
+backward :Hiển thị lỗi\ntại trường sai;
+repeat while (Dữ liệu hợp lệ?) is (Không) not (Có)
+:Gửi yêu cầu xác thực;
+|Firebase|
+:AUTH_USER; <<bang>>
+|Hệ thống|
+if (Xác thực thành công?) then (Không)
+  :Thông báo sai email\nhoặc mật khẩu;
+  stop
+else (Có)
+endif
+:Chạy tiếp thao tác đang chờ\nvà đóng màn hình;
+stop
+@enduml
+
+@startuml 03_hd_uc16
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Firebase|
+|Hệ thống|
+start
+:Hiển thị màn hình đăng nhập;
+|Người dùng|
+:Nhập email, nhấn\n"Quên mật khẩu";
+|Hệ thống|
+if (Email hợp lệ?) then (Không)
+  :Thông báo email\nkhông hợp lệ;
+  stop
+else (Có)
+endif
+:Gửi yêu cầu đặt lại\nmật khẩu;
+|Firebase|
+:AUTH_USER; <<bang>>
+:Gửi email đặt lại mật khẩu;
+|Hệ thống|
+:Thông báo kiểm tra hộp thư\n(không tiết lộ email có tồn tại);
+stop
+@enduml
+
+@startuml 03_hd_uc17
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Firebase|
+|Người dùng|
+start
+:Nhấn "Tài khoản"\nở tab Nhật ký;
+|Hệ thống|
+:Hiển thị menu tài khoản;
+|Người dùng|
+:Chọn "Đăng xuất";
+|Firebase|
+:AUTH_USER; <<bang>>
+|Hệ thống|
+:Xóa bộ nhớ đệm\ndữ liệu trên máy;
+:Hiển thị trạng thái\nchưa đăng nhập;
+stop
+@enduml
+
+@startuml 03_hd_uc18
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Firebase|
+|Người dùng|
+start
+:Chọn "Xóa tài khoản";
+|Hệ thống|
+:Hiển thị cảnh báo\nxóa vĩnh viễn;
+|Người dùng|
+if (Xác nhận?) then (Hủy)
+  stop
+else (Xóa vĩnh viễn)
+endif
+|Hệ thống|
+:Xóa hội thoại, điểm ngày,
+tiến độ và hồ sơ học;
+|Firebase|
+:USERS; <<bang>>
+|Hệ thống|
+:Xóa tài khoản đăng nhập;
+|Firebase|
+:AUTH_USER; <<bang>>
+|Hệ thống|
+if (Xóa thành công?) then (Không)
+  :Thông báo chưa xóa được\nkèm lý do;
+  stop
+else (Có)
+endif
+:Đăng xuất và thông báo\nđã xóa tài khoản;
+stop
+@enduml
+
+@startuml 03_hd_uc19
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Hệ thống|
+start
+|Cơ sở dữ liệu|
+:CONVERSATIONS; <<bang>>
+|Hệ thống|
+:Hiển thị danh sách
+hội thoại đã lưu;
+|Người dùng|
+:Chạm vào một hội thoại;
+|Hệ thống|
+:Hiển thị chi tiết
+và bản tóm tắt;
+|Người dùng|
+:Chọn chức năng;
+|Hệ thống|
+switch ()
+case (Chia sẻ)
+  :Mở hộp chia sẻ văn bản;
+case (Xóa)
+  :Xác nhận và xóa hội thoại;
+case (Tóm tắt)
+  :Chuyển sang chức năng
+tóm tắt bằng AI;
+endswitch
+|Cơ sở dữ liệu|
+:CONVERSATIONS; <<bang>>
+|Hệ thống|
+:Làm mới danh sách;
+stop
+@enduml
+
+@startuml 03_hd_uc20
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Máy chủ AI|
+|Người dùng|
+start
+:Nhấn "Tóm tắt";
+|Hệ thống|
+if (AI sẵn sàng?) then (Không)
+  :Thông báo cần Internet\nhoặc bật AI;
+  stop
+else (Có)
+endif
+:Gửi nội dung hội thoại;
+|Máy chủ AI|
+:Kiểm tra App Check,\nđầu vào và tần suất;
+if (Hợp lệ?) then (Không)
+  |Hệ thống|
+  :Thông báo lỗi tương ứng;
+  stop
+else (Có)
+endif
+:Gemini tạo bản tóm tắt;
+|Hệ thống|
+:Hiển thị bản tóm tắt;
+:Lưu bản tóm tắt;
+|Máy chủ AI|
+:CONVERSATIONS; <<bang>>
+|Hệ thống|
+stop
+@enduml
+
+@startuml 03_hd_uc21
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Người dùng|
+start
+:Bật "Dùng AI khi có Internet";
+|Hệ thống|
+if (Đã đồng ý điều khoản?) then (Chưa)
+  :Hiển thị nội dung dữ liệu\nsẽ được gửi đi;
+  |Người dùng|
+  if (Đồng ý?) then (Không)
+    |Hệ thống|
+    :Giữ AI ở trạng thái tắt;
+    stop
+  else (Đồng ý)
+  endif
+  |Cơ sở dữ liệu|
+  :AI_CONSENT; <<bang>>
+else (Rồi)
+endif
+|Hệ thống|
+:Bật AI trực tuyến;
+|Cơ sở dữ liệu|
+:AI_ENABLED; <<bang>>
+|Hệ thống|
+stop
+@enduml
+
+@startuml 03_hd_uc22
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Dịch vụ Android|
+|Người dùng|
+start
+:Mở tab Nhật ký;
+|Hệ thống|
+if (Đã bật khóa Nhật ký?) then (Không)
+  :Hiển thị Nhật ký;
+  stop
+else (Có)
+endif
+|Dịch vụ Android|
+:Hiển thị hộp xác thực\nvân tay hoặc mã PIN;
+|Người dùng|
+:Xác thực;
+|Hệ thống|
+if (Xác thực thành công?) then (Không)
+  :Giữ ở tab Phiên dịch;
+  stop
+else (Có)
+endif
+:Hiển thị Nhật ký;
+:Khóa lại khi rời ứng dụng;
+stop
+@enduml
+
+@startuml 03_hd_uc23
+!include _hd.iuml
+|Người dùng|
+|Hệ thống|
+|Cơ sở dữ liệu|
+|Hệ thống|
+start
+|Cơ sở dữ liệu|
+:CONTRIB_SAMPLES; <<bang>>
+|Hệ thống|
+:Hiển thị số mẫu
+đã đóng góp;
+|Người dùng|
+:Chọn chức năng;
+|Hệ thống|
+switch ()
+case (Bật hoặc tắt)
+  :Lưu tùy chọn đóng góp;
+case (Gửi dữ liệu)
+  :Xuất file .json.gz kèm
+mã ẩn danh, mở hộp chia sẻ;
+case (Xóa dữ liệu)
+  :Xác nhận và xóa
+toàn bộ mẫu;
+endswitch
+|Cơ sở dữ liệu|
+:CONTRIB_SAMPLES; <<bang>>
+|Hệ thống|
+:Cập nhật số mẫu hiển thị;
+stop
+@enduml

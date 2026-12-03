@@ -1,0 +1,9 @@
+{
+  "name": "signbridge-diagrams",
+  "title": "SignBridge Diagrams",
+  "description": "Dựng sơ đồ UML cho tài liệu SignBridge từ file JSON (dùng qua staruml exec).",
+  "version": "0.1.0",
+  "engines": {
+    "staruml": ">=6.0.0"
+  }
+}

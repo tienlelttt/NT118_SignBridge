@@ -1,0 +1,4 @@
+' Sơ đồ tuần tự: khung vuông, đánh số "1 :"
+!include _style.iuml
+skinparam roundCorner 0
+autonumber "0 :"

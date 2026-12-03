@@ -1,0 +1,124 @@
+' Kiểu vẽ dùng chung, bắt chước StarUML: UML chặt, nét đen mảnh, chữ Arial thường.
+' Xuất ảnh (trong docs/so-do, cần Java 17+ và Graphviz):
+'   java -DPLANTUML_LIMIT_SIZE=12000 -jar plantuml.jar -charset UTF-8 -tpng -o ../hinh/brd 0*.puml
+skinparam style strictuml
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam ArrowFontSize 11
+skinparam roundCorner 14
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam titleFontSize 13
+
+skinparam actor {
+  BorderColor black
+  BackgroundColor white
+  FontSize 12
+}
+skinparam usecase {
+  BorderColor black
+  BackgroundColor white
+  FontSize 12
+  FontStyle bold
+}
+skinparam rectangle {
+  BorderColor black
+  BackgroundColor white
+  FontStyle normal
+}
+skinparam activity {
+  BorderColor black
+  BackgroundColor white
+  FontStyle bold
+  FontSize 13
+  DiamondBorderColor black
+  DiamondBackgroundColor white
+  DiamondFontStyle normal
+  DiamondFontSize 12
+}
+skinparam swimlane {
+  BorderColor black
+  BorderThickness 2.5
+  TitleFontSize 14
+  TitleFontStyle normal
+  Width same
+}
+skinparam sequence {
+  LifeLineBorderColor black
+  LifeLineBackgroundColor white
+  ParticipantBorderColor black
+  ParticipantBackgroundColor white
+  ParticipantFontStyle bold
+  ParticipantFontSize 12
+  ActorBorderColor black
+  ActorBackgroundColor white
+  ActorFontStyle bold
+  BoxBorderColor black
+  GroupBorderColor black
+  GroupBackgroundColor white
+  GroupHeaderFontStyle bold
+  ReferenceBorderColor black
+  ReferenceBackgroundColor white
+  MessageAlignment center
+  ArrowThickness 1
+}
+skinparam boundary {
+  BorderColor black
+  BackgroundColor white
+  FontStyle bold
+}
+skinparam control {
+  BorderColor black
+  BackgroundColor white
+  FontStyle bold
+}
+skinparam entity {
+  BorderColor black
+  BackgroundColor white
+  FontStyle bold
+}
+skinparam class {
+  BorderColor black
+  BackgroundColor white
+  ArrowColor black
+  AttributeIconSize 0
+}
+skinparam state {
+  BorderColor black
+  BackgroundColor white
+  StartColor black
+  EndColor black
+  FontStyle bold
+  FontSize 14
+}
+skinparam component {
+  BorderColor black
+  BackgroundColor white
+}
+skinparam database {
+  BorderColor black
+  BackgroundColor white
+}
+skinparam node {
+  BorderColor black
+  BackgroundColor white
+}
+
+<style>
+activityDiagram {
+  .bang {
+    RoundCorner 0
+    LineThickness 1.5
+    FontStyle bold
+  }
+}
+chenEntity { BackgroundColor white; LineColor black; FontStyle bold }
+chenRelationship { BackgroundColor white; LineColor black }
+chenAttribute { BackgroundColor white; LineColor black }
+</style>
