@@ -1,5 +1,5 @@
 # Bố cục đặt tay cho các sơ đồ: kiến trúc, triển khai, lớp, trạng thái, ERD (mô hình quan hệ).
-# Nội dung khớp docs/so-do/01_tong_quan.puml, 05_du_lieu.puml, 06_lop.puml, 07_trang_thai.puml.
+# Nội dung khớp mã nguồn app; ERD Chen vẫn nằm ở docs/so-do/05_du_lieu.puml.
 
 def box(i, kind, name, x, y, w, h):
     return {"id": i, "kind": kind, "name": name, "x": x, "y": y, "w": w, "h": h}
@@ -159,16 +159,16 @@ def state_diagrams():
                   T("pl", "f", "Đóng camera")]})
     out.append({"kind": "state", "name": "07_tt_tu_ung_vien", "nodes": [
         P("i", "initial", 362, 20), S("pl", "DA_PHAN_LOAI", 290, 90), S("tn", "TU_DONG_NHAN", 40, 260),
-        S("cc", "CHO_CHON", 290, 260), S("knr", "KHONG_NHAN_RA", 600, 260), S("dc", "DA_CHON", 250, 400),
+        S("cc", "CHO_CHON", 290, 260), S("knr", "KHONG_NHAN_RA", 680, 260), S("dc", "DA_CHON", 250, 400),
         S("dt", "TRONG_DAI_TU", 165, 540), S("bb", "BI_BO", 430, 540), S("gc", "DA_GHEP_CAU", 165, 690), P("f", "final", 362, 840)],
         "links": [T("i", "pl"),
                   dict(T("pl", "tn", "Đã kiểm định, ≥ 0,70 và cách thứ hai ≥ 0,25"), points=[[290, 115], [125, 115], [125, 260]]),
                   T("pl", "cc", "Có ứng viên ≥ 0,08"),
-                  dict(T("pl", "knr", "Không ứng viên ≥ 0,08"), points=[[460, 115], [685, 115], [685, 260]]),
+                  dict(T("pl", "knr", "Không ứng viên ≥ 0,08"), points=[[460, 115], [765, 115], [765, 260]]),
                   T("cc", "dc", "Chạm ứng viên"),
                   dict(T("cc", "bb", "Chọn \"Không phải\""), points=[[460, 285], [540, 285], [540, 540]]),
                   T("tn", "dt"), T("dc", "dt"), T("dt", "bb", "Xóa chip từ"), T("dt", "gc", "Ghép câu"),
-                  T("gc", "f"), T("bb", "f"), dict(T("knr", "f"), points=[[685, 310], [685, 853], [388, 853]])]})
+                  T("gc", "f"), T("bb", "f"), dict(T("knr", "f"), points=[[765, 310], [765, 853], [388, 853]])]})
     out.append({"kind": "state", "name": "07_tt_hoi_thoai", "nodes": [
         P("i", "initial", 290, 20), S("nhap", "NHAP", 220, 100), P("f0", "final", 40, 112),
         S("cho", "CHO_DONG_BO", 220, 260), S("tc", "BI_TU_CHOI", 560, 260), P("f1", "final", 632, 420),

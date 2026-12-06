@@ -212,6 +212,169 @@ function buildUseCase(root, d) {
   return diagram;
 }
 
+// ------------------------------------------------------------- sơ đồ lớp
+function addMembers(cls, d) {
+  for (const a of d.attrs || []) {
+    app.factory.createModel({
+      id: "UMLAttribute", parent: cls, field: "attributes",
+      modelInitializer: (m) => { m.name = a[0]; m.type = a[1] || ""; m.visibility = a[2] || "private"; },
+    });
+  }
+  for (const o of d.ops || []) {
+    app.factory.createModel({
+      id: "UMLOperation", parent: cls, field: "operations",
+      modelInitializer: (m) => { m.name = o; m.visibility = "public"; },
+    });
+  }
+}
+
+function buildClass(root, d) {
+  const diagram = app.factory.createDiagram({
+    id: "UMLClassDiagram", parent: root, diagramInitializer: (x) => (x.name = d.name),
+  });
+  const views = {};
+  for (const n of d.nodes) {
+    if (n.kind === "actor") {
+      views[n.id] = app.factory.createModelAndView({
+        id: "UMLActor", parent: root, diagram, x1: n.x, y1: n.y, x2: n.x + 40, y2: n.y + 70,
+        modelInitializer: (m) => (m.name = n.name),
+      });
+      continue;
+    }
+    const v = app.factory.createModelAndView({
+      id: "UMLClass", parent: root, diagram, x1: n.x, y1: n.y, x2: n.x + (n.w || 160), y2: n.y + 40,
+      modelInitializer: (m) => (m.name = n.name),
+    });
+    if (n.stereo) {
+      setProp(v.model, "stereotype", stereo(n.stereo));
+      setProp(v, "stereotypeDisplay", "decoration-label");
+    }
+    addMembers(v.model, n);
+    if (!(n.ops || []).length) setProp(v, "suppressOperations", true);
+    views[n.id] = v;
+  }
+  for (const e of d.links) linkUML(root, diagram, views, e);
+  return diagram;
+}
+
+function linkUML(root, diagram, views, e) {
+  const t = views[e.from], h = views[e.to];
+  const ids = { dep: "UMLDependency", assoc: "UMLAssociation", comp: "UMLAssociation", general: "UMLGeneralization" };
+  const v = app.factory.createModelAndView({
+    id: ids[e.kind], parent: t.model, diagram,
+    tailView: t, headView: h, tailModel: t.model, headModel: h.model,
+    modelInitializer: (m) => { if (e.label) m.name = e.label; },
+  });
+  if (e.kind === "assoc" || e.kind === "comp") {
+    setProp(v.model.end1, "navigable", "unspecified");
+    setProp(v.model.end2, "navigable", "unspecified");
+    if (e.m1) setProp(v.model.end1, "multiplicity", e.m1);
+    if (e.m2) setProp(v.model.end2, "multiplicity", e.m2);
+    if (e.kind === "comp") setProp(v.model.end2, "aggregation", "composite");
+  }
+  setProp(v, "lineStyle", e.style === undefined ? 1 : e.style);
+  if (v.showVisibility !== undefined) setProp(v, "showVisibility", false);
+  return v;
+}
+
+// ------------------------------------------------------------- sơ đồ trạng thái
+function buildState(root, d) {
+  const diagram = app.factory.createDiagram({
+    id: "UMLStatechartDiagram", parent: root, diagramInitializer: (x) => (x.name = d.name),
+  });
+  const sm = diagram._parent;
+  const views = {};
+  for (const n of d.nodes) {
+    let id = "UMLState", opt = {};
+    if (n.kind === "initial") { id = "UMLPseudostate"; opt.pseudostateKind = "initial"; }
+    if (n.kind === "final") id = "UMLFinalState";
+    const w = n.kind === "state" ? (n.w || 170) : 26;
+    const h = n.kind === "state" ? 50 : 26;
+    const v = app.factory.createModelAndView(Object.assign({
+      id, parent: sm, diagram, x1: n.x, y1: n.y, x2: n.x + w, y2: n.y + h,
+      modelInitializer: (m) => { if (n.name) m.name = n.name; },
+    }, opt));
+    views[n.id] = v;
+  }
+  for (const e of d.links) {
+    const t = views[e.from], h = views[e.to];
+    const v = app.factory.createModelAndView({
+      id: "UMLTransition", parent: sm, diagram,
+      tailView: t, headView: h, tailModel: t.model, headModel: h.model,
+      modelInitializer: (m) => { m.guard = e.label || ""; },
+    });
+    setProp(v, "lineStyle", e.style === undefined ? 1 : e.style);
+    if (e.points) {
+      setProp(v, "lineStyle", 0);
+      v.points.clear();
+      for (const p of e.points) v.points.add(new type.Point(p[0], p[1]));
+    }
+  }
+  return diagram;
+}
+
+// ------------------------------------------------------------- ERD
+function buildERD(root, d) {
+  const project = app.project.getProject();
+  const dm = app.factory.createModel({ id: "ERDDataModel", parent: project, modelInitializer: (m) => (m.name = d.name) });
+  const diagram = app.factory.createDiagram({ id: "ERDDiagram", parent: dm, diagramInitializer: (x) => (x.name = d.name) });
+  const views = {};
+  for (const n of d.nodes) {
+    const v = app.factory.createModelAndView({
+      id: "ERDEntity", parent: dm, diagram, x1: n.x, y1: n.y, x2: n.x + 200, y2: n.y + 60,
+      modelInitializer: (m) => (m.name = n.name),
+    });
+    for (const c of n.cols) {
+      app.factory.createModel({
+        id: "ERDColumn", parent: v.model, field: "columns",
+        modelInitializer: (m) => {
+          m.name = c[0]; m.type = c[1]; m.length = c[2] || "";
+          m.primaryKey = (c[3] || "").includes("PK"); m.foreignKey = (c[3] || "").includes("FK");
+          m.unique = (c[3] || "").includes("UK");
+        },
+      });
+    }
+    views[n.id] = v;
+  }
+  for (const e of d.links) {
+    const t = views[e.from], h = views[e.to];
+    const v = app.factory.createModelAndView({
+      id: "ERDRelationship", parent: dm, diagram,
+      tailView: t, headView: h, tailModel: t.model, headModel: h.model,
+      modelInitializer: (m) => { m.name = e.label || ""; },
+    });
+    setProp(v.model.end1, "cardinality", e.c1);
+    setProp(v.model.end2, "cardinality", e.c2);
+    setProp(v, "lineStyle", 0);
+  }
+  return diagram;
+}
+
+// ------------------------------------------------------------- kiến trúc, triển khai
+function buildStructure(root, d) {
+  const diagram = app.factory.createDiagram({
+    id: d.diagramType, parent: root, diagramInitializer: (x) => (x.name = d.name),
+  });
+  const views = {};
+  const ids = { package: "UMLPackage", component: "UMLComponent", node: "UMLNode", artifact: "UMLArtifact", actor: "UMLActor" };
+  for (const n of d.nodes) {
+    const v = app.factory.createModelAndView({
+      id: ids[n.kind], parent: root, diagram,
+      x1: n.x, y1: n.y, x2: n.x + n.w, y2: n.y + n.h,
+      modelInitializer: (m) => (m.name = n.name),
+    });
+    if (n.kind !== "actor") {
+      setProp(v, "autoResize", false);
+      setProp(v, "left", n.x); setProp(v, "top", n.y);
+      setProp(v, "width", n.w); setProp(v, "height", n.h);
+    }
+    if (n.kind === "package") setProp(v, "zIndex", -1);
+    views[n.id] = v;
+  }
+  for (const e of d.links) linkUML(root, diagram, views, e);
+  return diagram;
+}
+
 function build(specPath) {
   const spec = JSON.parse(fs.readFileSync(specPath, "utf8"));
   const project = app.project.getProject();
@@ -226,6 +389,10 @@ function build(specPath) {
       if (d.kind === "activity") buildActivity(root, d);
       else if (d.kind === "sequence") buildSequence(root, d);
       else if (d.kind === "usecase") buildUseCase(root, d);
+      else if (d.kind === "class") buildClass(root, d);
+      else if (d.kind === "state") buildState(root, d);
+      else if (d.kind === "erd") buildERD(root, d);
+      else if (d.kind === "structure") buildStructure(root, d);
       log("OK " + d.name);
     } catch (err) {
       log("LOI " + d.name + ": " + (err.stack || err));

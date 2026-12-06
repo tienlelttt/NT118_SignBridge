@@ -1,4 +1,4 @@
-' Mô hình thực thể - mối kết hợp (Chen) và mô hình dữ liệu quan hệ của toàn hệ thống.
+' Mô hình thực thể - mối kết hợp (Chen). Mô hình quan hệ vẽ bằng StarUML trong SignBridge.mdj.
 
 @startchen 05_erd
 !include _style.iuml
@@ -111,6 +111,8 @@ relationship DEM {
 }
 relationship GOMMAU {
 }
+relationship LAYMAU {
+}
 
 TAIKHOAN -(1,1)- CO
 CO -(0,1)- HOSOHOCTAP
@@ -128,115 +130,6 @@ KYHIEU -(1,1)- DEM
 DEM -(0,1)- TANSUATTU
 KYHIEUTUDAY -(1,1)- GOMMAU
 GOMMAU -(5,N)- MAUKYHIEU
+MAUDONGGOP -(0,1)- LAYMAU
+LAYMAU -(0,N)- KYHIEU
 @endchen
-
-@startuml 05_quan_he
-!include _style.iuml
-hide circle
-skinparam linetype ortho
-skinparam roundCorner 0
-
-package "Cloud Firestore" {
-  entity "USERS" as USERS {
-    * uid : string <<PK>>
-    --
-    goal : int
-    practicePasses : int
-    perfectQuizzes : int
-    quizBest : int
-  }
-  entity "CONVERSATIONS" as CONV {
-    * cid : string <<PK>>
-    * uid : string <<FK>>
-    --
-    title : string(80)
-    createdAt : int
-    messages : list(300)
-    summary : string(2000)
-  }
-  entity "DAILY" as DAILY {
-    * day : string(yyyy-MM-dd) <<PK>>
-    * uid : string <<FK>>
-    --
-    points : int
-    goal : int
-  }
-  entity "SIGN_PROGRESS" as SP {
-    * code : string(80) <<PK>>
-    * uid : string <<FK>>
-    --
-    box : int(1-5)
-    due : string(yyyy-MM-dd)
-    seen : int
-    best : int(0-100)
-  }
-  entity "RATE_LIMITS" as RL {
-    * key : string(120) <<PK>>
-    --
-    start : int
-    count : int
-    expireAt : timestamp
-  }
-}
-
-package "SQLite (signbridge)" {
-  entity "SIGNS" as SIGNS {
-    * id : INTEGER <<PK>>
-    --
-    code : TEXT <<UNIQUE>>
-    phrase : TEXT
-    topic : TEXT
-    keywords : TEXT
-    verified : INTEGER
-    favorite : INTEGER
-  }
-  entity "WORD_USAGE" as WU {
-    * code : TEXT <<PK>>
-    --
-    count : INTEGER
-    last_used : INTEGER
-  }
-  entity "CUSTOM_SIGNS" as CS {
-    * id : INTEGER <<PK>>
-    --
-    phrase : TEXT
-    embedding : BLOB
-    created_at : INTEGER
-  }
-  entity "QUICK_CARDS" as QC {
-    * id : INTEGER <<PK>>
-    --
-    text : TEXT
-    category : TEXT
-    emoji : TEXT
-    is_default : INTEGER
-  }
-  entity "DRAFT_MESSAGES" as DM {
-    * id : INTEGER <<PK>>
-    --
-    from_deaf : INTEGER
-    text : TEXT
-    time : INTEGER
-  }
-  entity "CONTRIB_SAMPLES" as CSA {
-    * id : INTEGER <<PK>>
-    --
-    label : TEXT
-    source : TEXT
-    frames : INTEGER
-    data : BLOB
-    created_at : INTEGER
-  }
-  entity "META" as META {
-    * key : TEXT <<PK>>
-    --
-    value : TEXT
-  }
-}
-
-USERS ||--o{ CONV
-USERS ||--o{ DAILY
-USERS ||--o{ SP
-SIGNS ||..o{ SP : code (logic)
-SIGNS ||..o| WU : code (logic)
-@enduml
