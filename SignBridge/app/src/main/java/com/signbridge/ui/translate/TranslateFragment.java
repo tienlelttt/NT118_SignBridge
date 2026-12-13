@@ -10,6 +10,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.text.style.StyleSpan;
 import android.text.style.UnderlineSpan;
 import android.view.HapticFeedbackConstants;
@@ -17,6 +19,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -43,6 +47,7 @@ import com.signbridge.databinding.FragmentTranslateBinding;
 import com.signbridge.ml.HandTracker;
 import com.signbridge.ml.SignSession;
 import com.signbridge.ml.VslClassifier;
+import com.signbridge.ml.FingerspellingClassifier;
 import com.signbridge.speech.Speaker;
 import com.signbridge.speech.SpeechInput;
 import com.signbridge.ui.AppSettings;
@@ -51,6 +56,7 @@ import com.signbridge.ui.Dialogs;
 import com.signbridge.ui.account.AuthGate;
 import com.signbridge.ui.history.SettingsActivity;
 import com.signbridge.widget.SignAnimationView;
+import com.signbridge.widget.AlphabetGuideView;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -94,6 +100,11 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private boolean signing, composing, captioning;
     private List<SignEntry> animEntries = new ArrayList<>();
     private List<VslClassifier.Candidate> candidates = new ArrayList<>();
+    private boolean spellingMode;
+    private final FingerspellingComposer spelling = new FingerspellingComposer();
+    private List<FingerspellingClassifier.Candidate> spellingCandidates = new ArrayList<>();
+    private FingerspellingClassifier.Result spellingResult;
+    private int spellingDialogs;
 
     private final ActivityResultLauncher<String> cameraPermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
@@ -158,12 +169,17 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
             if (session != null) session.switchCamera();
         });
         b.btnBackspace.setOnClickListener(v -> {
+            if (spellingMode && !spelling.text().isEmpty()) {
+                spelling.backspace(); updateSpellingDraft(); return;
+            }
             if (!words.isEmpty()) words.remove(words.size() - 1);
             renderWords();
         });
         b.btnClear.setOnClickListener(v -> {
             words.clear();
             candidates.clear();
+            spelling.clear(); spellingCandidates.clear(); updateSpellingDraft();
+            if (session != null) { session.resetSegment(); session.continueSpelling(); }
             renderWords();
         });
         b.btnDone.setOnClickListener(v -> finalizeSentence());
@@ -183,8 +199,16 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
             public void onFinished() {
             }
         });
+        setupSpelling(state);
         renderWords();
         if (!hasPermission(Manifest.permission.CAMERA)) cameraPermission.launch(Manifest.permission.CAMERA);
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putBoolean("spelling_mode", spellingMode);
+        out.putString("spelling_draft", spelling.text());
     }
 
     @Override
@@ -219,7 +243,138 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private void startCamera() {
         if (session != null || b == null) return;
         session = new SignSession(requireContext(), getViewLifecycleOwner(), b.previewView, 3, this);
+        session.setSpellingMode(spellingMode);
         b.tvDetect.setText("Ra dấu trước camera");
+    }
+
+    private void setupSpelling(@Nullable Bundle state) {
+        if (state != null) {
+            spellingMode = state.getBoolean("spelling_mode", false);
+            spelling.setText(state.getString("spelling_draft", ""));
+        }
+        b.etSpelling.setText(spelling.text());
+        b.etSpelling.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            public void afterTextChanged(Editable value) {
+                spelling.setText(value.toString());
+                b.btnSpellingWord.setEnabled(!spelling.text().trim().isEmpty());
+                b.btnDone.setEnabled((!words.isEmpty() || (spellingMode && !spelling.text().trim().isEmpty())) && !composing);
+            }
+        });
+        b.recognitionModeGroup.addOnButtonCheckedListener((group, id, checked) -> {
+            if (checked) setSpellingMode(id == R.id.btnSpellingMode);
+        });
+        b.recognitionModeGroup.check(spellingMode ? R.id.btnSpellingMode : R.id.btnWordsMode);
+        b.btnCaptureLetter.setOnClickListener(v -> { if (session != null) session.finishSpellingLetter(); });
+        b.btnSpellingWord.setOnClickListener(v -> commitSpellingWord());
+        b.btnSpellingTone.setOnClickListener(v -> chooseSpellingTone());
+        b.btnAlphabetGuide.setOnClickListener(v -> chooseAlphabetGuide());
+        setSpellingMode(spellingMode);
+    }
+
+    private void setSpellingMode(boolean enabled) {
+        spellingMode = enabled;
+        handler.removeCallbacks(autoFinalize);
+        signing = false;
+        candidates.clear(); spellingCandidates.clear();
+        b.spellingPanel.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        LinearLayout.LayoutParams size = (LinearLayout.LayoutParams) b.cardHearing.getLayoutParams();
+        size.weight = enabled ? .35f : .85f;
+        b.cardHearing.setLayoutParams(size);
+        b.btnBackspace.setContentDescription(enabled ? getString(R.string.spelling_backspace) : "Xóa từ cuối");
+        if (enabled) b.cardAnim.setVisibility(View.GONE);
+        if (session != null) session.setSpellingMode(enabled);
+        b.tvDetect.setText(enabled ? R.string.spelling_ready : R.string.spelling_words_mode);
+        updateSpellingDraft();
+        renderWords();
+    }
+
+    private void updateSpellingDraft() {
+        if (b == null) return;
+        if (!spelling.text().contentEquals(b.etSpelling.getText() == null ? "" : b.etSpelling.getText())) {
+            b.etSpelling.setText(spelling.text());
+            b.etSpelling.setSelection(b.etSpelling.length());
+        }
+        b.btnSpellingWord.setEnabled(!spelling.text().trim().isEmpty());
+        b.btnDone.setEnabled((!words.isEmpty() || (spellingMode && !spelling.text().trim().isEmpty())) && !composing);
+    }
+
+    private void commitSpellingWord() {
+        String word = spelling.commit();
+        updateSpellingDraft();
+        if (!word.isEmpty()) accept(word, true);
+    }
+
+    private void acceptSpellingLetter(String letter) { acceptSpellingLetter(letter, null); }
+
+    /** @param learnFrom khác null khi người dùng tự chọn chữ: lưu làm mẫu cá nhân, xóa chữ bằng ← thì quên mẫu đó. */
+    private void acceptSpellingLetter(String letter, @Nullable FingerspellingClassifier.Result learnFrom) {
+        Runnable forget = learnFrom == null ? null : () -> { if (session != null) session.forgetSpelling(letter, learnFrom); };
+        if (!spelling.append(letter, forget)) toast("Bấm Thêm từ trước khi tiếp tục đánh vần");
+        else if (learnFrom != null && session != null) session.learnSpelling(letter, learnFrom);
+        spellingCandidates.clear();
+        if (session != null) session.continueSpelling();
+        updateSpellingDraft(); renderWords();
+        b.getRoot().performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+    }
+
+    private void chooseSpellingTone() {
+        List<Integer> vowels = spelling.vowels();
+        if (vowels.isEmpty()) { toast(getString(R.string.spelling_no_vowel)); return; }
+        String[] names = new String[vowels.size()];
+        for (int i = 0; i < names.length; i++) {
+            int at = vowels.get(i);
+            names[i] = spelling.text().substring(at, at + 1) + " · vị trí " + (at + 1);
+        }
+        showSpellingDialog(new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.spelling_tone_vowel)
+                .setItems(names, (dialog, index) -> showSpellingDialog(new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.spelling_tone_mark)
+                        .setItems(new String[]{"Không dấu thanh", "Sắc", "Huyền", "Hỏi", "Ngã", "Nặng"}, (d, tone) -> {
+                            spelling.tone(vowels.get(index), tone); updateSpellingDraft();
+                        }))));
+    }
+
+    private void showSpellingDialog(MaterialAlertDialogBuilder builder) {
+        spellingDialogs++;
+        if (session != null) session.setSpellingPaused(true);
+        androidx.appcompat.app.AlertDialog dialog = builder.create();
+        dialog.setOnDismissListener(d -> {
+            spellingDialogs = Math.max(0, spellingDialogs - 1);
+            if (spellingDialogs == 0 && session != null) session.setSpellingPaused(false);
+        });
+        dialog.show();
+    }
+
+    private void chooseAlphabetGuide() {
+        String[] letters = new String[29];
+        for (int i = 0; i < letters.length; i++) letters[i] = String.valueOf(FingerspellingClassifier.ALPHABET.charAt(i)).toUpperCase(Locale.ROOT);
+        int personal;
+        try {
+            personal = SignSession.spellingClassifier(requireContext()).personalCount();
+        } catch (java.io.IOException e) { personal = 0; }
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.spelling_choose_guide);
+        if (personal > 0) builder.setNeutralButton(getString(R.string.spelling_clear_personal, personal), (d, w) -> {
+            try {
+                SignSession.clearPersonalSpelling(requireContext());
+                toast(getString(R.string.spelling_personal_cleared));
+            } catch (java.io.IOException e) { toast(e.getMessage()); }
+        });
+        showSpellingDialog(builder
+                .setItems(letters, (dialog, index) -> {
+                    try {
+                        float[][] guide = SignSession.spellingClassifier(requireContext()).guide(
+                                String.valueOf(FingerspellingClassifier.ALPHABET.charAt(index)));
+                        LinearLayout panel = new LinearLayout(requireContext()); panel.setOrientation(LinearLayout.VERTICAL);
+                        int padding = Math.round(16 * getResources().getDisplayMetrics().density);
+                        panel.setPadding(padding, padding, padding, padding);
+                        AlphabetGuideView animation = new AlphabetGuideView(requireContext(), guide);
+                        panel.addView(animation, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, padding * 18));
+                        TextView source = new TextView(requireContext()); source.setText(R.string.spelling_guide_source); panel.addView(source);
+                        showSpellingDialog(new MaterialAlertDialogBuilder(requireContext()).setTitle(letters[index]).setView(panel)
+                                .setPositiveButton("Đóng", null));
+                    } catch (java.io.IOException e) { toast("Không tải được mẫu chữ cái"); }
+                }));
     }
 
     /** Hiện lại câu cuối của mỗi bên sau khi đổi tab / màn hình bị tạo lại / mở lại app (nháp). */
@@ -261,6 +416,12 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         if (b == null) return;
         b.overlay.setResult(r, progress > 0);
         b.stability.setProgressCompat(Math.round(progress * 100), true);
+        if (spellingMode) {
+            b.tvDetect.setText(session != null && session.isAwaitingSpelling()
+                    ? (spellingCandidates.isEmpty() ? R.string.spelling_reading : R.string.spelling_choose)
+                    : progress > 0 ? R.string.spelling_recording : R.string.spelling_ready);
+            return;
+        }
         if (progress > 0) {
             if (!signing) {
                 signing = true;
@@ -279,7 +440,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
 
     @Override
     public void onSign(VslClassifier.Result res) {
-        if (b == null || res.top.isEmpty()) return;
+        if (b == null || spellingMode || res.top.isEmpty()) return;
         VslClassifier.Candidate top = res.top.get(0);
         float second = res.top.size() > 1 ? res.top.get(1).score : 0f;
         boolean sure = (top.verified || top.custom) && top.score >= AUTO_ACCEPT && top.score - second >= AUTO_MARGIN;
@@ -291,6 +452,22 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         candidates = new ArrayList<>();
         for (VslClassifier.Candidate c : res.top) if (c.score >= MIN_CANDIDATE) candidates.add(c);
         b.tvDetect.setText(candidates.isEmpty() ? "Chưa nhận ra – hãy ra dấu lại" : "Chọn từ bạn vừa ra dấu");
+        renderWords();
+    }
+
+    @Override
+    public void onSpellingResult(FingerspellingClassifier.Result result) {
+        if (b == null || !spellingMode) return;
+        if (result.top.isEmpty()) {
+            if (session != null) session.continueSpelling();
+            toast(getString(R.string.spelling_unknown));
+            b.tvDetect.setText(R.string.spelling_unknown);
+        } else if (result.automatic) acceptSpellingLetter(result.top.get(0).letter);
+        else {
+            spellingCandidates = new ArrayList<>(result.top);
+            spellingResult = result;
+            b.tvDetect.setText(R.string.spelling_choose);
+        }
         renderWords();
     }
 
@@ -339,9 +516,40 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
             b.chipWords.addView(c);
         }
         b.tvWordsHint.setVisibility(words.isEmpty() ? View.VISIBLE : View.GONE);
-        b.btnDone.setEnabled(!words.isEmpty() && !composing);
+        b.btnDone.setEnabled((!words.isEmpty() || (spellingMode && !spelling.text().trim().isEmpty())) && !composing);
 
         b.chipSuggest.removeAllViews();
+        if (spellingMode) {
+            b.tvWordsHint.setText(R.string.spelling_empty);
+            b.tvSuggestLabel.setText(spellingCandidates.isEmpty() ? R.string.spelling_ready : R.string.spelling_choose);
+            FingerspellingClassifier.Result source = spellingResult;
+            for (FingerspellingClassifier.Candidate candidate : spellingCandidates) {
+                Chip chip = Chips.suggestion(b.chipSuggest, candidate.letter.toUpperCase(Locale.ROOT));
+                chip.setOnClickListener(v -> acceptSpellingLetter(candidate.letter, source));
+                b.chipSuggest.addView(chip);
+            }
+            if (!spellingCandidates.isEmpty()) {
+                // Gợi ý không có chữ đúng: chọn trong đủ 29 chữ, thay vì phải chọn một chữ sai (sẽ bị học sai).
+                Chip other = Chips.suggestion(b.chipSuggest, getString(R.string.spelling_other));
+                other.setOnClickListener(v -> {
+                    String[] letters = new String[FingerspellingClassifier.ALPHABET.length()];
+                    for (int i = 0; i < letters.length; i++)
+                        letters[i] = String.valueOf(FingerspellingClassifier.ALPHABET.charAt(i)).toUpperCase(Locale.ROOT);
+                    showSpellingDialog(new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.spelling_other_title)
+                            .setItems(letters, (d, index) -> {
+                                acceptSpellingLetter(String.valueOf(FingerspellingClassifier.ALPHABET.charAt(index)), source);
+                            }));
+                });
+                b.chipSuggest.addView(other);
+                Chip skip = Chips.suggestion(b.chipSuggest, getString(R.string.spelling_skip));
+                skip.setOnClickListener(v -> {
+                    spellingCandidates.clear(); if (session != null) session.continueSpelling(); renderWords();
+                });
+                b.chipSuggest.addView(skip);
+            }
+            return;
+        }
+        b.tvWordsHint.setText("Các ký hiệu nhận diện được sẽ ghép ở đây");
         if (!candidates.isEmpty()) {
             b.tvSuggestLabel.setText("Bạn vừa ra dấu từ nào?");
             for (VslClassifier.Candidate cand : candidates) {
@@ -378,12 +586,14 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
 
     private void finalizeSentence() {
         handler.removeCallbacks(autoFinalize);
-        if (b == null || words.isEmpty() || composing) return;
+        if (b == null || composing) return;
+        if (spellingMode && !spelling.text().trim().isEmpty()) commitSpellingWord();
+        if (words.isEmpty()) return;
         // Chụp đúng các từ đang gửi đi: từ người dùng thêm trong lúc AI ghép câu không bị xóa mất
         List<SignEntry> sent = new ArrayList<>(words);
         List<String> glosses = new ArrayList<>();
         for (SignEntry e : sent) glosses.add(e.phrase);
-        if (ai.isReady()) {
+        if (ai.isReady() && !spellingMode) {
             composing = true;
             b.btnDone.setEnabled(false);
             b.btnDone.setText("AI đang ghép câu…");
@@ -574,7 +784,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     }
 
     private void newConversation() {
-        if (messages.isEmpty() && words.isEmpty()) return;
+        if (messages.isEmpty() && words.isEmpty() && spelling.text().isEmpty()) return;
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Bắt đầu hội thoại mới?")
                 .setMessage(Account.isSignedIn() ? "Nội dung chưa lưu sẽ bị xóa." : "Nội dung hiện tại sẽ bị xóa (chưa đăng nhập nên không lưu được).")
@@ -587,6 +797,8 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         messages.clear();
         words.clear();
         candidates.clear();
+        spellingCandidates.clear(); spelling.clear(); updateSpellingDraft();
+        if (session != null) { session.resetSegment(); session.continueSpelling(); }
         db.clearDraft();
         if (b == null) return;
         b.tvForHearing.setText("Lời của người khiếm thính sẽ hiện ở đây bằng chữ lớn và được đọc to.");

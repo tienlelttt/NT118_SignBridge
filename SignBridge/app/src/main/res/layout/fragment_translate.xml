@@ -57,6 +57,33 @@
             app:icon="@drawable/ic_save" />
     </LinearLayout>
 
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/recognitionModeGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        app:singleSelection="true"
+        app:selectionRequired="true"
+        app:checkedButton="@id/btnWordsMode">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnWordsMode"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="@string/spelling_words_mode" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSpellingMode"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="@string/spelling_letters_mode" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
     <!-- NỬA TRÊN: dành cho người nghe (xoay 180° ở chế độ chia đôi) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardHearing"
@@ -285,6 +312,80 @@
         android:paddingTop="6dp"
         android:paddingEnd="12dp"
         android:paddingBottom="6dp">
+
+        <LinearLayout
+            android:id="@+id/spellingPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/spelling_instruction"
+                android:textSize="12sp"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/spelling_draft_hint">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSpelling"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapSentences"
+                    android:maxLines="1"
+                    android:maxLength="80"
+                    android:textSize="22sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCaptureLetter"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/spelling_capture" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSpellingTone"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/spelling_tone" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSpellingWord"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/spelling_word" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAlphabetGuide"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/spelling_guide"
+                    android:contentDescription="@string/spelling_choose_guide" />
+            </LinearLayout>
+        </LinearLayout>
 
         <HorizontalScrollView
             android:layout_width="match_parent"
