@@ -17,10 +17,12 @@ public class VslSegmenter {
     private final List<float[][]> buf = new ArrayList<>();
     private int missing, still, active;
     private float[][] prev;
+    private boolean tooShort;
 
     /** @return chuỗi khung của một ký hiệu vừa hoàn tất (đã cắt khung trống), hoặc null */
     @Nullable
     public List<float[][]> feed(float[][] row) {
+        tooShort = false;
         boolean hand = VslLandmarks.hasHand(row);
         if (buf.isEmpty() && !hand) return null;
         buf.add(row);
@@ -38,8 +40,15 @@ public class VslSegmenter {
         List<float[][]> seg = VslLandmarks.trim(buf);
         if (still >= STILL_FRAMES && missing == 0) seg = seg.subList(0, seg.size() - STILL_FRAMES / 2);
         boolean ok = active >= MIN_FRAMES;
+        boolean report = !ok && active >= MIN_FRAMES / 2; // vài khung thoáng thấy tay là nhiễu, không báo lỗi
         reset();
+        tooShort = report;
         return ok ? new ArrayList<>(seg) : null;
+    }
+
+    /** Lần feed vừa rồi kết thúc một lượt nhưng chưa thu đủ dữ liệu; chỉ báo một lần cho lượt đó. */
+    public boolean wasTooShort() {
+        return tooShort;
     }
 
     /** Đang có ký hiệu dở dang (để giao diện hiện "đang ghi"). */
@@ -55,6 +64,7 @@ public class VslSegmenter {
         buf.clear();
         missing = still = active = 0;
         prev = null;
+        tooShort = false;
     }
 
     private static float moved(float[][] a, float[][] b) {
