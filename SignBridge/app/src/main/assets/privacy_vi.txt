@@ -1,5 +1,5 @@
 CHÍNH SÁCH QUYỀN RIÊNG TƯ – SIGNBRIDGE
-Cập nhật: 18/11/2026
+Cập nhật: 14/12/2026
 
 1. Dữ liệu xử lý ngay trên điện thoại (không gửi đi)
 • Hình ảnh camera: chỉ dùng để nhận dạng ký hiệu tay ngay trên máy (MediaPipe + TensorFlow Lite). Ứng dụng không lưu, không ghi hình và không gửi hình ảnh đi đâu.
@@ -18,6 +18,9 @@ Khi bạn bật và đồng ý, nội dung cần xử lý (danh sách từ ký h
 
 3b. Đóng góp dữ liệu ký hiệu (tùy chọn, tắt mặc định)
 Nếu bạn bật "Đóng góp mẫu ký hiệu" trong Cài đặt, khi luyện tập hoặc dạy ký hiệu mới app lưu trên máy toạ độ khung xương bàn tay và thân (không có hình ảnh, không gắn tài khoản, chỉ kèm một mã ẩn danh ngẫu nhiên của lượt cài). Dữ liệu chỉ rời máy khi bạn tự bấm "Gửi dữ liệu đã đóng góp" và chọn nơi gửi. Nhóm phát triển dùng dữ liệu này để huấn luyện lại mô hình nhận dạng. Bạn có thể xóa dữ liệu trên máy bất cứ lúc nào; để xóa dữ liệu đã gửi, liên hệ nhóm phát triển kèm mã ẩn danh trong tên file.
+
+3c. Video người thật (chỉ khi bạn bấm)
+Khi bạn bấm "Xem video người thật (QIPEDC)" trong màn chi tiết ký hiệu, app gửi từ đang xem (ví dụ "giúp đỡ") tới Từ điển Ngôn ngữ Ký hiệu QIPEDC của Bộ Giáo dục và Đào tạo (qipedc.moet.gov.vn) để tìm video, rồi phát video trực tuyến từ máy chủ đó. Nếu QIPEDC chưa có từ này và bạn chọn tìm ở trang khác (tudienngonngukyhieu.com), app mở trang tìm kiếm của trang đó trong trình duyệt kèm từ đang xem; khi đó dữ liệu được xử lý theo chính sách của trang. App không gửi kèm tài khoản, hình ảnh camera hay thông tin cá nhân nào; như mọi trang web, các máy chủ này thấy địa chỉ IP của bạn. Video không được tải về hay lưu vào máy.
 
 4. Không quảng cáo, không bán dữ liệu
 SignBridge không hiển thị quảng cáo, không chia sẻ hay bán dữ liệu cá nhân cho bên thứ ba. Báo cáo lỗi (Firebase Crashlytics) chỉ chứa thông tin kỹ thuật về lỗi, không chứa nội dung hội thoại.
