@@ -1,0 +1,41 @@
+SignBridge Vietnamese fingerspelling model
+
+This is a separate, offline temporal nearest-template classifier. It does not
+replace the original whole-word VSL model or train on the user's webcam.
+
+Source: QIPEDC VSL dictionary video clips, via Kaggle dataset
+https://qipedc.moet.gov.vn/slang2
+https://www.kaggle.com/datasets/aresusayhi/vsl-vietnamese-sign-languages
+Kaggle publisher: aresusayhi. Dataset version observed: 5, 2026-12-07.
+The publisher declares Apache License 2.0. See LICENSE-APACHE-2.0.txt.
+All 46 source filenames, labels, byte sizes and SHA-256 hashes are pinned in
+alphabet_manifest.json. The application packages only derived hand landmarks,
+not the source video/audio. Keep this attribution with the derived model.
+
+Reproduce in an isolated Python environment (Python 3.13 used):
+  pip install -r tools/fingerspelling/requirements.txt
+  python tools/fingerspelling/fetch.py --data ._submission/fingerspelling
+  python tools/fingerspelling/train.py --data ._submission/fingerspelling --assets SignBridge/app/src/main/assets --output ._submission/fingerspelling/model
+Copy fingerspelling_model.bin from the output into app/src/main/assets.
+Copy preprocess_fixture.json into app/src/test/resources/fingerspelling_preprocess_fixture.json.
+The same hand_landmarker.task used by Android must be provided to extraction.
+To regenerate the landmarks after changing extraction, use a fresh data directory
+or remove only the named per-video .npy caches in that directory.
+
+Evaluation:
+evaluation.json leaves out an entire source video, for letters having another
+video available. The clips include regional variants and may share a signer or
+even the same performance. This is NOT a signer-independent accuracy estimate
+and NOT evidence of webcam performance for all 29 letters. Letters with only one
+clip cannot be evaluated independently with this source. Reference fixture
+tests establish Python/Java parity and packaging, not real recognition accuracy.
+
+Distance thresholds are conservative heuristics, not calibrated probabilities.
+Low-confidence results require choosing a candidate; unknown gestures can be
+rejected. Complete one letter, then lower the hand out of frame. This boundary
+avoids emitting A while the signer is still performing the modifier for A-breve
+or A-circumflex. A held hand cannot repeatedly append the same letter.
+
+29 alphabet letters include A-breve/A-circumflex/D-stroke/E-circumflex/
+O-circumflex/O-horn/U-horn. The five Vietnamese tone marks are separate; select
+the vowel and tone in the Dấu control. The app does not guess tone placement.
