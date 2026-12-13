@@ -127,6 +127,32 @@
                     app:icon="@drawable/ic_volume" />
             </LinearLayout>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRealVideo"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Xem video người thật (QIPEDC)" />
+
+            <!-- Video QIPEDC là 16:9; VideoView tự thu một chiều cho đúng tỉ lệ trong khung này -->
+            <VideoView
+                android:id="@+id/videoReal"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:contentDescription="Video người thật ra dấu từ này"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Nguồn video: Từ điển Ngôn ngữ Ký hiệu QIPEDC – Bộ GD&amp;ĐT (qipedc.moet.gov.vn). Cần mạng; video phát trực tuyến, không lưu vào máy."
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="13sp" />
+
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
