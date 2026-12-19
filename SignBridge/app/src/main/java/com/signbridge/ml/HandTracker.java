@@ -31,6 +31,7 @@ import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarker;
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult;
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker;
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarkerResult;
+import com.signbridge.BuildConfig;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,6 +86,7 @@ public class HandTracker {
     private ProcessCameraProvider provider;
     private long lastTs;
     private long lastWordHandAtMs = -1;
+    private int debugFrames;
     private boolean frameErrorReported;
 
     public HandTracker(Context context, LifecycleOwner owner, PreviewView previewView, Listener listener) {
@@ -227,6 +229,10 @@ public class HandTracker {
                 }
             }
             r.inferenceMs = SystemClock.uptimeMillis() - t0;
+            if (BuildConfig.DEBUG && ++debugFrames % 30 == 0) {
+                Log.d(TAG, "mode=" + (usePose ? "words" : "spelling") + " hand=" + r.hasHand
+                        + " handMs=" + r.handInferenceMs + " totalMs=" + r.inferenceMs);
+            }
             frameErrorReported = false;
             if (!closed) ContextCompat.getMainExecutor(context).execute(() -> {
                 if (!closed) listener.onHandResult(r);

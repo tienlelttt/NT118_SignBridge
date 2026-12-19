@@ -45,7 +45,7 @@ public class SignSession implements HandTracker.Listener {
     private final int topK;
     private volatile boolean closed;
     private boolean spellingMode, awaitingSpelling, spellingPaused;
-    private int modeGeneration, debugFrames;
+    private int modeGeneration;
 
     public SignSession(Context c, LifecycleOwner owner, PreviewView preview, int topK, Listener listener) {
         this.context = c.getApplicationContext();
@@ -191,10 +191,6 @@ public class SignSession implements HandTracker.Listener {
     public void onHandResult(HandTracker.Result r) {
         if (closed) return;
         if (spellingMode) {
-            if (BuildConfig.DEBUG && ++debugFrames % 30 == 0) {
-                Log.d("Fingerspelling", "frames=" + debugFrames + " hand=" + r.hasHand + " handMs=" + r.handInferenceMs
-                        + " awaiting=" + awaitingSpelling + " paused=" + spellingPaused);
-            }
             List<float[][]> captured = awaitingSpelling || spellingPaused ? null : spellingSegmenter.feed(r.vslRow, r.timestampMs);
             listener.onFrame(r, progress());
             if (captured != null) submitSpelling(captured);
