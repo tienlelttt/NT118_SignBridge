@@ -84,6 +84,7 @@ public class HandTracker {
     private PoseLandmarker pose;
     private ProcessCameraProvider provider;
     private long lastTs;
+    private long lastWordHandAtMs = -1;
     private boolean frameErrorReported;
 
     public HandTracker(Context context, LifecycleOwner owner, PreviewView previewView, Listener listener) {
@@ -211,19 +212,20 @@ public class HandTracker {
                 if (!closed) listener.onHandPreview(r);
             });
 
-            float[][] pose33 = null;
-            if (usePose) {
+            if (usePose && r.hasHand) lastWordHandAtMs = t0;
+            // Giữ Pose khi tay mất dấu thoáng qua giữa một ký hiệu, bỏ qua khi đang chờ ra dấu.
+            if (usePose && lastWordHandAtMs >= 0 && t0 - lastWordHandAtMs <= VslSegmenter.END_MISSING_MS) {
                 PoseLandmarkerResult pr = pose.detectForVideo(mp, ts);
                 if (!pr.landmarks().isEmpty()) {
                     List<NormalizedLandmark> lm = pr.landmarks().get(0);
-                    pose33 = new float[lm.size()][2];
+                    float[][] pose33 = new float[lm.size()][2];
                     for (int i = 0; i < lm.size(); i++) {
                         pose33[i][0] = lm.get(i).x();
                         pose33[i][1] = lm.get(i).y();
                     }
+                    r.vslRow = VslLandmarks.row(modelHands, pose33, bmp.getWidth() / (float) bmp.getHeight());
                 }
             }
-            r.vslRow = VslLandmarks.row(modelHands, pose33, bmp.getWidth() / (float) bmp.getHeight());
             r.inferenceMs = SystemClock.uptimeMillis() - t0;
             frameErrorReported = false;
             if (!closed) ContextCompat.getMainExecutor(context).execute(() -> {
