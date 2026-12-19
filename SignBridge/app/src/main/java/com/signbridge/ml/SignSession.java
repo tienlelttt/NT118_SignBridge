@@ -184,7 +184,7 @@ public class SignSession implements HandTracker.Listener {
 
     @Override
     public void onHandPreview(HandTracker.Result r) {
-        if (!closed) listener.onFrame(r, progress());
+        if (!closed && !spellingMode) listener.onFrame(r, progress());
     }
 
     @Override
