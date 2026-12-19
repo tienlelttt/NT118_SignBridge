@@ -2,6 +2,8 @@ package com.signbridge;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.fail;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -10,6 +12,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.auth.EmailAuthProvider;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.signbridge.data.Account;
 import com.signbridge.data.Cloud;
 import com.signbridge.data.Models.Conversation;
@@ -22,7 +27,9 @@ import org.junit.runner.RunWith;
 
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -70,8 +77,25 @@ public class AccountDataFlowTest {
         assertEquals(80, p.signs.get(UserRepository.docId("bác sĩ")).best);
         assertEquals(1, p.practicePasses);
 
-        // Xóa tài khoản phía app (gói Firebase miễn phí): dữ liệu và tài khoản đều biến mất
-        Tasks.await(Account.deleteAccount(), 60, TimeUnit.SECONDS);
+        String uid = Account.uid();
+        FirebaseFirestore firestore = FirebaseFirestore.getInstance();
+
+        // Xác thực sai không được ghi trạng thái xóa hoặc xóa bất kỳ dữ liệu nào.
+        try {
+            Tasks.await(Account.deleteAccount(EmailAuthProvider.getCredential(email, "saiMatKhau123")),
+                    30, TimeUnit.SECONDS);
+            fail("Xóa tài khoản khi xác thực lại sai mật khẩu");
+        } catch (ExecutionException expected) {
+            assertFalse(Account.isDeletionPending(c, uid));
+            assertNotNull(Tasks.await(repo.getConversation(id), 30, TimeUnit.SECONDS));
+        }
+
+        // Mô phỏng lần xóa trước đã khóa ghi và xóa một hội thoại rồi bị gián đoạn.
+        DocumentReference profile = firestore.collection("users").document(uid);
+        Tasks.await(firestore.collection("accountDeletions").document(uid)
+                .set(Collections.singletonMap("requested", true)), 30, TimeUnit.SECONDS);
+        Tasks.await(profile.collection("conversations").document(id).delete(), 30, TimeUnit.SECONDS);
+        Tasks.await(Account.deleteAccount(EmailAuthProvider.getCredential(email, "matkhau123")), 60, TimeUnit.SECONDS);
         assertFalse(Account.isSignedIn());
         try {
             Tasks.await(Account.signIn(email, "matkhau123"), 30, TimeUnit.SECONDS);

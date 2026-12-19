@@ -86,6 +86,8 @@ Một số điểm chính của đồ án:
 
 Khi không có mạng hoặc người dùng chưa đồng ý dùng AI, việc ghép câu và chọn ký hiệu chạy bằng thuật toán offline.
 
+- **Xóa tài khoản.** Xác thực lại bằng phương thức đăng nhập của tài khoản trước khi xóa. Nếu dừng giữa chừng, vào **Nhật ký → Tiếp tục xóa** rồi xác thực để tiếp tục phần còn lại. Máy chủ cần áp dụng bản `firebase/firestore.rules` kèm theo để khóa ghi trong khi xóa.
+
 ## 4. Kiến trúc hệ thống
 
 <p align="center">

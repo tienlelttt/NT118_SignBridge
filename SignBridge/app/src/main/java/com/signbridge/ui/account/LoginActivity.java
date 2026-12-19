@@ -11,6 +11,8 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
@@ -29,7 +31,11 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.FirebaseNetworkException;
+import com.google.firebase.auth.AuthCredential;
+import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.GoogleAuthProvider;
 import com.signbridge.R;
 import com.signbridge.data.Account;
 import com.signbridge.data.Cloud;
@@ -46,8 +52,20 @@ public class LoginActivity extends AppCompatActivity {
     private boolean busy;
     @Nullable
     private CancellationSignal googleRequest;
+    @Nullable
+    private String deleteUid;
+    private DeletionState deletionState;
+
+    public static class DeletionState extends ViewModel {
+        Task<Void> operation;
+    }
+
     public static Intent intent(Context c) {
         return new Intent(c, LoginActivity.class);
+    }
+
+    public static Intent confirmDeletion(Context context, String uid) {
+        return intent(context).putExtra("delete_uid", uid);
     }
 
     @Override
@@ -68,16 +86,77 @@ public class LoginActivity extends AppCompatActivity {
         b.btnGoogle.setOnClickListener(v -> confirmGoogleSignIn());
         b.tvPrivacy.setOnClickListener(v -> startActivity(new Intent(this, PrivacyActivity.class)));
         setMode(false);
+        deleteUid = getIntent().getStringExtra("delete_uid");
+        if (deleteUid != null) setupDeletion();
     }
 
     @Override
     protected void onStart() {
         super.onStart();
         // Đăng nhập xong khi màn hình vừa bị tạo lại (xoay máy, đổi chế độ tối): không để người dùng kẹt ở form.
-        if (Account.isSignedIn()) {
+        if (deleteUid == null && Account.isSignedIn()) {
             finishSignIn();
             return;
         }
+        if (deletionState != null && deletionState.operation != null) watchDeletion(deletionState.operation);
+    }
+
+    private void setupDeletion() {
+        deletionState = new ViewModelProvider(this).get(DeletionState.class);
+        FirebaseUser u = Account.user();
+        if (u == null || !deleteUid.equals(u.getUid())) {
+            if (deletionState.operation == null) finish();
+            return;
+        }
+        boolean password = u.getProviderData().stream()
+                .anyMatch(info -> EmailAuthProvider.PROVIDER_ID.equals(info.getProviderId()));
+        boolean google = u.getProviderData().stream()
+                .anyMatch(info -> GoogleAuthProvider.PROVIDER_ID.equals(info.getProviderId()));
+        b.toolbar.setTitle("Xác thực để xóa tài khoản");
+        b.modeGroup.setVisibility(View.GONE);
+        b.btnForgot.setVisibility(View.GONE);
+        b.etEmail.setText(u.getEmail());
+        b.tilEmail.setEnabled(false);
+        b.etPassword.setSaveEnabled(false);
+        b.tilPassword.setVisibility(password ? View.VISIBLE : View.GONE);
+        b.btnSubmit.setVisibility(password ? View.VISIBLE : View.GONE);
+        b.btnSubmit.setText("Xác thực và xóa");
+        b.btnGoogle.setVisibility(google ? View.VISIBLE : View.GONE);
+        b.btnGoogle.setText("Xác thực bằng Google");
+        b.btnGoogle.setOnClickListener(v -> {
+            String clientId = googleClientId();
+            if (clientId != null) requestGoogleCredential(clientId);
+        });
+    }
+
+    private void deleteWith(AuthCredential credential) {
+        if (!deleteUid.equals(Account.uid())) {
+            finish();
+            return;
+        }
+        deletionState.operation = Account.deleteAccount(credential);
+        watchDeletion(deletionState.operation);
+    }
+
+    private void watchDeletion(Task<Void> operation) {
+        busy(true);
+        operation.addOnCompleteListener(this, result -> {
+            if (deletionState.operation != operation) return;
+            deletionState.operation = null;
+            busy(false);
+            if (result.isSuccessful()) {
+                Toast.makeText(this, "Đã xóa tài khoản", Toast.LENGTH_LONG).show();
+                setResult(RESULT_OK);
+                finish();
+                return;
+            }
+            boolean started = Account.isDeletionPending(this, deleteUid);
+            String status = started ? "Xóa chưa hoàn tất. Xác thực để tiếp tục. "
+                    : "Chưa xác thực được tài khoản. ";
+            String error = Account.errorText(result.getException());
+            if (b.tilPassword.getVisibility() == View.VISIBLE) b.tilPassword.setError(status + error);
+            else Toast.makeText(this, status + error, Toast.LENGTH_LONG).show();
+        });
     }
 
     @Override
@@ -107,6 +186,11 @@ public class LoginActivity extends AppCompatActivity {
     private void submit() {
         if (busy) return;
         String name = text(b.etName), email = text(b.etEmail), pass = text(b.etPassword);
+        if (deleteUid != null) {
+            if (pass.isEmpty()) b.tilPassword.setError("Nhập mật khẩu để xác thực");
+            else deleteWith(EmailAuthProvider.getCredential(email, pass));
+            return;
+        }
         String eName = signUp ? Account.validateName(name) : null;
         String eEmail = Account.validateEmail(email);
         String ePass = signUp ? Account.validatePassword(pass) : (pass.isEmpty() ? "Nhập mật khẩu" : null);
@@ -198,6 +282,10 @@ public class LoginActivity extends AppCompatActivity {
             idToken = parseGoogleIdToken(credential);
         } catch (GoogleIdTokenParsingException | IllegalArgumentException e) {
             googleSignInFailed(R.string.google_sign_in_error);
+            return;
+        }
+        if (deleteUid != null) {
+            deleteWith(GoogleAuthProvider.getCredential(idToken, null));
             return;
         }
         Account.signInWithGoogle(idToken).addOnCompleteListener(r -> {

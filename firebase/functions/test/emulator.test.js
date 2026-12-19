@@ -2,13 +2,14 @@
 // Chạy bằng: npm run test:emulator (Firestore + Auth + Functions emulator, project demo-signbridge)
 const test = require("node:test");
 const assert = require("node:assert");
+const { randomUUID } = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { initializeTestEnvironment, assertFails, assertSucceeds } = require("@firebase/rules-unit-testing");
 const { initializeApp, deleteApp } = require("firebase/app");
 const { getAuth, connectAuthEmulator, createUserWithEmailAndPassword } = require("firebase/auth");
 const { getFunctions, connectFunctionsEmulator, httpsCallable } = require("firebase/functions");
-const { getFirestore, connectFirestoreEmulator, doc, setDoc, getDoc } = require("firebase/firestore");
+const { getFirestore, connectFirestoreEmulator, doc, setDoc, getDoc, deleteDoc } = require("firebase/firestore");
 
 let env, client;
 test.before(async () => {
@@ -26,21 +27,45 @@ const conv = (n = 1) => ({ title: "Khám bệnh", createdAt: 1, summary: null,
   messages: Array.from({ length: n }, () => ({ fromDeaf: false, text: "Uống thuốc", time: 1 })) });
 
 test("rules: chỉ chủ sở hữu đọc/ghi, dữ liệu sai cấu trúc bị chặn", async () => {
-  const alice = env.authenticatedContext("alice").firestore();
+  const uid = randomUUID();
+  const account = `users/${uid}`;
+  const alice = env.authenticatedContext(uid).firestore();
   const bob = env.authenticatedContext("bob").firestore();
   const anon = env.unauthenticatedContext().firestore();
-  await assertSucceeds(setDoc(doc(alice, "users/alice/conversations/c1"), conv()));
-  await assertFails(getDoc(doc(bob, "users/alice/conversations/c1")));
-  await assertFails(getDoc(doc(anon, "users/alice/conversations/c1")));
-  await assertFails(setDoc(doc(alice, "users/alice/conversations/c2"), conv(301)));
-  await assertFails(setDoc(doc(alice, "users/alice/conversations/c3"), { ...conv(), admin: true }));
-  await assertSucceeds(setDoc(doc(alice, "users/alice/daily/2026-11-18"), { day: "2026-11-18", points: 12, goal: 10 }));
-  await assertFails(setDoc(doc(alice, "users/alice/daily/2026-11-19"), { day: "2026-11-19", points: 12, goal: 7 }));
-  await assertFails(setDoc(doc(alice, "users/alice/daily/hack"), { day: "hack", points: 1 }));
-  await assertSucceeds(setDoc(doc(alice, "users/alice/signs/bác_sĩ"), { box: 2, due: "2026-11-20", seen: 1, best: 80 }));
-  await assertFails(setDoc(doc(alice, "users/alice/signs/x"), { box: 9, due: "2026-11-20" }));
-  await assertFails(setDoc(doc(alice, "users/alice"), { goal: 10, isAdmin: true }));
-  await assertFails(getDoc(doc(alice, "rateLimits/u:alice")));
+  await assertSucceeds(setDoc(doc(alice, `${account}/conversations/c1`), conv()));
+  await assertFails(getDoc(doc(bob, `${account}/conversations/c1`)));
+  await assertFails(getDoc(doc(anon, `${account}/conversations/c1`)));
+  await assertFails(setDoc(doc(alice, `${account}/conversations/c2`), conv(301)));
+  await assertFails(setDoc(doc(alice, `${account}/conversations/c3`), { ...conv(), admin: true }));
+  await assertSucceeds(setDoc(doc(alice, `${account}/daily/2026-11-18`), { day: "2026-11-18", points: 12, goal: 10 }));
+  await assertFails(setDoc(doc(alice, `${account}/daily/2026-11-19`), { day: "2026-11-19", points: 12, goal: 7 }));
+  await assertFails(setDoc(doc(alice, `${account}/daily/hack`), { day: "hack", points: 1 }));
+  await assertSucceeds(setDoc(doc(alice, `${account}/signs/bác_sĩ`), { box: 2, due: "2026-11-20", seen: 1, best: 80 }));
+  await assertFails(setDoc(doc(alice, `${account}/signs/x`), { box: 9, due: "2026-11-20" }));
+  await assertFails(setDoc(doc(alice, `${account}`), { goal: 10, isAdmin: true }));
+  await assertFails(getDoc(doc(alice, `rateLimits/u:${uid}`)));
+});
+
+test("rules: dừng ghi mới khi xóa tài khoản và cho phép xóa tiếp", async () => {
+  const uid = randomUUID();
+  const account = `users/${uid}`;
+  const db = env.authenticatedContext(uid).firestore();
+  const root = doc(db, account);
+  const conversation = doc(db, `${account}/conversations/existing`);
+  await assertSucceeds(setDoc(root, { goal: 10 }));
+  await assertSucceeds(setDoc(conversation, conv()));
+  const gate = doc(db, `accountDeletions/${uid}`);
+  await assertSucceeds(setDoc(gate, { requested: true }));
+  await assertFails(setDoc(root, { goal: 20 }));
+  await assertFails(setDoc(doc(db, `${account}/conversations/new`), conv()));
+  await assertFails(setDoc(doc(db, `${account}/daily/2026-11-18`), { day: "2026-11-18", points: 5 }));
+  await assertFails(setDoc(doc(db, `${account}/signs/x`), { box: 2, due: "2026-11-20", seen: 1, best: 80 }));
+  await assertSucceeds(deleteDoc(conversation));
+  await assertSucceeds(deleteDoc(conversation));
+  await assertSucceeds(deleteDoc(root));
+  await assertFails(deleteDoc(gate));
+  await assertFails(setDoc(root, { goal: 5 }));
+  await assertFails(setDoc(conversation, conv()));
 });
 
 test("functions: aiTask kiểm tra đầu vào, deleteAccount xóa sạch dữ liệu", async () => {
