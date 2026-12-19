@@ -285,7 +285,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         b.btnBackspace.setContentDescription(enabled ? getString(R.string.spelling_backspace) : "Xóa từ cuối");
         if (enabled) b.cardAnim.setVisibility(View.GONE);
         if (session != null) session.setSpellingMode(enabled);
-        b.tvDetect.setText(enabled ? R.string.spelling_ready : R.string.spelling_words_mode);
+        b.tvDetect.setText(enabled ? getText(R.string.spelling_ready) : "Ra dấu trước camera");
         updateSpellingDraft();
         renderWords();
     }
@@ -415,11 +415,13 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     public void onFrame(HandTracker.Result r, float progress) {
         if (b == null) return;
         b.overlay.setResult(r, progress > 0);
-        b.stability.setProgressCompat(Math.round(progress * 100), true);
+        int percent = Math.round(progress * 100);
+        if (b.stability.getProgress() != percent) b.stability.setProgressCompat(percent, true);
         if (spellingMode) {
-            b.tvDetect.setText(session != null && session.isAwaitingSpelling()
+            CharSequence status = getText(session != null && session.isAwaitingSpelling()
                     ? (spellingCandidates.isEmpty() ? R.string.spelling_reading : R.string.spelling_choose)
                     : progress > 0 ? R.string.spelling_recording : R.string.spelling_ready);
+            if (!TextUtils.equals(b.tvDetect.getText(), status)) b.tvDetect.setText(status);
             return;
         }
         if (progress > 0) {
@@ -451,7 +453,8 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         }
         candidates = new ArrayList<>();
         for (VslClassifier.Candidate c : res.top) if (c.score >= MIN_CANDIDATE) candidates.add(c);
-        b.tvDetect.setText(candidates.isEmpty() ? "Chưa nhận ra – hãy ra dấu lại" : "Chọn từ bạn vừa ra dấu");
+        if (candidates.isEmpty()) b.tvDetect.setText(R.string.word_sign_unknown);
+        else b.tvDetect.setText("Chọn từ bạn vừa ra dấu");
         renderWords();
     }
 
