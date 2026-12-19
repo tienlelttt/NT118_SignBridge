@@ -202,8 +202,8 @@ public class SignSession implements HandTracker.Listener {
                 listener.onSessionError("Chữ vừa ra dấu quá ngắn. Hãy ra trọn động tác rồi hạ tay.");
             return;
         }
-        List<float[][]> seg = segmenter.feed(r.vslRow);
-        listener.onFrame(r, segmenter.inProgress() ? Math.max(0.05f, segmenter.progress()) : 0f);
+        List<float[][]> seg = segmenter.feed(r.vslRow, r.timestampMs);
+        listener.onFrame(r, progress());
         if (seg == null) {
             if (segmenter.wasTooShort())
                 listener.onSessionError("Camera chưa ghi đủ động tác. Hãy thử ra dấu chậm hơn.");
