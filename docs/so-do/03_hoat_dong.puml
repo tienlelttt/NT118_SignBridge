@@ -1,4 +1,4 @@
-' Sơ đồ hoạt động cho 23 Use Case. Ba làn: tác nhân, hệ thống, cơ sở dữ liệu hoặc dịch vụ ngoài.
+' Sơ đồ hoạt động cho 24 Use Case. Ba làn: tác nhân, hệ thống, cơ sở dữ liệu hoặc dịch vụ ngoài.
 ' Bảng dữ liệu vẽ bằng hộp vuông in hoa (<<bang>>), tên trùng tên bảng SQLite hoặc collection Firestore.
 
 @startuml 03_hd_uc01
@@ -41,7 +41,11 @@ if (AI trực tuyến sẵn sàng?) then (Có)
 else (Không)
   :Ghép câu offline;
 endif
-:Hiển thị chữ lớn và đọc to;
+:Hiển thị chữ lớn;
+if (Bật tự đọc?) then (Có)
+  :Đọc to câu;
+else (Không)
+endif
 |Cơ sở dữ liệu|
 :DRAFT_MESSAGES; <<bang>>
 |Hệ thống|
@@ -93,36 +97,41 @@ stop
 
 @startuml 03_hd_uc03
 !include _hd.iuml
-|Người dùng|
-|Hệ thống|
-|Cơ sở dữ liệu|
+' Thiết kế mục tiêu theo UC03.
 |Người dùng|
 start
-:Nhấn biểu tượng "Lưu";
-|Hệ thống|
-if (Hội thoại có nội dung?) then (Không)
-  :Thông báo chưa có\nnội dung để lưu;
+:Chọn Lưu;
+|Ứng dụng|
+if (Có nội dung?) then (Có nội dung)
+else (Hội thoại rỗng)
+  :Báo hội thoại rỗng;
   stop
-else (Có)
 endif
-if (Đã đăng nhập?) then (Chưa)
-  :Yêu cầu đăng nhập\n(Use Case Đăng nhập);
-else (Rồi)
+if (Đã đăng nhập?) then (Đã đăng nhập)
+else (Chưa đăng nhập)
+  :Yêu cầu đăng nhập;
+  if (Đăng nhập thành công?) then (Thành công)
+  else (Hủy hoặc lỗi)
+    :Giữ nháp;
+    stop
+  endif
 endif
-:Hiển thị hộp đặt tên\nvới tên mặc định;
 |Người dùng|
 :Xác nhận tên hội thoại;
-|Hệ thống|
-:Chuẩn hóa nội dung\n(300 câu, 1.000 ký tự);
-:Lưu hội thoại;
-|Cơ sở dữ liệu|
-:CONVERSATIONS; <<bang>>
-|Hệ thống|
-:Xóa nháp hội thoại;
-|Cơ sở dữ liệu|
-:DRAFT_MESSAGES; <<bang>>
-|Hệ thống|
-:Thông báo đã lưu\nvào Nhật ký;
+|Ứng dụng|
+:Giữ bản có thể khôi phục
+cho lần lưu;
+:Hiển thị Chờ đồng bộ;
+|Firestore|
+:Chờ kết nối và xử lý yêu cầu ghi;
+|Ứng dụng|
+if (Máy chủ xác nhận?) then (Đã ghi)
+  :Hiển thị Đã đồng bộ
+và xóa bản nháp tương ứng;
+else (Từ chối)
+  :Hiển thị Lưu thất bại, giữ bản
+khôi phục và cho thử lại;
+endif
 stop
 @enduml
 
@@ -577,35 +586,35 @@ stop
 
 @startuml 03_hd_uc18
 !include _hd.iuml
-|Người dùng|
-|Hệ thống|
-|Firebase|
+' Thiết kế mục tiêu theo UC18.
 |Người dùng|
 start
-:Chọn "Xóa tài khoản";
-|Hệ thống|
-:Hiển thị cảnh báo\nxóa vĩnh viễn;
-|Người dùng|
-if (Xác nhận?) then (Hủy)
+:Xem phạm vi và xác nhận xóa;
+|Ứng dụng|
+:Yêu cầu xác thực lại;
+if (Xác thực lại thành công?) then (Đã xác thực lại)
+else (Hủy hoặc lỗi xác thực)
+  :Dừng trước khi xóa dữ liệu;
   stop
-else (Xóa vĩnh viễn)
 endif
-|Hệ thống|
-:Xóa hội thoại, điểm ngày,
-tiến độ và hồ sơ học;
 |Firebase|
-:USERS; <<bang>>
-|Hệ thống|
-:Xóa tài khoản đăng nhập;
-|Firebase|
-:AUTH_USER; <<bang>>
-|Hệ thống|
-if (Xóa thành công?) then (Không)
-  :Thông báo chưa xóa được\nkèm lý do;
+:Xóa dữ liệu dưới users theo uid;
+if (Xóa dữ liệu hoàn tất?) then (Đã xóa dữ liệu)
+  :Xóa tài khoản Auth;
+else (Lỗi Firestore)
+  |Ứng dụng|
+  :Báo Xóa chưa hoàn tất
+và cho tiếp tục phần còn lại;
   stop
-else (Có)
 endif
-:Đăng xuất và thông báo\nđã xóa tài khoản;
+|Ứng dụng|
+if (Auth xác nhận đã xóa?) then (Auth xác nhận)
+  :Kết thúc phiên, dọn bộ nhớ
+đệm và thông báo hoàn tất;
+else (Lỗi Auth)
+  :Báo Xóa chưa hoàn tất
+và cho tiếp tục phần còn lại;
+endif
 stop
 @enduml
 
@@ -766,5 +775,35 @@ endswitch
 :CONTRIB_SAMPLES; <<bang>>
 |Hệ thống|
 :Cập nhật số mẫu hiển thị;
+stop
+@enduml
+
+@startuml 03_hd_uc24
+!include _hd.iuml
+|Người dùng|
+start
+:Bật Đánh vần;
+repeat :Ra dấu rồi hạ tay hoặc bấm Chốt chữ;
+|Ứng dụng|
+:Tách đoạn và so khớp mẫu;
+if (Đủ ngưỡng tự nhận?) then (Tự nhận)
+  :Nối chữ vào ô ghép từ;
+elseif (Có ứng viên?) then (Cần xác nhận)
+  |Người dùng|
+  :Chọn chữ đúng hoặc bỏ qua;
+  |Ứng dụng|
+  if (Đã xác nhận chữ?) then (Đã chọn chữ)
+    :Nối chữ và lưu mẫu cá nhân;
+  else (Bỏ qua)
+  endif
+else (Chưa nhận ra)
+  :Báo chưa nhận ra, gợi ý xem Mẫu;
+endif
+|Người dùng|
+repeat while (Còn chữ cần nhập?) is (Còn chữ) not (Xong)
+:Sửa chữ hoặc thêm dấu nếu cần;
+:Bấm Thêm từ;
+|Ứng dụng|
+:Đưa từ vào dải từ của câu;
 stop
 @enduml
