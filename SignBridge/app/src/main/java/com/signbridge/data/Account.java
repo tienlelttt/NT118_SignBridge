@@ -170,6 +170,7 @@ public final class Account {
                     });
                 })
                 .onSuccessTask(v -> {
+                    DbHelper.get(context).discardPendingConversation(uid);
                     deletionPrefs(context).edit().remove(uid).apply();
                     // Firebase Auth may already have cleared the deleted user.
                     return finishSignOut();

@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.util.Log;
 
 import com.signbridge.data.Models.Message;
+import com.signbridge.data.ConversationSave.Pending;
 import com.signbridge.data.Models.QuickCard;
 
 import java.io.BufferedReader;
@@ -27,13 +28,13 @@ import java.util.Set;
  * SQLite cục bộ (không cần đăng nhập): từ điển VSL, câu nhanh, nháp hội thoại đang diễn ra, ký hiệu tự dạy,
  * tần suất dùng từ (thanh gợi ý). Lịch sử hội thoại và tiến độ học của tài khoản nằm ở {@link UserRepository}.
  *
- * Phiên bản: 1 = bản đồ án đầu (ký hiệu minh họa). 2 = từ vựng VSL thật. 3 = mẫu dữ liệu đóng góp. Mỗi lần đổi cấu trúc: tăng DB_VERSION,
+ * Phiên bản: 1 = bản đồ án đầu. 2 = từ vựng VSL. 3 = mẫu đóng góp. 4 = bản lưu hội thoại chờ đồng bộ. Mỗi lần đổi cấu trúc: tăng DB_VERSION,
  * thêm một khối "if (oldV < n)" trong onUpgrade, KHÔNG sửa khối cũ.
  */
 public class DbHelper extends SQLiteOpenHelper {
     private static final String TAG = "DbHelper";
     private static final String DB_NAME = "signbridge.db";
-    private static final int DB_VERSION = 3;
+    private static final int DB_VERSION = 4;
     private static DbHelper instance;
     private final Context app;
 
@@ -59,6 +60,7 @@ public class DbHelper extends SQLiteOpenHelper {
         SeedData.insertCards(db);
         createV2(db);
         createV3(db);
+        createV4(db);
     }
 
     @Override
@@ -74,6 +76,13 @@ public class DbHelper extends SQLiteOpenHelper {
             createV2(db);
         }
         if (oldV < 3) createV3(db);
+        if (oldV < 4) createV4(db);
+    }
+
+    private static void createV4(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE pending_conversations (uid TEXT PRIMARY KEY NOT NULL, cid TEXT NOT NULL,"
+                + " title TEXT NOT NULL, created_at INTEGER NOT NULL, through_id INTEGER NOT NULL,"
+                + " messages TEXT NOT NULL, failed INTEGER NOT NULL DEFAULT 0)");
     }
 
     /** Mẫu ký hiệu người dùng đồng ý đóng góp: chỉ toạ độ khung xương (float32, NaN = không thấy), không có ảnh. */
@@ -288,6 +297,50 @@ public class DbHelper extends SQLiteOpenHelper {
 
     public void clearDraft() {
         getWritableDatabase().delete("draft_messages", null, null);
+    }
+
+    Pending pendingConversation(String uid) {
+        try (Cursor c = getReadableDatabase().query("pending_conversations",
+                new String[]{"cid", "title", "created_at", "through_id", "messages", "failed"}, "uid=?",
+                new String[]{uid}, null, null, null)) {
+            return c.moveToFirst() ? new Pending(uid, c.getString(0), c.getString(1), c.getLong(2), c.getLong(3),
+                    c.getString(4), c.getInt(5) == 1) : null;
+        }
+    }
+
+    void insertPendingConversation(Pending pending) {
+        ContentValues v = new ContentValues();
+        v.put("uid", pending.uid);
+        v.put("cid", pending.id);
+        v.put("title", pending.title);
+        v.put("created_at", pending.createdAt);
+        v.put("through_id", pending.throughId);
+        v.put("messages", pending.payload);
+        getWritableDatabase().insertOrThrow("pending_conversations", null, v);
+    }
+
+    void setPendingFailed(Pending pending, boolean failed) {
+        ContentValues v = new ContentValues();
+        v.put("failed", failed ? 1 : 0);
+        getWritableDatabase().update("pending_conversations", v, "uid=? AND cid=?",
+                new String[]{pending.uid, pending.id});
+    }
+
+    void completePendingConversation(Pending pending) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            if (db.delete("pending_conversations", "uid=? AND cid=?", new String[]{pending.uid, pending.id}) == 1) {
+                db.delete("draft_messages", "id<=?", new String[]{Long.toString(pending.throughId)});
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    void discardPendingConversation(String uid) {
+        getWritableDatabase().delete("pending_conversations", "uid=?", new String[]{uid});
     }
 
     // ---------------- Ký hiệu tự dạy (few-shot, lưu trên máy, không cần đăng nhập) ----------------

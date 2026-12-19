@@ -3,6 +3,7 @@ package com.signbridge;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.fail;
 import static org.junit.Assert.assertTrue;
 
@@ -17,6 +18,8 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.signbridge.data.Account;
 import com.signbridge.data.Cloud;
+import com.signbridge.data.ConversationSave;
+import com.signbridge.data.DbHelper;
 import com.signbridge.data.Models.Conversation;
 import com.signbridge.data.Models.Message;
 import com.signbridge.data.UserRepository;
@@ -79,6 +82,24 @@ public class AccountDataFlowTest {
 
         String uid = Account.uid();
         FirebaseFirestore firestore = FirebaseFirestore.getInstance();
+        DbHelper draftDb = DbHelper.get(c);
+        Message original = new Message(false, "Chờ máy chủ xác nhận");
+        draftDb.addDraft(original);
+        Tasks.await(firestore.disableNetwork(), 15, TimeUnit.SECONDS);
+        try {
+            ConversationSave.start(c, uid, "Lưu khi mất mạng", Collections.singletonList(original));
+            assertEquals("Chờ máy chủ xác nhận", ConversationSave.pending(c, uid).messages().get(0).text);
+            assertTrue(draftDb.getDraft().stream().anyMatch(message -> message.id == original.id));
+        } finally {
+            Tasks.await(firestore.enableNetwork(), 15, TimeUnit.SECONDS);
+        }
+        Message newer = new Message(true, "Câu mới sau lần lưu");
+        draftDb.addDraft(newer);
+        for (int i = 0; i < 45 && ConversationSave.pending(c, uid) != null; i++) Thread.sleep(1000);
+        assertNull("Bản nháp đã được máy chủ xác nhận", ConversationSave.pending(c, uid));
+        assertFalse(draftDb.getDraft().stream().anyMatch(message -> message.id == original.id));
+        assertTrue(draftDb.getDraft().stream().anyMatch(message -> message.id == newer.id));
+        assertEquals(2, Tasks.await(repo.listConversations(), 30, TimeUnit.SECONDS).size());
 
         // Xác thực sai không được ghi trạng thái xóa hoặc xóa bất kỳ dữ liệu nào.
         try {
