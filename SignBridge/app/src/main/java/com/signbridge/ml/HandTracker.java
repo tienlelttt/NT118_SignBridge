@@ -115,10 +115,10 @@ public class HandTracker {
                     .setRunningMode(RunningMode.VIDEO)
                     .setNumPoses(1)
                     .build());
-        } catch (Throwable e) { // UnsatisfiedLinkError trên CPU không hỗ trợ (vd. emulator x86_64)
+        } catch (Exception | LinkageError e) {
             Log.e(TAG, "init", e);
-            String msg = e instanceof LinkageError // lần đầu UnsatisfiedLinkError, các lần sau NoClassDefFoundError
-                    ? "Thiết bị không hỗ trợ nhận dạng ký hiệu (cần điện thoại ARM)" : "Không tải được mô hình AI";
+            String msg = e instanceof LinkageError
+                    ? "Không tải được thư viện nhận dạng ký hiệu" : "Không tải được mô hình AI";
             ContextCompat.getMainExecutor(context).execute(() -> {
                 if (!closed) listener.onTrackerError(msg);
             });
