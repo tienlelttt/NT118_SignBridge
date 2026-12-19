@@ -11,6 +11,7 @@ import android.os.Looper;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.style.StyleSpan;
 import android.text.style.UnderlineSpan;
@@ -429,14 +430,12 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                 signing = true;
                 handler.removeCallbacks(autoFinalize);
             }
-            b.tvDetect.setText("Đang ghi ký hiệu…");
-        } else if (!r.hasHand) {
+            if (!TextUtils.equals(b.tvDetect.getText(), "Đang ghi ký hiệu…")) b.tvDetect.setText("Đang ghi ký hiệu…");
+        } else if (progress == 0 && !r.hasHand && signing) {
+            signing = false;
             b.tvDetect.setText("Ra dấu trước camera");
-            if (signing) {
-                signing = false;
-                if (prefs.getBoolean("auto_finalize", true) && !words.isEmpty() && candidates.isEmpty())
-                    handler.postDelayed(autoFinalize, AUTO_FINALIZE_MS);
-            }
+            if (prefs.getBoolean("auto_finalize", true) && !words.isEmpty() && candidates.isEmpty())
+                handler.postDelayed(autoFinalize, AUTO_FINALIZE_MS);
         }
     }
 
