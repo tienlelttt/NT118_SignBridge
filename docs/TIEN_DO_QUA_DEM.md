@@ -50,7 +50,7 @@ File này là "bộ nhớ" để phiên làm việc tự tiếp tục khi bị g
 
 ## Tối ưu mô hình (18/11 chiều) – yêu cầu: KHÔNG dùng gói trả phí
 - Đã đo: TTA lật gương ±0,5 điểm (bỏ); giới hạn bộ 195 từ cốt lõi không tăng nhiều; ghép 3 mô hình (bench) +2,5 điểm top-1 (447 từ), +4,0 (cốt lõi).
-- Đã làm: công cụ đóng góp dữ liệu trong app (Cài đặt), `import_contrib.py`, `train.py --extra/--members/--tag/--eval-only/--no-export`, `ensemble.py`, gói Kaggle (`ml/vsl/kaggle/`, zip ở D:\Projects\NT118\datasets\signbridge-vsl.zip), xóa tài khoản phía app (gói Firebase Spark).
+- Đã làm: công cụ đóng góp dữ liệu trong app (Cài đặt), `import_contrib.py`, `train.py --extra/--members/--tag/--eval-only/--no-export`, `ensemble.py`, gói Kaggle (`ml/vsl/kaggle/`, gói ZIP tại `D:\Projects\NT118\datasets\upload_colab_kaggle\signbridge-vsl.zip`), xóa tài khoản phía app (gói Firebase Spark).
 - 13:30 ĐANG CHẠY TÁCH RỜI: `/c/gtmp/scripts/run_final_ens.sh` (train final_s1, final_s2 rồi ghép final,final_s1,final_s2 -> xuất asset). Log `C:/gtmp/train_final_ens.log` có DONE = xong.
 - VIỆC TIẾP: khi DONE → đọc out/report_final_ens.json → chỉnh AUTO_ACCEPT nếu cần → build, unit test, cài emulator, chạy instrumented test (cần khởi động AVD + Firebase emulator) → ghi số liệu KE_HOACH mục 11 → commit + push.
 - 14:46 XONG: bản ghép 3 mô hình (447 từ 58,2%/72,8%; cốt lõi 62,2%/76,4%; tự nhận 0,7 cốt lõi đúng 100%) đã vào app. Unit 25/25, instrumented 7/7 (20/20, 6 ms). Số liệu ở KE_HOACH mục 11.
