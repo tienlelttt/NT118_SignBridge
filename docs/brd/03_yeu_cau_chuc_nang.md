@@ -18,7 +18,7 @@
 | FR-08 | Chế độ chia đôi màn hình | Xoay nửa trên 180° cho người ngồi đối diện | Đã có |
 | FR-09 | Thanh gợi ý từ | 8 từ dùng nhiều nhất, bổ sung bằng từ mặc định | Đã có |
 | FR-10 | Nháp hội thoại chống mất | Khôi phục nội dung khi mở lại ứng dụng | Đã có |
-| FR-11 | Lưu hội thoại vào Nhật ký | Cần đăng nhập, đặt tên hội thoại | Đã có |
+| FR-11 | Lưu hội thoại vào Nhật ký | Cần đăng nhập, đặt tên hội thoại. Có trạng thái đồng bộ và bản có thể khôi phục khi lỗi | Đã triển khai qua hàng đợi cục bộ và WorkManager |
 | FR-12 | Câu nhanh | Lọc nhóm, phóng to chữ và phát loa, thêm/sửa/xóa/khôi phục | Đã có; còn lỗi cắt emoji ghép (theo kế hoạch) |
 | FR-13 | Thẻ khẩn cấp | Nhập, xem toàn màn hình, đọc to, gọi 113/114/115, gọi/nhắn người thân | Đã có |
 | FR-14 | Lối tắt màn hình chính | Lối tắt "Khẩn cấp" và "Phiên dịch" khi nhấn giữ biểu tượng | Đã có |
@@ -31,13 +31,14 @@
 | FR-21 | Nhắc học hằng ngày | Thông báo vào giờ chọn bằng WorkManager | Đã có; cần thử thêm trường hợp đổi múi giờ |
 | FR-22 | Dạy ký hiệu riêng | 5 mẫu, nhận dạng ngay, xóa ký hiệu đã dạy | Đã có; chưa có đổi tên |
 | FR-23 | Đăng ký, đăng nhập, quên mật khẩu, đăng xuất | Firebase Auth email/mật khẩu | Đã có; chưa nối project Firebase thật |
-| FR-24 | Xóa tài khoản | Xóa toàn bộ dữ liệu máy chủ rồi xóa tài khoản | Đã có |
+| FR-24 | Xóa tài khoản | Xóa dữ liệu dưới `users/{uid}` và tài khoản Auth | Đã triển khai xác thực lại và tiếp tục xóa; cần triển khai Firestore Rules đi kèm |
 | FR-25 | Nhật ký hội thoại | Danh sách, xem chi tiết, chia sẻ dạng văn bản, xóa | Đã có |
 | FR-26 | Tóm tắt hội thoại bằng AI | 3–5 gạch đầu dòng, nêu rõ lời dặn, lịch hẹn, liều thuốc | Đã có |
 | FR-27 | Khóa Nhật ký | Xác thực sinh trắc học hoặc mã PIN khi mở tab Nhật ký | Đã có |
 | FR-28 | Cài đặt | AI, giọng đọc (tốc độ, cao độ), nhắc học, tự ghép câu, giao diện sáng/tối, kiểm tra kết nối AI | Đã có; chưa có xóa toàn bộ lịch sử |
 | FR-29 | Đóng góp dữ liệu | Bật/tắt, xuất file, xóa mẫu đã lưu | Đã có |
 | FR-30 | Chính sách quyền riêng tư | Hiển thị nội dung `privacy_vi.txt` | Đã có; cần bổ sung ghi công VSL400 |
+| FR-31 | Đánh vần chữ cái | Nhận dạng 29 chữ cái VSL bằng camera, xác nhận hoặc sửa chữ, thêm dấu thanh, ghép từ và quản lý mẫu cá nhân trên máy | Có trong mã; cần nghiệm thu trên thiết bị thật |
 
 ### 3.2. User Story và Acceptance Criteria
 
@@ -80,11 +81,12 @@
 
 | Mã | Loại | Given / When / Then |
 |---|---|---|
-| AC-03.1 | Happy Case | Cho tôi đã đăng nhập và hội thoại có ít nhất một câu, khi tôi bấm lưu và xác nhận tên, thì hội thoại xuất hiện trong Nhật ký và màn Phiên dịch được làm trống. |
+| AC-03.1 | Happy Case | **Mục tiêu.** Sau khi máy chủ xác nhận ghi, Nhật ký hiển thị hội thoại đã đồng bộ; mới khi đó có thể xóa bản nháp của lần lưu. |
 | AC-03.2 | Edge Case | Khi hội thoại rỗng, thì hiện "Chưa có nội dung hội thoại để lưu". |
 | AC-03.3 | Edge Case | Khi chưa đăng nhập, thì hiện hộp "Cần đăng nhập"; đăng nhập xong thì tự mở hộp đặt tên để lưu tiếp. |
-| AC-03.4 | Edge Case | Khi đang mất mạng, thì hội thoại vẫn được lưu vào bộ nhớ đệm và tự đồng bộ khi có mạng. |
+| AC-03.4 | Edge Case | **Mục tiêu.** Khi mất mạng, thao tác lưu hiển thị **Chờ đồng bộ** và giữ bản có thể khôi phục sau khi mở lại app. Khi có mạng, máy chủ xác nhận thì đổi thành **Đã đồng bộ**. |
 | AC-03.5 | Edge Case | Khi ứng dụng bị tắt giữa chừng, thì lần mở sau các câu đã nói được khôi phục từ nháp. |
+| AC-03.6 | Error Case | **Mục tiêu.** Khi máy chủ từ chối ghi, hiển thị **Lưu thất bại**, cho mở lại bản nháp và thử lại cùng lần lưu mà không tạo hội thoại trùng. |
 
 #### 3.2.4. US-04: Thẻ khẩn cấp (FR-13)
 
@@ -139,8 +141,18 @@
 | AC-07.2 | Error Case | Khi email đã có tài khoản, thì hiện "Email này đã có tài khoản – hãy đăng nhập". |
 | AC-07.3 | Error Case | Khi đăng nhập sai, thì hiện "Sai email hoặc mật khẩu"; thử quá nhiều lần thì hiện "Thử quá nhiều lần, hãy đợi ít phút". |
 | AC-07.4 | Error Case | Khi không có mạng, thì hiện "Không có kết nối mạng". |
-| AC-07.5 | Happy Case | Khi tôi chọn xóa tài khoản và xác nhận, thì mọi dữ liệu trên máy chủ bị xóa, tài khoản bị xóa và tôi được đăng xuất. |
-| AC-07.6 | Error Case | Khi phiên đăng nhập đã cũ, thì việc xóa thất bại với thông báo "Hãy đăng nhập lại rồi thử lại". |
+| AC-07.5 | Happy Case | **Mục tiêu.** Sau xác thực lại và xác nhận xóa, hồ sơ, hội thoại và tiến độ dưới `users/{uid}` cùng tài khoản Auth được xóa. Chỉ sau khi cả hai bước được xác nhận thì kết thúc phiên và báo hoàn tất. |
+| AC-07.6 | Error Case | **Mục tiêu.** Khi phiên đăng nhập đã cũ, yêu cầu xác thực lại trước khi bắt đầu xóa dữ liệu. |
+| AC-07.7 | Error Case | **Mục tiêu.** Hủy hoặc lỗi xác thực lại thì chưa bắt đầu xóa. Nếu mất mạng hoặc lỗi giữa chừng, báo **Xóa chưa hoàn tất** và cho tiếp tục phần còn lại sau khi kết nối lại và xác thực. |
+
+#### 3.2.8. US-08 – Đánh vần tên riêng hoặc từ chưa có ký hiệu (FR-31)
+
+| Mã | Loại | Given / When / Then |
+|---|---|---|
+| AC-08.1 | Happy Case | Trên thiết bị hỗ trợ camera, khi bật Đánh vần và ra dấu đủ rõ, chữ đủ ngưỡng được nối vào ô ghép từ. **Thêm từ** chuyển nội dung sang dải từ của câu. |
+| AC-08.2 | Edge Case | Khi kết quả chưa chắc chắn, ứng dụng chờ chọn ứng viên, chọn **Chữ khác…** hoặc **Bỏ chữ này**. Nếu không nhận ra, người dùng có thể mở **Mẫu** và thử lại. |
+| AC-08.3 | Happy Case | Người dùng sửa chữ, chọn nguyên âm và dấu thanh rồi thêm từ. Câu dùng luồng hiển thị và đọc theo cài đặt của UC01. |
+| AC-08.4 | Edge Case | Mẫu từ lần xác nhận chữ được lưu trên máy, dùng lại khi mở app. **Mẫu → Xóa mẫu của tôi** xóa mẫu cá nhân và vẫn cho xem hướng dẫn 29 chữ. |
 
 ### 3.3. Đặc tả Use Case
 
@@ -155,7 +167,7 @@ Mỗi Use Case dưới đây khớp với một hình elip trong sơ đồ Use C
 | Actor | Người dùng; Gemini qua `aiTask` (phụ, tùy chọn) |
 | Mô tả | Người dùng ra dấu lần lượt các ký hiệu trước camera; hệ thống nhận dạng từng ký hiệu, ghép thành câu, hiển thị chữ lớn và đọc to cho người nghe. |
 | Điều kiện tiên quyết | Đã cấp quyền camera; thiết bị ARM hỗ trợ MediaPipe; mô hình và nhãn nạp thành công. |
-| Luồng chính | 1. Người dùng mở tab Phiên dịch; hệ thống bật camera, nạp mô hình và ký hiệu tự dạy. 2. Người dùng ra dấu rồi hạ tay; `VslSegmenter` cắt xong một đoạn. 3. `VslClassifier` trả về 3 ứng viên. 4. Ứng viên đầu thỏa BR-05; hệ thống thêm từ vào dải từ và ghi tần suất dùng. 5. Lặp bước 2–4 cho các ký hiệu tiếp theo. 6. Người dùng bấm "Ghép câu & đọc to" hoặc hạ tay 3,5 giây. 7. Hệ thống ghép câu (AI nếu sẵn sàng, ngược lại offline), hiển thị chữ lớn, ghi vào nháp và đọc to. |
+| Luồng chính | 1. Người dùng mở tab Phiên dịch; hệ thống bật camera, nạp mô hình và ký hiệu tự dạy. 2. Người dùng ra dấu rồi hạ tay; `VslSegmenter` cắt xong một đoạn. 3. `VslClassifier` trả về 3 ứng viên. 4. Ứng viên đầu thỏa BR-05; hệ thống thêm từ vào dải từ và ghi tần suất dùng. 5. Lặp bước 2–4 cho các ký hiệu tiếp theo. 6. Người dùng bấm "Ghép câu & đọc to" hoặc hạ tay 3,5 giây. 7. Hệ thống ghép câu (AI nếu sẵn sàng, ngược lại offline), hiển thị chữ lớn, ghi vào nháp và đọc to khi bật tự đọc. |
 | Luồng ngoại lệ | 2a. Đoạn có dưới 8 khung có tay: bỏ qua. 4a. Không thỏa BR-05: hiện ứng viên ≥ 8% và chip "Không phải"; người dùng chạm chọn hoặc bỏ. 4b. Không ứng viên nào ≥ 8%: hiện "Chưa nhận ra – hãy ra dấu lại". 7a. AI lỗi hoặc trả rỗng: dùng câu ghép offline. E1. Thiết bị không hỗ trợ hoặc không nạp được mô hình: báo lỗi, người dùng chuyển sang gõ chữ. E2. Từ chối quyền camera: hướng dẫn mở cài đặt ứng dụng. |
 | Hậu điều kiện | Câu mới nằm trong hội thoại hiện tại và bảng `draft_messages`; dải từ đã gửi được làm trống. |
 
@@ -178,12 +190,12 @@ Mỗi Use Case dưới đây khớp với một hình elip trong sơ đồ Use C
 |---|---|
 | Mã UC | UC03 |
 | Tên UC | Lưu hội thoại |
-| Actor | Người dùng (đã đăng nhập); Firebase Auth; Cloud Firestore |
-| Mô tả | Lưu toàn bộ câu của hội thoại hiện tại lên tài khoản để xem lại trên mọi thiết bị. |
-| Điều kiện tiên quyết | Hội thoại có ít nhất một câu; bản ứng dụng có kết nối Firebase (hoặc Emulator ở bản debug). |
-| Luồng chính | 1. Người dùng bấm biểu tượng Lưu. 2. `AuthGate` xác nhận đã đăng nhập. 3. Hệ thống hiện hộp đặt tên với tên mặc định. 4. Người dùng xác nhận. 5. `UserRepository` cắt về 300 câu gần nhất, mỗi câu tối đa 1.000 ký tự, tên tối đa 80 ký tự và ghi tài liệu mới vào `users/{uid}/conversations`. 6. Hệ thống xóa nháp, làm trống màn hình và báo "Đã lưu vào Nhật ký". |
-| Luồng ngoại lệ | 1a. Hội thoại rỗng: báo không có nội dung. 2a. Chưa đăng nhập: hiện lý do và thực hiện UC15; đăng nhập thành công thì tiếp tục bước 3, hủy thì kết thúc. 2b. Bản không có máy chủ: báo không thể đăng nhập. 5a. Mất mạng: ghi vào bộ nhớ đệm, tự đồng bộ khi có mạng. |
-| Hậu điều kiện | Tài liệu hội thoại tồn tại với `summary = null`; bảng `draft_messages` rỗng. |
+| Actor | Người dùng; Firebase Auth; Cloud Firestore |
+| Điều kiện tiên quyết | Có ít nhất một câu và bản ứng dụng có cấu hình Firebase. Cần đăng nhập để gửi yêu cầu lưu. |
+| Hiện trạng | Bản chụp nằm trong SQLite và dùng một mã ổn định cho mỗi lần lưu. WorkManager đợi có mạng rồi dùng giao dịch ghi vào Firestore. Mỗi tài khoản có một lần lưu đang chờ hoặc thất bại. Khi thử lại, tài liệu đã tồn tại được xác nhận mà không tạo bản trùng. |
+| Luồng chính – thiết kế mục tiêu | 1. Người dùng bấm Lưu, đăng nhập nếu cần và xác nhận tên. 2. Hệ thống lấy tối đa 300 câu gần nhất, mỗi câu tối đa 1.000 ký tự, tên tối đa 80 ký tự. 3. Giữ bản hội thoại có thể khôi phục, gửi yêu cầu ghi theo tài khoản và hiển thị **Chờ đồng bộ** khi chưa có xác nhận. 4. Khi máy chủ xác nhận, hiển thị **Đã đồng bộ** và xóa bản nháp tương ứng của lần lưu. |
+| Ngoại lệ – thiết kế mục tiêu | Hội thoại rỗng thì báo không có nội dung. Hủy đăng nhập hoặc đặt tên thì giữ nháp. Mất mạng thì tiếp tục chờ. Máy chủ từ chối thì báo **Lưu thất bại**, giữ bản có thể khôi phục và cho thử lại cùng mã hội thoại để tránh tạo bản trùng. |
+| Hậu điều kiện – thiết kế mục tiêu | Khi thành công, tài liệu mới có `summary = null` và xem được từ tài khoản. Khi đang chờ hoặc thất bại, hội thoại vẫn có thể khôi phục. |
 
 **Bảng 3.12: UC04 – Dùng thẻ câu nhanh**
 
@@ -373,12 +385,12 @@ Mỗi Use Case dưới đây khớp với một hình elip trong sơ đồ Use C
 |---|---|
 | Mã UC | UC18 |
 | Tên UC | Xóa tài khoản |
-| Actor | Người dùng (đã đăng nhập); Firebase Authentication; Cloud Firestore |
-| Mô tả | Xóa vĩnh viễn toàn bộ dữ liệu trên máy chủ và tài khoản. |
-| Điều kiện tiên quyết | Đã đăng nhập; có Internet. |
-| Luồng chính | 1. Người dùng chọn "Xóa tài khoản và toàn bộ dữ liệu". 2. Hệ thống cảnh báo xóa vĩnh viễn. 3. Người dùng xác nhận. 4. Hệ thống đọc trực tiếp từ máy chủ các tài liệu con, xóa theo lô, xóa `users/{uid}`, rồi xóa tài khoản Authentication. 5. Hệ thống đăng xuất và báo đã xóa. |
-| Luồng ngoại lệ | 3a. Người dùng hủy: kết thúc. 4a. Phiên đăng nhập cũ hoặc mất mạng: báo "Chưa xóa được" kèm lý do. |
-| Hậu điều kiện | Không còn dữ liệu dưới `users/{uid}`; thẻ khẩn cấp và câu nhanh trên máy vẫn giữ nguyên. |
+| Actor | Người dùng; Firebase Authentication; Cloud Firestore |
+| Điều kiện tiên quyết | Đã đăng nhập và có Internet. |
+| Hiện trạng | Client xác thực lại, lưu trạng thái theo UID và ghi dấu khóa theo UID ở `accountDeletions`. Firestore Rules chặn các phiên còn token tạo lại dữ liệu, kể cả sau khi đã xóa hồ sơ và tài khoản. Client dọn từng trang dữ liệu từ máy chủ rồi xóa hồ sơ và Auth. Người dùng có thể mở lại luồng để dọn các tài liệu còn tồn tại. |
+| Luồng chính – thiết kế mục tiêu | 1. Hiển thị phạm vi xóa và yêu cầu xác nhận. 2. Xác thực lại trước thao tác xóa đầu tiên. 3. Xóa hội thoại, điểm theo ngày, tiến độ từng ký hiệu và hồ sơ dưới `users/{uid}`. 4. Sau khi xác nhận xóa dữ liệu, xóa tài khoản Auth. 5. Sau khi cả hai bước hoàn tất, kết thúc phiên, dọn bộ nhớ đệm Firestore trên máy và thông báo kết quả. |
+| Ngoại lệ – thiết kế mục tiêu | Hủy hoặc không xác thực lại được thì dừng trước khi xóa. Nếu một lô hoặc bước Auth lỗi, báo **Xóa chưa hoàn tất** và cho người dùng tiếp tục phần còn lại sau khi kết nối lại và xác thực. Lần thử lại phải chấp nhận dữ liệu đã xóa ở lần trước. |
+| Hậu điều kiện – thiết kế mục tiêu | Hoàn tất khi không còn dữ liệu người dùng dưới `users/{uid}` và tài khoản Auth đã bị xóa. Dữ liệu riêng của thiết bị như nháp, câu nhanh, thẻ khẩn cấp và mẫu đánh vần có vòng đời lưu trữ riêng. |
 
 **Bảng 3.27: UC19 – Quản lý hội thoại đã lưu**
 
@@ -444,6 +456,18 @@ Mỗi Use Case dưới đây khớp với một hình elip trong sơ đồ Use C
 | Luồng chính | 1. Người dùng mở mục Đóng góp dữ liệu; hệ thống hiện số mẫu đã lưu. 2. Người dùng bật đóng góp. 3. Từ đó UC09 và UC11 lưu tọa độ khung xương vào `contrib_samples`. 4. Người dùng bấm "Gửi dữ liệu"; hệ thống xuất file `.json.gz` kèm mã ẩn danh và mở hộp chia sẻ. |
 | Luồng ngoại lệ | 4a. Chưa có mẫu: nút gửi bị vô hiệu. 4b. Người dùng chọn Xóa và xác nhận: xóa toàn bộ mẫu. |
 | Hậu điều kiện | File xuất không chứa hình ảnh và không gắn tài khoản. |
+
+**Bảng 3.32: UC24 – Đánh vần chữ cái**
+
+| Mục | Nội dung |
+|---|---|
+| Mã UC | UC24 |
+| Tên UC | Đánh vần chữ cái |
+| Actor | Người dùng |
+| Điều kiện tiên quyết | Thiết bị hỗ trợ camera và đã cấp quyền. |
+| Luồng chính | 1. Chọn Đánh vần trong tab Phiên dịch. 2. Ra dấu một chữ rồi hạ tay hoặc bấm **Chốt chữ**. 3. Hệ thống tách đoạn và phân loại. 4. Chữ đủ ngưỡng được nối tự động. Nếu cần xác nhận, người dùng chọn chữ đúng và app lưu mẫu từ đoạn vừa ghi. 5. Người dùng có thể sửa chữ, thêm dấu thanh, rồi bấm **Thêm từ** để chuyển từ sang dải từ. |
+| Ngoại lệ | Nếu chưa đủ khung hoặc chưa nhận ra chữ, người dùng có thể xem **Mẫu** và thử lại. Khi có gợi ý, có thể chọn **Chữ khác…** hoặc bỏ chữ. Nếu camera không dùng được, nhập chữ là phương án thay thế. |
+| Hậu điều kiện | Từ đã ghép được đưa vào luồng tạo câu của UC01. Mẫu cá nhân nằm trong bộ nhớ riêng của app và có thể xóa từ mục **Mẫu**. |
 
 ---
 
