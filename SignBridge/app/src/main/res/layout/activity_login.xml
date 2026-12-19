@@ -177,6 +177,23 @@
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="4dp"
                 android:text="Quên mật khẩu?" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGoogle"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:layout_marginTop="8dp"
+                android:text="@string/sign_in_with_google"
+                android:textColor="#1F1F1F"
+                app:backgroundTint="#FFFFFF"
+                app:icon="@drawable/ic_google_brand"
+                app:iconGravity="textStart"
+                app:iconPadding="10dp"
+                app:iconSize="18dp"
+                app:iconTint="@null"
+                app:strokeColor="#747775" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

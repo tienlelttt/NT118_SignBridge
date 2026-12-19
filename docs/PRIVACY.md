@@ -8,7 +8,7 @@ Cập nhật: 14/12/2026
 • Câu nhanh tự tạo, ký hiệu tự dạy, hội thoại đang diễn ra (bản nháp): chỉ lưu trên máy này.
 
 2. Dữ liệu lưu trên máy chủ (chỉ khi bạn đăng nhập)
-• Tài khoản: email, tên hiển thị, mật khẩu (được Firebase Authentication mã hóa, chúng tôi không đọc được).
+• Tài khoản: Firebase Authentication lưu email và tên hiển thị. Nếu đăng ký bằng email, Firebase quản lý mật khẩu. Nếu đăng nhập bằng Google, Firebase dùng thông tin xác thực từ Google cùng email và tên hiển thị để đăng nhập vào SignBridge. SignBridge không truy cập mật khẩu Google hoặc hộp thư Gmail.
 • Hội thoại bạn chủ động bấm "Lưu" và bản tóm tắt AI của hội thoại đó.
 • Tiến độ học: điểm theo ngày, chuỗi ngày học, kết quả ôn tập từng ký hiệu, điểm quiz/luyện tập.
 Dữ liệu được lưu trên Google Cloud Firestore, mã hóa khi truyền và khi lưu trữ. Quy tắc bảo mật chỉ cho phép chính tài khoản của bạn đọc và ghi.

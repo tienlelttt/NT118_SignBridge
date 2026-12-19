@@ -63,7 +63,8 @@
         <activity android:name=".ui.history.ConversationActivity" android:exported="false" />
         <activity android:name=".ui.history.EmergencyActivity" android:exported="false" />
         <activity android:name=".ui.history.SettingsActivity" android:exported="false" />
-        <activity android:name=".ui.account.LoginActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.account.LoginActivity" android:exported="false" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
         <activity android:name=".ui.PrivacyActivity" android:exported="false" />
 
         <provider

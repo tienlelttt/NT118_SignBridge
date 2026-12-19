@@ -1,29 +1,51 @@
 package com.signbridge.ui.account;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException;
+import androidx.credentials.exceptions.GetCredentialUnsupportedException;
+import androidx.credentials.exceptions.NoCredentialException;
 
 import com.google.android.gms.tasks.Task;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.firebase.FirebaseNetworkException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.signbridge.R;
 import com.signbridge.data.Account;
+import com.signbridge.data.Cloud;
 import com.signbridge.databinding.ActivityLoginBinding;
 import com.signbridge.ui.PrivacyActivity;
 
-/** Đăng nhập / tạo tài khoản bằng email + mật khẩu, quên mật khẩu. Kiểm tra dữ liệu nhập trước khi gửi. */
+/** Đăng nhập bằng email/mật khẩu hoặc Google, tạo tài khoản và đặt lại mật khẩu. */
 public class LoginActivity extends AppCompatActivity {
     /** Thao tác đang chờ đăng nhập (vd. lưu hội thoại), chạy ngay khi đăng nhập thành công. */
     @Nullable
     static Runnable pendingAction;
     private ActivityLoginBinding b;
     private boolean signUp;
-
+    private boolean busy;
+    @Nullable
+    private CancellationSignal googleRequest;
     public static Intent intent(Context c) {
         return new Intent(c, LoginActivity.class);
     }
@@ -43,12 +65,24 @@ public class LoginActivity extends AppCompatActivity {
             return true;
         });
         b.btnForgot.setOnClickListener(v -> forgot());
+        b.btnGoogle.setOnClickListener(v -> confirmGoogleSignIn());
         b.tvPrivacy.setOnClickListener(v -> startActivity(new Intent(this, PrivacyActivity.class)));
         setMode(false);
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        // Đăng nhập xong khi màn hình vừa bị tạo lại (xoay máy, đổi chế độ tối): không để người dùng kẹt ở form.
+        if (Account.isSignedIn()) {
+            finishSignIn();
+            return;
+        }
+    }
+
+    @Override
     protected void onDestroy() {
+        if (googleRequest != null) googleRequest.cancel();
         super.onDestroy();
         if (isFinishing() && !Account.isSignedIn()) pendingAction = null;
     }
@@ -59,6 +93,7 @@ public class LoginActivity extends AppCompatActivity {
         b.cbTerms.setVisibility(up ? View.VISIBLE : View.GONE);
         b.tvPrivacy.setVisibility(up ? View.VISIBLE : View.GONE);
         b.btnForgot.setVisibility(up ? View.GONE : View.VISIBLE);
+        b.btnGoogle.setVisibility(up ? View.GONE : View.VISIBLE);
         b.btnSubmit.setText(up ? "Tạo tài khoản" : "Đăng nhập");
         b.tilName.setError(null);
         b.tilEmail.setError(null);
@@ -70,6 +105,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void submit() {
+        if (busy) return;
         String name = text(b.etName), email = text(b.etEmail), pass = text(b.etPassword);
         String eName = signUp ? Account.validateName(name) : null;
         String eEmail = Account.validateEmail(email);
@@ -90,13 +126,111 @@ public class LoginActivity extends AppCompatActivity {
                 b.tilPassword.setError(Account.errorText(r.getException()));
                 return;
             }
-            Toast.makeText(this, "Xin chào " + Account.displayName() + "!", Toast.LENGTH_SHORT).show();
-            Runnable next = pendingAction;
-            pendingAction = null;
-            setResult(RESULT_OK);
-            finish();
-            if (next != null) next.run();
+            finishSignIn();
         });
+    }
+
+    @Nullable
+    @SuppressLint("DiscouragedApi") // Google Services only creates this resource for an OAuth web client.
+    private String googleClientId() {
+        int clientId = getResources().getIdentifier("default_web_client_id", "string", getPackageName());
+        if (!Cloud.available() || Cloud.isEmulator() || clientId == 0 || getString(clientId).trim().isEmpty()) {
+            Toast.makeText(this, R.string.google_sign_in_unavailable, Toast.LENGTH_LONG).show();
+            return null;
+        }
+        return getString(clientId);
+    }
+
+    private void confirmGoogleSignIn() {
+        String clientId = googleClientId();
+        if (clientId == null) return;
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.sign_in_with_google)
+                .setMessage(R.string.google_sign_in_consent)
+                .setNegativeButton(R.string.google_sign_in_cancel, null)
+                .setNeutralButton(R.string.google_sign_in_privacy,
+                        (d, w) -> startActivity(new Intent(this, PrivacyActivity.class)))
+                .setPositiveButton(R.string.google_sign_in_continue, (d, w) -> requestGoogleCredential(clientId))
+                .show();
+    }
+
+    private void requestGoogleCredential(String clientId) {
+        GetCredentialRequest request = new GetCredentialRequest.Builder()
+                .addCredentialOption(new GetSignInWithGoogleOption.Builder(clientId).build())
+                .build();
+        busy(true);
+        googleRequest = new CancellationSignal();
+        CredentialManager.create(this).getCredentialAsync(this, request, googleRequest, ContextCompat.getMainExecutor(this),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse response) {
+                        if (isFinishing() || isDestroyed()) return;
+                        googleRequest = null;
+                        authenticateGoogle(response.getCredential());
+                    }
+
+                    @Override
+                    public void onError(GetCredentialException error) {
+                        if (isFinishing() || isDestroyed()) return;
+                        googleRequest = null;
+                        if (error instanceof GetCredentialCancellationException) {
+                            busy(false);
+                        } else if (error instanceof NoCredentialException) {
+                            googleSignInFailed(R.string.google_sign_in_no_credential);
+                        } else if (error instanceof GetCredentialProviderConfigurationException
+                                || error instanceof GetCredentialUnsupportedException) {
+                            googleSignInFailed(R.string.google_sign_in_provider_error);
+                        } else {
+                            googleSignInFailed(R.string.google_sign_in_error);
+                        }
+                    }
+                });
+    }
+
+    private void authenticateGoogle(Credential credential) {
+        if (!(credential instanceof CustomCredential)
+                || !GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) {
+            googleSignInFailed(R.string.google_sign_in_error);
+            return;
+        }
+        String idToken;
+        try {
+            idToken = parseGoogleIdToken(credential);
+        } catch (GoogleIdTokenParsingException | IllegalArgumentException e) {
+            googleSignInFailed(R.string.google_sign_in_error);
+            return;
+        }
+        Account.signInWithGoogle(idToken).addOnCompleteListener(r -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (r.isSuccessful()) {
+                busy(false);
+                finishSignIn();
+            } else if (r.getException() instanceof FirebaseAuthUserCollisionException) {
+                googleSignInFailed(R.string.google_sign_in_existing_account);
+            } else if (r.getException() instanceof FirebaseNetworkException) {
+                googleSignInFailed(R.string.google_sign_in_network_error);
+            } else {
+                googleSignInFailed(R.string.google_sign_in_error);
+            }
+        });
+    }
+
+    private String parseGoogleIdToken(Credential credential) throws GoogleIdTokenParsingException {
+        return GoogleIdTokenCredential.createFrom(credential.getData()).getIdToken();
+    }
+
+    private void googleSignInFailed(int message) {
+        busy(false);
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
+    private void finishSignIn() {
+        Toast.makeText(this, "Xin chào " + Account.displayName() + "!", Toast.LENGTH_SHORT).show();
+        Runnable next = pendingAction;
+        pendingAction = null;
+        setResult(RESULT_OK);
+        finish();
+        if (next != null) next.run();
     }
 
     private void forgot() {
@@ -119,8 +253,12 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void busy(boolean on) {
+        busy = on;
         b.progress.setVisibility(on ? View.VISIBLE : View.GONE);
         b.btnSubmit.setEnabled(!on);
         b.btnForgot.setEnabled(!on);
+        b.btnGoogle.setEnabled(!on);
+        b.btnModeSignIn.setEnabled(!on);
+        b.btnModeSignUp.setEnabled(!on);
     }
 }

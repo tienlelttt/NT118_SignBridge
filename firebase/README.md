@@ -27,7 +27,7 @@ App **bản debug** không có `google-services.json` sẽ tự nối Emulator; 
 
 ## Chỉ dùng gói miễn phí (Spark) – cấu hình hiện tại của dự án
 
-Gói Spark **không cần thẻ thanh toán**: đủ cho Authentication (email/mật khẩu) và Firestore (lưu lịch sử + tiến độ học,
+Gói Spark **không cần thẻ thanh toán**: đủ cho Authentication (email/mật khẩu và Google) và Firestore (lưu lịch sử + tiến độ học,
 hạn mức miễn phí 50k lượt đọc / 20k lượt ghi mỗi ngày). **Cloud Functions không chạy được trên Spark**, nên:
 - `aiTask` (AI trực tuyến) và `deleteAccount` không deploy. App vẫn chạy đủ vì AI chỉ là tùy chọn, mặc định tắt.
 - Xóa tài khoản: app tự xóa dữ liệu Firestore của người dùng rồi xóa tài khoản Auth (xem `Account.deleteAccount`).
@@ -62,6 +62,23 @@ npx firebase deploy --only firestore:rules,firestore:indexes,functions
 
 7. Kiểm tra: app → Nhật ký → Cài đặt → bật AI → *Kiểm tra kết nối AI*; đăng ký tài khoản; lưu một hội thoại;
    xóa tài khoản và xác nhận `users/{uid}` biến mất trong Firestore.
+
+### Bật đăng nhập bằng Google
+
+Dự án SignBridge dùng Firebase Spark với ID `signbridge-f069d`. Dự án đã bật Email/Password và Google,
+đăng ký `com.signbridge` với chứng chỉ debug trên máy phát triển, và áp dụng `firestore.rules` cho Firestore ở Singapore.
+
+1. Trong Firebase Console, mở **Authentication → Sign-in method → Google**, bật nhà cung cấp và chọn email hỗ trợ dự án.
+2. Trong **Project settings → Your apps → com.signbridge**, thêm SHA-1 và SHA-256 cho chứng chỉ ký từng bản dùng để đăng nhập.
+   Chạy `gradlew.bat :app:signingReport` từ thư mục `SignBridge/` để xem fingerprint của bản debug hoặc bản ký cục bộ.
+   Với bản cài từ Google Play, dùng fingerprint của chứng chỉ **App signing key** trong Play Console.
+3. Tải lại `google-services.json` sau khi bật Google và đặt vào `SignBridge/app/` trước khi build. Plugin Google Services
+   lấy OAuth Web client ID từ tệp này. Giữ tệp trong máy, ngoài Git.
+4. Trên điện thoại có Dịch vụ Google Play hoặc AVD có Google Play, mở **Nhật ký → Đăng nhập → Đăng nhập bằng Google**.
+   Xác nhận tài khoản xuất hiện trong Firebase Authentication, rồi đăng xuất và thử chọn lại tài khoản.
+
+Bản debug dùng Firebase Emulator vẫn thử được email/mật khẩu. Đăng nhập Google cần dự án Firebase thật đã cấu hình.
+Tham khảo [hướng dẫn Firebase Authentication cho Android](https://firebase.google.com/docs/auth/android/google-signin).
 
 ## Cấu trúc dữ liệu
 

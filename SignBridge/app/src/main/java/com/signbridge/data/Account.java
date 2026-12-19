@@ -1,12 +1,22 @@
 package com.signbridge.data;
 
+import android.content.Context;
+import android.util.Log;
+
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.credentials.ClearCredentialStateRequest;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.exceptions.ClearCredentialException;
 
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.auth.UserProfileChangeRequest;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentReference;
@@ -20,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Tài khoản người dùng (Firebase Auth, email + mật khẩu). Không đăng nhập vẫn dùng được phiên dịch,
+ * Tài khoản người dùng (Firebase Auth, email + mật khẩu hoặc Google). Không đăng nhập vẫn dùng được phiên dịch,
  * câu nhanh, thẻ khẩn cấp; chỉ lưu lịch sử hội thoại và tiến độ học khi đã đăng nhập.
  */
 public final class Account {
@@ -53,6 +63,10 @@ public final class Account {
         return FirebaseAuth.getInstance().signInWithEmailAndPassword(email.trim(), password);
     }
 
+    public static Task<AuthResult> signInWithGoogle(String idToken) {
+        return FirebaseAuth.getInstance().signInWithCredential(GoogleAuthProvider.getCredential(idToken, null));
+    }
+
     public static Task<Void> signUp(String name, String email, String password) {
         return FirebaseAuth.getInstance().createUserWithEmailAndPassword(email.trim(), password)
                 .onSuccessTask(r -> {
@@ -72,6 +86,19 @@ public final class Account {
         if (!Cloud.available()) return;
         FirebaseAuth.getInstance().signOut();
         Cloud.clearLocalCache();
+        if (!Cloud.isEmulator()) { // quên tài khoản Google đã chọn để lần sau hiện lại bảng chọn
+            Context context = FirebaseApp.getInstance().getApplicationContext();
+            CredentialManager.create(context).clearCredentialStateAsync(
+                    new ClearCredentialStateRequest(), null, ContextCompat.getMainExecutor(context),
+                    new CredentialManagerCallback<Void, ClearCredentialException>() {
+                        @Override public void onResult(Void ignored) {}
+
+                        @Override public void onError(ClearCredentialException error) {
+                            Log.w("Account", "Không xóa được trạng thái Credential Manager: "
+                                    + error.getClass().getSimpleName());
+                        }
+                    });
+        }
     }
 
     /**

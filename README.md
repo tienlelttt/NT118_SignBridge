@@ -145,7 +145,7 @@ Với ký hiệu tự dạy, ứng dụng lưu embedding của 5 lần ra dấu 
 
 | Thành phần | Vai trò |
 |---|---|
-| Firebase Authentication | Đăng ký, đăng nhập bằng email và mật khẩu |
+| Firebase Authentication | Đăng ký, đăng nhập bằng email và mật khẩu hoặc [Tài khoản Google](firebase/README.md#bật-đăng-nhập-bằng-google) |
 | Cloud Firestore | Lưu lịch sử hội thoại và tiến độ học, có bộ nhớ đệm offline; `firestore.rules` kiểm tra quyền, kiểu và kích thước dữ liệu |
 | Cloud Functions (Node.js 22) | `aiTask`: proxy tới Gemini, dựng prompt phía máy chủ, kiểm tra App Check, giới hạn 60 lượt mỗi 10 phút |
 | Firebase Emulator Suite | Chạy toàn bộ backend trên máy khi phát triển và kiểm thử |
