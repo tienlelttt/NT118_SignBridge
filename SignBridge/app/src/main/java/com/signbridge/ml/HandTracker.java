@@ -31,6 +31,7 @@ import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarker;
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult;
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker;
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarkerResult;
+import com.signbridge.BuildConfig;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -84,6 +85,8 @@ public class HandTracker {
     private PoseLandmarker pose;
     private ProcessCameraProvider provider;
     private long lastTs;
+    private long lastWordHandAtMs = -1;
+    private int debugFrames;
     private boolean frameErrorReported;
 
     public HandTracker(Context context, LifecycleOwner owner, PreviewView previewView, Listener listener) {
@@ -112,10 +115,10 @@ public class HandTracker {
                     .setRunningMode(RunningMode.VIDEO)
                     .setNumPoses(1)
                     .build());
-        } catch (Throwable e) { // UnsatisfiedLinkError trên CPU không hỗ trợ (vd. emulator x86_64)
+        } catch (Exception | LinkageError e) {
             Log.e(TAG, "init", e);
-            String msg = e instanceof LinkageError // lần đầu UnsatisfiedLinkError, các lần sau NoClassDefFoundError
-                    ? "Thiết bị không hỗ trợ nhận dạng ký hiệu (cần điện thoại ARM)" : "Không tải được mô hình AI";
+            String msg = e instanceof LinkageError
+                    ? "Không tải được thư viện nhận dạng ký hiệu" : "Không tải được mô hình AI";
             ContextCompat.getMainExecutor(context).execute(() -> {
                 if (!closed) listener.onTrackerError(msg);
             });
@@ -211,20 +214,25 @@ public class HandTracker {
                 if (!closed) listener.onHandPreview(r);
             });
 
-            float[][] pose33 = null;
-            if (usePose) {
+            if (usePose && r.hasHand) lastWordHandAtMs = t0;
+            // Giữ Pose khi tay mất dấu thoáng qua giữa một ký hiệu, bỏ qua khi đang chờ ra dấu.
+            if (usePose && lastWordHandAtMs >= 0 && t0 - lastWordHandAtMs <= VslSegmenter.END_MISSING_MS) {
                 PoseLandmarkerResult pr = pose.detectForVideo(mp, ts);
                 if (!pr.landmarks().isEmpty()) {
                     List<NormalizedLandmark> lm = pr.landmarks().get(0);
-                    pose33 = new float[lm.size()][2];
+                    float[][] pose33 = new float[lm.size()][2];
                     for (int i = 0; i < lm.size(); i++) {
                         pose33[i][0] = lm.get(i).x();
                         pose33[i][1] = lm.get(i).y();
                     }
+                    r.vslRow = VslLandmarks.row(modelHands, pose33, bmp.getWidth() / (float) bmp.getHeight());
                 }
             }
-            r.vslRow = VslLandmarks.row(modelHands, pose33, bmp.getWidth() / (float) bmp.getHeight());
             r.inferenceMs = SystemClock.uptimeMillis() - t0;
+            if (BuildConfig.DEBUG && ++debugFrames % 30 == 0) {
+                Log.d(TAG, "mode=" + (usePose ? "words" : "spelling") + " hand=" + r.hasHand
+                        + " handMs=" + r.handInferenceMs + " totalMs=" + r.inferenceMs);
+            }
             frameErrorReported = false;
             if (!closed) ContextCompat.getMainExecutor(context).execute(() -> {
                 if (!closed) listener.onHandResult(r);

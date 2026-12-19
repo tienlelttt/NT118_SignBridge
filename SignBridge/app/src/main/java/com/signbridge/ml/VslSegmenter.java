@@ -10,31 +10,36 @@ import java.util.List;
  * xuất hiện, kết thúc khi tay hạ xuống/ra khỏi khung, hoặc tay đứng yên đủ lâu sau khi đã ra dấu).
  */
 public class VslSegmenter {
-    static final int MIN_FRAMES = 8, MAX_FRAMES = 150, END_MISSING = 6, STILL_FRAMES = 18;
+    static final int MIN_FRAMES = 8, MAX_FRAMES = 150, STILL_FRAMES = 18;
+    static final long END_MISSING_MS = 250;
     /** Ngưỡng "đứng yên": dịch chuyển cổ tay mỗi khung, tính theo chiều cao ảnh. */
     static final float STILL_EPS = 0.006f;
 
     private final List<float[][]> buf = new ArrayList<>();
     private int missing, still, active;
+    private long lastHandAtMs;
     private float[][] prev;
     private boolean tooShort;
 
     /** @return chuỗi khung của một ký hiệu vừa hoàn tất (đã cắt khung trống), hoặc null */
     @Nullable
-    public List<float[][]> feed(float[][] row) {
+    public List<float[][]> feed(float[][] row, long timestampMs) {
         tooShort = false;
         boolean hand = VslLandmarks.hasHand(row);
         if (buf.isEmpty() && !hand) return null;
         buf.add(row);
         if (hand) {
             missing = 0;
+            lastHandAtMs = timestampMs;
             active++;
             still = prev != null && moved(prev, row) < STILL_EPS ? still + 1 : 0;
             prev = row;
         } else {
             missing++;
         }
-        boolean end = missing >= END_MISSING || buf.size() >= MAX_FRAMES
+        // Dựa vào thời gian camera thay vì chờ thêm nhiều khung ở thiết bị có FPS thấp.
+        // Hai khung trống liên tiếp giúp bỏ qua một lần dò hụt tay.
+        boolean end = (missing >= 2 && timestampMs - lastHandAtMs >= END_MISSING_MS) || buf.size() >= MAX_FRAMES
                 || (active >= MIN_FRAMES + STILL_FRAMES && still >= STILL_FRAMES);
         if (!end) return null;
         List<float[][]> seg = VslLandmarks.trim(buf);
