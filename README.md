@@ -79,15 +79,18 @@ Một số điểm chính của đồ án:
 
 | Tab | Chức năng | Cần đăng nhập |
 |---|---|---|
-| Phiên dịch | Nhận dạng ký hiệu qua camera: tự nhận từ khi mô hình đủ chắc chắn, đưa 3 gợi ý khi chưa chắc; ghép câu và đọc to; chuyển giọng nói hoặc chữ gõ thành phụ đề và hình động ký hiệu; gợi ý từ theo thói quen; lưu nháp khi ứng dụng bị tắt | Không (lưu vào Nhật ký thì cần) |
+| Phiên dịch | Nhận dạng ký hiệu qua camera: tự nhận từ khi mô hình đủ chắc chắn, đưa tối đa 3 gợi ý khi chưa chắc; đánh vần 29 chữ cái bằng camera; ghép câu và đọc to theo cài đặt; chuyển giọng nói hoặc chữ gõ thành phụ đề và hình động ký hiệu; gợi ý từ theo thói quen; lưu nháp khi ứng dụng bị tắt | Không (lưu vào Nhật ký thì cần) |
 | Câu nhanh | Thẻ câu theo nhóm Khẩn cấp, Y tế, Đời sống, Mua sắm, Trường học; phóng to và phát loa; thêm, sửa, xóa, khôi phục thẻ mặc định; nút SOS | Không |
 | Từ điển và Học | Từ điển VSL theo chủ đề, tìm kiếm không dấu, danh sách yêu thích; luyện tập chấm điểm bằng camera; quiz 10 câu; ôn tập ngắt quãng theo hộp Leitner; mục tiêu ngày, chuỗi ngày học, huy hiệu, nhắc học; dạy ký hiệu mới bằng 5 mẫu | Học được ngay; lưu tiến độ cần đăng nhập |
 | Nhật ký và Hồ sơ | Đăng ký, đăng nhập, xóa tài khoản; thẻ y tế khẩn cấp (chỉ lưu trên máy) với nút gọi 115, 114, 113 và nhắn tin người thân; xem, chia sẻ, tóm tắt hội thoại đã lưu; khóa Nhật ký bằng sinh trắc học; cài đặt | Lịch sử hội thoại cần đăng nhập |
 
-Khi không có mạng hoặc người dùng chưa đồng ý dùng AI, việc ghép câu và chọn ký hiệu chạy bằng thuật toán offline.
+Khi không có mạng hoặc người dùng chưa đồng ý dùng AI, việc ghép câu và chọn ký hiệu chạy trên máy. Micro offline phụ thuộc dịch vụ nhận dạng và gói tiếng Việt của thiết bị. Tóm tắt hội thoại cần AI trực tuyến.
 
+- **Đánh vần tên riêng hoặc từ mới.** Trong tab Phiên dịch, chọn **Đánh vần**, ra dấu từng chữ rồi hạ tay hoặc bấm **Chốt chữ**. Chọn chữ đúng nếu có gợi ý, dùng **Dấu** để thêm dấu thanh rồi bấm **Thêm từ**. Mẫu cá nhân từ lượt xác nhận được lưu trên máy và có thể xóa trong **Mẫu**.
 - **Lưu hội thoại.** Ứng dụng giữ bản nháp khi **Chờ đồng bộ** và chỉ dọn các câu của lần lưu sau khi Firestore xác nhận. Khi **Lưu thất bại**, chạm trạng thái để mở lại bản nháp và thử lại. Mỗi tài khoản xử lý một lần lưu đang chờ hoặc thất bại tại một thời điểm.
 - **Xóa tài khoản.** Xác thực lại bằng phương thức đăng nhập của tài khoản trước khi xóa. Nếu dừng giữa chừng, vào **Nhật ký → Tiếp tục xóa** rồi xác thực để tiếp tục phần còn lại. Máy chủ cần áp dụng bản `firebase/firestore.rules` kèm theo để khóa ghi trong khi xóa.
+
+Xem [BRD/SRS](docs/BRD_SRS.md) và [sơ đồ luồng](docs/brd/03_so_do_use_case_hoat_dong_tuan_tu.md).
 
 ## 4. Kiến trúc hệ thống
 
@@ -98,7 +101,7 @@ Khi không có mạng hoặc người dùng chưa đồng ý dùng AI, việc gh
 | Tầng | Thành phần | Vai trò |
 |---|---|---|
 | Thiết bị | CameraX, MediaPipe, LiteRT | Thu hình, trích điểm mốc tay và thân, phân loại ký hiệu ngay trên máy |
-| Thiết bị | SQLite, SharedPreferences | Từ điển, thẻ câu, tiến độ học, thẻ y tế, nháp và cài đặt |
+| Thiết bị | SQLite, SharedPreferences, bộ nhớ riêng ứng dụng | Từ điển, thẻ câu, thẻ y tế, nháp, ký hiệu tự dạy, mẫu đánh vần và cài đặt |
 | Đám mây | Firebase Authentication, Cloud Firestore | Tài khoản, lịch sử hội thoại và tiến độ học, đồng bộ giữa các máy |
 | Đám mây (tùy chọn) | Cloud Function `aiTask`, Google Gemini | Ghép câu tự nhiên, chọn ký hiệu sát nghĩa, tóm tắt hội thoại |
 
@@ -120,6 +123,8 @@ Kết quả đánh giá trên người ký không có trong tập huấn luyện
 | 195 từ giao tiếp cốt lõi | 62,2% | 76,4% |
 
 Với ký hiệu tự dạy, ứng dụng lưu embedding của 5 lần ra dấu và so khớp theo độ tương đồng, nên không cần huấn luyện lại.
+
+Đánh vần dùng bộ phân loại riêng, so khớp chuỗi chuyển động với mẫu 29 chữ cái bằng DTW. Mẫu được đóng gói trong `fingerspelling_model.bin`. Chỉ số Top-1 và Top-3 ở trên áp dụng cho mô hình từ/cụm từ.
 
 ## 6. Công nghệ và công cụ sử dụng
 
@@ -190,7 +195,7 @@ NT118_SignBrideLocal/
 | JDK | 17 hoặc 21 |
 | Android Studio | Bản có Android Gradle Plugin 8.13 |
 | Android SDK | Platform 36 |
-| Thiết bị chạy | Android 7.0 trở lên; nhận dạng bằng camera cần điện thoại ARM |
+| Thiết bị chạy | Android 7.0 trở lên; nhận dạng bằng camera hỗ trợ điện thoại ARM và máy ảo Android x86_64 có nguồn camera |
 | Node.js | 22 (chỉ khi chạy backend) |
 | Python | 3.10 trở lên (chỉ khi huấn luyện lại mô hình) |
 
@@ -249,7 +254,7 @@ release cùng toàn bộ kiểm thử backend ở mỗi lần push.
 
 | Hiện tượng | Nguyên nhân | Cách xử lý |
 |---|---|---|
-| "Thiết bị không hỗ trợ nhận dạng ký hiệu (cần điện thoại ARM)" | MediaPipe không có bản cho máy ảo x86 | Chạy trên điện thoại thật; trên máy ảo vẫn dùng được gõ chữ, giọng nói, từ điển và học |
+| "Không tải được thư viện nhận dạng ký hiệu" | APK cũ hoặc thiếu thư viện MediaPipe cho ABI của thiết bị | Build lại và bấm Run trong Android Studio để tự chọn ABI. Máy ảo x86_64 dùng thư viện x86_64 trong APK mới |
 | Gradle báo lỗi phiên bản Java | Android Studio dùng JDK quá mới (ví dụ JDK 25) | Đặt Gradle JDK hoặc `JAVA_HOME` về JDK 17 hay 21 |
 | "Chưa thể đăng nhập" | Bản build không có cấu hình Firebase và Emulator chưa chạy | Chạy Firebase Emulator ([mục 9.3](#93-chạy-backend-trên-máy-tùy-chọn)) hoặc thêm `google-services.json` |
 | "Chưa tải gói nhận dạng tiếng Việt offline" | Mất mạng và máy chưa có gói giọng nói tiếng Việt | Bật mạng hoặc tải gói tiếng Việt trong cài đặt giọng nói của Android |
@@ -282,7 +287,7 @@ phần của mình. Hai người duyệt chéo mã nguồn của nhau trước k
 |---|---|
 | Phiên dịch ký hiệu sang lời nói | Theo dõi tay và thân bằng MediaPipe, tách ký hiệu (`VslSegmenter`), phân loại (`VslClassifier`), ghép câu; ký thử bộ từ cốt lõi trên máy thật ở nhiều điều kiện ánh sáng để chỉnh ngưỡng tự nhận |
 | Phiên dịch lời nói sang ký hiệu | Nhận dạng giọng nói tiếng Việt, khớp cụm từ với từ vựng VSL (`SignMatcher`), hình động ký hiệu (`SignAnimationView`), xử lý khi mất mạng và từ chưa có trong từ điển |
-| Câu nhanh và Khẩn cấp | Thẻ câu theo nhóm, phóng to và phát loa, nút SOS, thẻ y tế khẩn cấp và mã hóa dữ liệu lưu trên máy |
+| Câu nhanh và Khẩn cấp | Thẻ câu theo nhóm, phóng to và phát loa, nút SOS, thẻ y tế khẩn cấp; mã hóa dữ liệu cục bộ là hạng mục còn mở |
 | Dạy ký hiệu mới | Màn hình ghi 5 mẫu, cảnh báo khi mẫu kém, đổi tên và xóa ký hiệu đã dạy |
 | Kiểm thử và bảo mật | Lập kế hoạch kiểm thử chung từ tiêu chí chấp nhận trong đặc tả, rà soát bảo mật, kiểm thử trên thiết bị thật |
 | Báo cáo và trình bày | Chương Phiên dịch hai chiều, AI chạy trên máy, Kiểm thử và bảo mật; quay video demo |
