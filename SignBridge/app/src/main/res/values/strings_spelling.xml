@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="spelling_words_mode">Từ / cụm từ</string>
+    <string name="word_sign_unknown">Chưa nhận ra. Nếu bạn ra dấu chữ cái, chọn Đánh vần.</string>
     <string name="spelling_letters_mode">Đánh vần</string>
     <string name="spelling_draft_hint">Chữ đang ghép thành từ</string>
     <string name="spelling_instruction">Ra trọn ký hiệu một chữ rồi hạ tay khỏi khung để chốt. Chọn đúng chữ trong gợi ý khi cần: app lưu lượt đó trên máy làm mẫu của bạn (xóa trong Mẫu). Bấm Thêm từ để ngăn cách từ.</string>

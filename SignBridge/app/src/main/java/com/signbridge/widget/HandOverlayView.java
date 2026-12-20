@@ -20,6 +20,7 @@ public class HandOverlayView extends View {
             {18, 19}, {19, 20}};
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), dot = new Paint(Paint.ANTI_ALIAS_FLAG);
     private HandTracker.Result result;
+    private boolean highlighted;
 
     public HandOverlayView(Context c, @Nullable AttributeSet a) {
         super(c, a);
@@ -34,8 +35,13 @@ public class HandOverlayView extends View {
 
     /** @param highlight đổi màu điểm khớp khi đang ghi một ký hiệu */
     public void setResult(@Nullable HandTracker.Result r, boolean highlight) {
-        result = r;
-        dot.setColor(ContextCompat.getColor(getContext(), highlight ? R.color.sb_tertiary : R.color.sb_secondary));
+        HandTracker.Result visible = r != null && !r.hands.isEmpty() ? r : null;
+        if (result == visible && (visible == null || highlighted == highlight)) return;
+        result = visible;
+        if (highlighted != highlight) {
+            highlighted = highlight;
+            dot.setColor(ContextCompat.getColor(getContext(), highlight ? R.color.sb_tertiary : R.color.sb_secondary));
+        }
         invalidate();
     }
 

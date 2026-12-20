@@ -48,7 +48,7 @@
 | BR-24 | Lỗi Firebase Auth được đổi sang thông báo tiếng Việt; sai email và sai mật khẩu dùng chung một thông báo "Sai email hoặc mật khẩu". | `Account.errorText` |
 | BR-25 | Thao tác cần tài khoản đi qua `AuthGate`: chưa đăng nhập thì giải thích lý do, mở màn đăng nhập và tự chạy tiếp thao tác sau khi đăng nhập thành công. Bản không có máy chủ thì báo không thể đăng nhập. | `AuthGate.require` |
 | BR-26 | Đăng xuất xóa bộ nhớ đệm Firestore trên máy. | `Account.signOut`, `Cloud.clearLocalCache` |
-| BR-27 | Xóa tài khoản xóa mọi tài liệu `conversations`, `daily`, `signs` và tài liệu `users/{uid}` (theo lô tối đa 450 thao tác) rồi mới xóa tài khoản Auth. | `Account.deleteAccount` |
+| BR-27 | Sau khi xác thực lại, client ghi dấu khóa theo UID ở `accountDeletions`, xóa `conversations`, `daily` và `signs` theo trang tối đa 400 tài liệu, rồi xóa hồ sơ và tài khoản Auth. Nếu thao tác bị gián đoạn, lần tiếp theo xác thực lại và dọn dữ liệu còn tồn tại. | `Account.deleteAccount`, yêu cầu UC18 |
 | BR-28 | Firestore chỉ cho phép người dùng đọc/ghi dữ liệu dưới `users/{uid}` của chính mình; `rateLimits` cấm mọi truy cập từ client. | `firestore.rules` |
 | BR-29 | Khóa Nhật ký chỉ bật được khi thiết bị có sinh trắc học hoặc khóa màn hình; rời ứng dụng là khóa lại. | `SettingsActivity`, `MainActivity.needsUnlock` |
 
@@ -63,7 +63,7 @@
 | BR-32 | Một hội thoại lưu tối đa 300 câu gần nhất, mỗi câu tối đa 1.000 ký tự. | `UserRepository.MAX_MESSAGES`, `MAX_TEXT` |
 | BR-33 | Nội dung hội thoại đã lưu là bất biến; chỉ trường `summary` (tối đa 2.000 ký tự) được cập nhật. | `firestore.rules` (conversations) |
 | BR-34 | Danh sách Nhật ký hiển thị tối đa 200 hội thoại mới nhất. | `UserRepository.listConversations` |
-| BR-35 | Bắt đầu hội thoại mới phải xác nhận; nội dung chưa lưu bị xóa. | `TranslateFragment.newConversation` |
+| BR-35 | Bắt đầu hội thoại mới phải xác nhận. Bản chụp của lần lưu giữ riêng trong SQLite, nên vẫn có thể mở và thử lại. Sau khi máy chủ xác nhận, chỉ các câu thuộc bản nháp của lần lưu được dọn. | `TranslateFragment.clearConversation`, yêu cầu UC03 |
 
 ### 2.5. Câu nhanh và thẻ khẩn cấp
 
@@ -122,6 +122,15 @@
 | BR-63 | Giới hạn đầu vào: tối đa 20 gloss × 60 ký tự; câu 500 ký tự; từ vựng 1.500 mục; 300 tin nhắn × 1.000 ký tự. | `prompts.js` `LIMITS` |
 | BR-64 | Mỗi người dùng (theo uid, hoặc IP khi chưa đăng nhập) gọi tối đa 60 lần trong 10 phút. | `functions/index.js` `RATE` |
 | BR-65 | Cloud Function yêu cầu App Check (trừ trên emulator); thử lần lượt `gemini-flash-lite-latest` rồi `gemini-flash-latest` khi gặp lỗi 404/429/500/503. | `functions/index.js` |
+
+### 2.9. Đánh vần chữ cái
+
+| Mã | Quy tắc | Nguồn |
+|---|---|---|
+| BR-66 | Chế độ Đánh vần xử lý từng chữ trong bảng 29 chữ cái tiếng Việt trên thiết bị. Người dùng ra dấu trọn chữ rồi hạ tay hoặc bấm **Chốt chữ**. | `FingerspellingSegmenter`, `FingerspellingClassifier.ALPHABET` |
+| BR-67 | Bộ phân loại so khớp chuỗi chuyển động bằng DTW. Ngưỡng khoảng cách và chênh lệch với ứng viên kế tiếp quyết định tự nhận, hiện tối đa ba gợi ý hoặc yêu cầu thử lại. | `FingerspellingClassifier.classify` |
+| BR-68 | Chữ được nối liền trong ô ghép từ. Người dùng có thể sửa, thêm dấu thanh cho nguyên âm, xóa chữ cuối và bấm **Thêm từ** để đưa từ vào dải từ của câu. | `FingerspellingComposer`, `TranslateFragment` |
+| BR-69 | Khi người dùng xác nhận hoặc sửa thành chữ đúng từ một đoạn camera có đặc trưng, ứng dụng giữ tối đa ba mẫu gần nhất cho mỗi chữ trong bộ nhớ riêng của app. Xóa ngay chữ vừa xác nhận có thể hoàn tác mẫu tương ứng; **Mẫu → Xóa mẫu của tôi** xóa toàn bộ mẫu cá nhân. | `SignSession.learnSpelling`, `forgetSpelling`, `clearPersonalSpelling` |
 
 ---
 

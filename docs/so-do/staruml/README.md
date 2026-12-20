@@ -1,7 +1,7 @@
 # Dựng sơ đồ bằng StarUML
 
-`docs/so-do/SignBridge.mdj` là file StarUML chứa 67 sơ đồ: kiến trúc, triển khai, 6 sơ đồ Use Case, 24 sơ đồ hoạt động,
-23 sơ đồ tuần tự, 5 sơ đồ lớp, 6 sơ đồ trạng thái và mô hình quan hệ.
+`docs/so-do/SignBridge.mdj` là file StarUML chứa 69 sơ đồ SignBridge: kiến trúc, triển khai, 6 sơ đồ Use Case, 25 sơ đồ hoạt động,
+24 sơ đồ tuần tự, 5 sơ đồ lớp, 6 sơ đồ trạng thái và mô hình quan hệ.
 Mở bằng StarUML để xem hoặc sửa trực tiếp, rồi xuất ảnh bằng **File > Export Diagram As > PNG** vào `docs/hinh/brd/`.
 Ảnh StarUML có nền trong suốt; trước khi chèn vào báo cáo cần đổ nền trắng (bước 4 bên dưới).
 

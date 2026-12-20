@@ -1,6 +1,7 @@
 package com.signbridge;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -25,6 +26,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 /**
@@ -39,6 +41,21 @@ public class VslModelDeviceTest {
         }
     }
 
+    private static List<float[][]> readSegment(JSONArray raw) throws Exception {
+        List<float[][]> seq = new ArrayList<>();
+        for (int t = 0; t < raw.length(); t++) {
+            JSONArray f = raw.getJSONArray(t);
+            float[][] r = new float[VslLandmarks.POINTS][3];
+            for (int p = 0; p < VslLandmarks.POINTS; p++)
+                for (int k = 0; k < 3; k++) {
+                    float v = (float) f.getJSONArray(p).getDouble(k);
+                    r[p][k] = v == -999f ? Float.NaN : v;
+                }
+            seq.add(r);
+        }
+        return VslLandmarks.trim(seq);
+    }
+
     @Test
     public void javaPipelineMatchesPythonTflite() throws Exception {
         Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -49,19 +66,7 @@ public class VslModelDeviceTest {
         long totalMs = 0;
         for (int c = 0; c < cases.length(); c++) {
             JSONObject o = cases.getJSONObject(c);
-            JSONArray raw = o.getJSONArray("raw");
-            List<float[][]> seq = new ArrayList<>();
-            for (int t = 0; t < raw.length(); t++) {
-                JSONArray f = raw.getJSONArray(t);
-                float[][] r = new float[VslLandmarks.POINTS][3];
-                for (int p = 0; p < VslLandmarks.POINTS; p++)
-                    for (int k = 0; k < 3; k++) {
-                        float v = (float) f.getJSONArray(p).getDouble(k);
-                        r[p][k] = v == -999f ? Float.NaN : v;
-                    }
-                seq.add(r);
-            }
-            VslClassifier.Result res = clf.classify(VslLandmarks.trim(seq), 3);
+            VslClassifier.Result res = clf.classify(readSegment(o.getJSONArray("raw")), 3);
             totalMs += res.inferenceMs;
             if (res.top.get(0).label.equals(o.getString("label"))) agree++;
             else Log.w("VslModelDeviceTest", "khác: " + res.top.get(0).label + " vs " + o.getString("label"));
@@ -69,6 +74,32 @@ public class VslModelDeviceTest {
         Log.i("VslModelDeviceTest", "khớp " + agree + "/" + cases.length() + ", trung bình "
                 + totalMs / Math.max(1, cases.length()) + " ms");
         assertTrue("khớp " + agree + "/" + cases.length(), agree >= cases.length() - 1); // cho phép lệch fp16
+    }
+
+    @Test
+    public void weakCustomMatchIsExcludedBeforeRanking() throws Exception {
+        var inst = InstrumentationRegistry.getInstrumentation();
+        JSONArray cases = new JSONArray(read(inst.getContext().getAssets().open("vsl_device_fixture.json")));
+        List<float[][]> segment = readSegment(cases.getJSONObject(0).getJSONArray("raw"));
+        try (VslClassifier clf = new VslClassifier(inst.getTargetContext())) {
+            float[] prototype = VslClassifier.prototype(List.of(clf.classify(segment, 1).embedding));
+            int anchor = 0;
+            for (int i = 1; i < prototype.length; i++) {
+                if (Math.abs(prototype[i]) > Math.abs(prototype[anchor])) anchor = i;
+            }
+            int axis = (anchor + 1) % prototype.length;
+            float[] weak = prototype.clone();
+            for (int i = 0; i < weak.length; i++) weak[i] *= .52f;
+            // Thêm một thành phần vuông góc để độ tương đồng với dấu thật chỉ còn 0,52.
+            float scale = (float) (Math.sqrt(1 - .52f * .52f) / Math.hypot(prototype[anchor], prototype[axis]));
+            weak[anchor] += scale * prototype[axis];
+            weak[axis] -= scale * prototype[anchor];
+
+            clf.setCustom(Map.of("SOS", weak));
+            assertFalse(clf.classify(segment, clf.labels().length + 1).top.stream().anyMatch(c -> c.custom));
+            clf.setCustom(Map.of("SOS", prototype));
+            assertTrue(clf.classify(segment, 3).top.stream().anyMatch(c -> c.custom && c.label.equals("SOS")));
+        }
     }
 
     @Test

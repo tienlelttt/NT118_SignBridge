@@ -115,6 +115,11 @@ public final class FingerspellingClassifier {
     }
 
     public synchronized int personalCount() { return personal.size(); }
+    public synchronized int personalCount(String label) {
+        int n = 0;
+        for (Template t : personal) if (t.label.equals(label)) n++;
+        return n;
+    }
     public synchronized void clearPersonal() { personal.clear(); }
 
     public synchronized void writePersonal(OutputStream stream) throws IOException {
