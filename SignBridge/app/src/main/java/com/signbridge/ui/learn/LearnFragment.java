@@ -7,7 +7,6 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -36,8 +35,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Tab Từ điển & Học: tiến độ (chuỗi ngày, mục tiêu, đã thuộc), ôn tập ngắt quãng, luyện camera, quiz, thành tích,
- * dạy ký hiệu mới; từ điển VSL tra theo chủ đề, tìm có/không dấu, yêu thích.
+ * Tab Từ điển & Học: thẻ tiến độ (chạm → chuỗi ngày, mục tiêu, nhắc học, huy hiệu), ôn tập (không có gì đến hạn
+ * thì làm quiz), luyện camera, dạy ký hiệu mới (nút +); từ điển VSL tra theo chủ đề, tìm có/không dấu, yêu thích.
  */
 public class LearnFragment extends Fragment {
     private static final String ALL = "Tất cả", FAV = "★ Yêu thích";
@@ -59,6 +58,7 @@ public class LearnFragment extends Fragment {
         db = DbHelper.get(requireContext());
         b.recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         b.recycler.setAdapter(adapter);
+        com.signbridge.ui.Motion.listEnter(b.recycler);
         List<String> chips = new ArrayList<>();
         chips.add(ALL);
         chips.add(FAV);
@@ -80,10 +80,9 @@ public class LearnFragment extends Fragment {
             @Override public void afterTextChanged(Editable s) { filter(); }
         });
         b.btnLogin.setOnClickListener(v -> startActivity(LoginActivity.intent(requireContext())));
-        b.btnQuiz.setOnClickListener(v -> startActivity(QuizActivity.intent(requireContext(), false)));
         b.btnReview.setOnClickListener(v -> startReview());
         b.btnPractice.setOnClickListener(v -> startPractice());
-        b.btnBadges.setOnClickListener(v -> startActivity(new Intent(requireContext(), ProgressActivity.class)));
+        b.cardProgress.setOnClickListener(v -> startActivity(new Intent(requireContext(), ProgressActivity.class)));
         b.btnTeach.setOnClickListener(v -> startActivity(new Intent(requireContext(), TeachSignActivity.class)));
     }
 
@@ -111,20 +110,21 @@ public class LearnFragment extends Fragment {
         int goal = p != null ? p.goal : Learning.DEFAULT_GOAL;
         int pts = p != null ? p.todayPoints(today) : 0;
         Learning.Streak s = p != null ? p.streak(today) : new Learning.Streak();
+        int mastered = p != null ? p.mastered() : 0;
         b.tvStatStreak.setText("🔥 " + s.current);
-        b.tvStatToday.setText(pts + "/" + goal);
-        b.tvStatMastered.setText(String.valueOf(p != null ? p.mastered() : 0));
+        b.tvStatToday.setText("Hôm nay " + pts + "/" + goal + " điểm · " + mastered + " ký hiệu đã thuộc");
+        b.cardProgress.setContentDescription("Tiến độ học: chuỗi " + s.current + " ngày, hôm nay " + pts + " trên "
+                + goal + " điểm, " + mastered + " ký hiệu đã thuộc. Chạm để xem mục tiêu, nhắc học và huy hiệu.");
         b.goalBar.setProgressCompat(Math.min(100, pts * 100 / Math.max(1, goal)), true);
         int due = p != null ? p.due(today).size() : 0;
-        b.btnReview.setText(due > 0 ? "Ôn tập (" + due + ")" : "Ôn tập");
+        b.btnReview.setText(due > 0 ? "Ôn tập (" + due + ")" : "Quiz");
+        b.btnReview.setIconResource(due > 0 ? R.drawable.ic_replay : R.drawable.ic_quiz);
     }
 
     /** Ôn các ký hiệu đến hạn (Leitner); chưa có thì quiz ngẫu nhiên. */
     private void startReview() {
         UserRepository.Progress p = LearnTracker.cached();
         if (p == null || p.due(LocalDate.now()).isEmpty()) {
-            Toast.makeText(requireContext(), Account.isSignedIn() ? "Chưa có ký hiệu đến hạn ôn – làm quiz mới nhé"
-                    : "Đăng nhập để có lịch ôn tập riêng – làm quiz ngẫu nhiên nhé", Toast.LENGTH_SHORT).show();
             startActivity(QuizActivity.intent(requireContext(), false));
             return;
         }
