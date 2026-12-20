@@ -1,0 +1,1173 @@
+12	1
+2	1
+5	1
+an toàn	1
+ao	1
+ban công	1
+buông màn	1
+buổi chiều	1
+buổi sáng	1
+buổi trưa	1
+buổi tối	1
+bà	1
+bà ngoại	1
+bà nội	1
+bài tập	1
+bác sĩ	1
+bán vé	1
+bánh	1
+bánh cuốn	1
+bánh mì	1
+bát	1
+bìa vở	1
+bình minh	1
+bí xanh	1
+bí đỏ	1
+bò	1
+bóng rổ	1
+bông tắm	1
+bùn	1
+búp bê	1
+bút	1
+bút bi	1
+bút mực	1
+băng dính	1
+bảng	1
+bầu trời	1
+bắn bi	1
+bắp cải	1
+bến tàu	1
+bếp ga	1
+bệnh	1
+bố	1
+bồn tắm	1
+bộ đội	1
+bức tranh	1
+bực mình	1
+c	1
+canh	1
+chiếc gối	1
+cháu ngoại	1
+cháu nội	1
+châm cứu	1
+chân	1
+chìa khóa	1
+chín	1
+chó sói	1
+chùa	1
+chú rể	1
+chú ý	1
+chúc tết	1
+chăm chỉ	1
+chăm sóc	1
+chăm sóc sức khỏe	1
+chăn nuôi	1
+chơi	1
+chạy	1
+chải tóc	1
+chảo	1
+chảy máu	1
+chết	1
+chị	1
+chồng	1
+chổi	1
+chủ nhật	1
+chữa bệnh	1
+com pa	1
+con bê	1
+con bò	1
+con bướm	1
+con chim	1
+con chó	1
+con cua	1
+con gà	1
+con gấu	1
+con hươu	1
+con hổ	1
+con khỉ	1
+con kiến	1
+con lợn	1
+con mèo	1
+con mực	1
+con nai	1
+con ngựa	1
+con nuôi	1
+con sóc	1
+con sư tử	1
+con trâu	1
+con tôm	1
+con voi	1
+con ếch	1
+cà chua	1
+cà phê	1
+cà rốt	1
+cá	1
+cá heo	1
+cá kho	1
+cá sấu	1
+cá voi	1
+cái thìa	1
+cát	1
+cây	1
+cô giáo	1
+công an	1
+công tắc	1
+cơm	1
+cơm bình dân	1
+cảm cúm	1
+cấp cứu	1
+cất quần áo	1
+cầu lông	1
+cầu trượt	1
+cầu vòng	1
+cắm trại	1
+cố gắng	1
+cổng trường	1
+cởi	1
+cục tẩy	1
+cửa ra vào	1
+cửa sổ	1
+di truyền	1
+dép	1
+dép quai hậu	1
+dưa hấu	1
+dưới	1
+dấu chia	1
+dấu hỏi	1
+dấu nhân	1
+dấu sắc	1
+dầu gội đầu	1
+dầu ăn	1
+dịch vụ	1
+em	1
+em rể	1
+ghép hình	1
+ghế	1
+ghế sofa	1
+giá vẽ	1
+giây	1
+giúp đỡ	1
+giấy khen	1
+giấy màu	1
+giặt	1
+giờ	1
+găng tay	1
+gấp quần áo	1
+gọt bút chì	1
+gỗ	1
+gội đầu	1
+hi sinh	1
+hiểu	1
+hiệu trưởng	1
+ho	1
+hoa sen	1
+huyện	1
+hàng dọc	1
+hàng ngang	1
+hàng rào	1
+hành khách	1
+hát	1
+hót rác	1
+hạnh phúc	1
+họ hàng	1
+học sinh	1
+hỏi	1
+hối hận	1
+hội trường	1
+hộp bút	1
+kem	1
+khoai tây	1
+khám bệnh	1
+không hiểu	1
+khăn	1
+khỏi bệnh	1
+kiểm tra	1
+kém	1
+kéo	1
+kẹo	1
+kể chuyện	1
+lau nhà	1
+liên bang nga	1
+liên lạc	1
+làm việc	1
+lây bệnh	1
+lòng đường	1
+lười biếng	1
+lễ	1
+lễ nô en	1
+lễ phép	1
+lọ hoa	1
+lọ mực	1
+lớp học	1
+lớp phó	1
+lớp trưởng	1
+mi	1
+miệng	1
+muối	1
+màn	1
+màu nước	1
+màu xanh da trời	1
+màu xanh lá cây	1
+má	1
+máy vi tính	1
+môn kỹ thuật	1
+môn mĩ thuật	1
+môn toán	1
+môn tự nhiên xã hội	1
+môn đạo đức	1
+mùa hè	1
+múa	1
+mũ	1
+mũi	1
+mắng	1
+mắt	1
+mặc	1
+mặt trời lặn	1
+mặt trời mọc	1
+mẹ	1
+mệt mỏi	1
+mổ	1
+mở	1
+mỳ tôm	1
+nghỉ hè	1
+nghỉ học	1
+ngoài	1
+nguy hiểm	1
+ngày quốc tế lao động	1
+ngày sinh	1
+ngày tháng	1
+ngã	1
+ngã tư	1
+ngôi sao	1
+người lái tàu thủy	1
+người lái xe	1
+người mẫu	1
+người quen	1
+người xưa	1
+người yêu	1
+ngồi	1
+ngủ	1
+nhà ga	1
+nhà vệ sinh	1
+nhà xe	1
+nhãn vở	1
+nhường nhịn	1
+nhảy dây	1
+no	1
+nói	1
+nói dối	1
+nón	1
+nông dân	1
+năm	1
+năm học	1
+năm ngoái	1
+năm tới	1
+nước	1
+nước hoa quả	1
+nước mắm	1
+nước tương	1
+nắng	1
+nồi	1
+nữ	1
+phi công	1
+phim hoạt hình	1
+phát biểu	1
+phòng bếp	1
+phòng khách	1
+phòng ngủ	1
+phút	1
+phơi đồ	1
+phương tiện giao thông	1
+phạt	1
+phấn	1
+phở	1
+que tính	1
+quyển vở	1
+quạt	1
+quạt trần	1
+quả cam	1
+quả chuối	1
+quả chôm chôm	1
+quả mít	1
+quả nho	1
+quả nhãn	1
+quả sầu riêng	1
+quả táo	1
+quả vải	1
+quần bò	1
+quần âu	1
+quần đùi	1
+rau cải	1
+rau mồng tơi	1
+rau ngót	1
+rừng	1
+rửa bát	1
+rửa mặt	1
+sai	1
+sang đường	1
+sau	1
+sinh tố	1
+suối	1
+sàn nhà	1
+sáng	1
+sân	1
+sân thượng	1
+sân trường	1
+sóng	1
+sông	1
+súc miệng	1
+sơ mi	1
+sơn	1
+sưng	1
+sạch	1
+sắt	1
+sốt	1
+sức khỏe	1
+sữa	1
+sữa rửa mặt	1
+sữa tắm	1
+t	1
+tai	1
+tai nạn	1
+taxi	1
+tay	1
+tham quan	1
+thua	1
+thuốc	1
+thác	1
+tháng	1
+thông minh	1
+thương yêu	1
+thước kẻ	1
+thầy giáo	1
+thật thà	1
+thợ cắt tóc	1
+thợ may	1
+thức	1
+ti-vi	1
+tiêm	1
+trong	1
+trung bình	1
+trà	1
+trên	1
+trò chơi	1
+trước	1
+trường cấp ba	1
+trường cấp hai	1
+trường cấp một	1
+trường học	1
+trường mầm non	1
+trạm xe buýt	1
+trạm y tế	1
+trả lời	1
+trần nhà	1
+trẻ	1
+trứng	1
+tuần	1
+tàu hỏa	1
+tám	1
+tình cảm	1
+tô màu	1
+tường	1
+tập thể dục	1
+tắt	1
+tối	1
+tốt	1
+tủ	1
+tủ lạnh	1
+tự lập	1
+tự tin	1
+tự vệ	1
+viết	1
+váy	1
+vòi nước	1
+vòng tròn	1
+văn	1
+vẽ	1
+vỉa hè	1
+vợ	1
+xe buýt	1
+xe cứu thương	1
+xe máy	1
+xe tải	1
+xe xích lô	1
+xe đạp	1
+xuyên	1
+xà phòng	1
+xà phòng giặt	1
+xây	1
+xôi	1
+yếu	1
+áo	1
+áo ba lỗ	1
+áo dài	1
+áo khoác	1
+áo phông	1
+áo sơ mi	1
+ê ke	1
+ô tô	1
+ôm	1
+ôn tập	1
+ông	1
+ông ngoại	1
+ông nội	1
+đau mắt đỏ	1
+đau tai	1
+đi	1
+điều hòa	1
+điểm	1
+điện thoại	1
+đoàn kết	1
+đoàn viên	1
+đá	1
+đá bóng	1
+đánh trống	1
+đèn vàng	1
+đèn xanh	1
+đèn điện	1
+đèn đỏ	1
+đúng	1
+đũa	1
+đường làng	1
+đất	1
+đầu đĩa	1
+đệm	1
+đọc	1
+đồ chơi	1
+đồ dùng học tập	1
+đồng cỏ	1
+đồng hồ treo tường	1
+độc ác	1
+đội kèn	1
+đội trống	1
+đội viên	1
+đứng	1
+ư	1
+ấm trà	1
+ấm đun nước	1
+1	0
+100	0
+1000	0
+10 000	0
+23	0
+3	0
+4	0
+6	0
+8	0
+a	0
+ai	0
+anh	0
+anh dũng	0
+anh em	0
+anh hai	0
+anh ruột	0
+anh rể	0
+anh trai	0
+ba lô	0
+ban đêm	0
+bao giờ	0
+biển	0
+buổi đêm	0
+bài thơ	0
+bàn	0
+bàn tay	0
+bàn thờ	0
+bán buôn	0
+bán hàng	0
+bán kính	0
+bãi biển	0
+bé trai	0
+bên cạnh	0
+bình an	0
+bình thường	0
+bít tết bò	0
+bó bột	0
+bón phân	0
+bóng bàn	0
+bóng chuyền	0
+bông hoa	0
+bún	0
+bún cá	0
+bút chì	0
+bút màu	0
+bạn	0
+bạn gái	0
+bạn trai	0
+bản đồ việt nam	0
+bảng cộng	0
+bảng cửu chương	0
+bảng nhân	0
+bảng trừ	0
+bảng đen	0
+bảo	0
+bảo vệ môi trường	0
+bẩn	0
+bẫy chuột	0
+bập bênh	0
+bật	0
+bật lửa	0
+bắp ngô	0
+bắt đầu	0
+bắt đền	0
+bẻ ngô	0
+bế giảng	0
+bến xe	0
+bể cá	0
+bệnh nhân	0
+bệnh viện	0
+bố dượng	0
+bốt cảnh sát	0
+bốt điện	0
+bồn cầu	0
+bồn rửa mặt	0
+bột giặt	0
+bột màu	0
+bớt	0
+bờm tóc	0
+bụi phấn	0
+bụng	0
+ca nô	0
+ca sĩ	0
+cam	0
+cay	0
+chia	0
+chia ba	0
+chia tay	0
+chia đôi	0
+chim bồ câu	0
+chiếu	0
+chiều dài	0
+chiều rộng	0
+chu vi	0
+chuyên gia	0
+chuẩn bị	0
+chuối	0
+chào	0
+cháu	0
+cháu gái	0
+cháu họ	0
+chén trà	0
+chính tả	0
+chính xác	0
+chó xù	0
+chú	0
+chúc mừng	0
+chúc thọ	0
+chúng tôi	0
+chăn	0
+chả cá	0
+chặt	0
+chị dâu	0
+chị gái	0
+chị hai	0
+chị họ	0
+chọn lựa	0
+chống đối	0
+chủ tịch	0
+chữa bài	0
+con ba ba	0
+con báo	0
+con chuồn chuồn	0
+con chuột	0
+con chuột nhắt	0
+con cá	0
+con cá sấu	0
+con công	0
+con cọp	0
+con cừu	0
+con dâu	0
+con dê	0
+con dế	0
+con gián	0
+con hoẵng	0
+con lươn	0
+con muỗi	0
+con người	0
+con ngỗng	0
+con nhím	0
+con ong	0
+con ruồi	0
+con rùa	0
+con rắn	0
+con sâu	0
+con sò	0
+con thỏ	0
+con trăn	0
+con vượn	0
+con vịt	0
+con đom đóm	0
+con đường	0
+con đẻ	0
+con ốc	0
+cung điện	0
+cuối năm	0
+cuối tháng	0
+cá vàng	0
+cái chiếu	0
+câu thơ	0
+cây cổ thụ	0
+cây ngô	0
+cây phượng	0
+cây thân gỗ	0
+cây xanh tươi	0
+cây ăn quả	0
+còi	0
+cô dâu	0
+côn trùng	0
+công nghiệp	0
+công nhân	0
+công viên	0
+cơ hội	0
+cướp	0
+cạnh	0
+cảnh sát	0
+cảnh vật	0
+cần không	0
+cầu thang	0
+cầu vượt	0
+cặp sách	0
+cỏ	0
+cốc	0
+cổ	0
+cộng	0
+cột điện	0
+củ cà rốt	0
+củ gừng	0
+củ khoai lang	0
+củ khoai tây	0
+củ su hào	0
+củ tỏi	0
+cứu hộ	0
+cửa hàng	0
+d	0
+da ngăm	0
+da trắng	0
+diễn viên	0
+dám làm	0
+dán	0
+dân tộc	0
+dân tộc thiểu số	0
+dây buộc tóc	0
+dây điện	0
+dê con	0
+dê mẹ	0
+dạ dày	0
+dấu bằng	0
+dấu huyền	0
+dấu ngã	0
+dỗi	0
+dừng lại	0
+e thẹn	0
+em họ	0
+em trai	0
+g	0
+ga tàu	0
+gan	0
+ghen tị	0
+ghét	0
+ghế sô pha	0
+gia đình	0
+giao tiếp	0
+già	0
+giày	0
+giày thể thao	0
+giá trị	0
+giá trị phần trăm	0
+gián tiếp	0
+giông bão	0
+giường	0
+giảm	0
+giấy	0
+giấy nháp	0
+giấy ăn	0
+giặt quần áo	0
+giờ ngoại khóa	0
+giờ ra chơi	0
+gà gáy	0
+gà trống	0
+gà tây	0
+gãy	0
+góc bẹt	0
+góc nhọn	0
+gạo	0
+gối	0
+h	0
+ham chơi	0
+hay là	0
+hi vọng	0
+hiền lành	0
+hoa	0
+hoàng hôn	0
+hoạt hình	0
+hoảng sợ	0
+hoặc	0
+hàng ngày	0
+héc tô gam	0
+héc tô mét	0
+héc tô mét vuông	0
+hình bình hành	0
+hình chữ nhật	0
+hình tam giác	0
+hình thang	0
+hình tròn	0
+hình trụ	0
+hình tứ giác	0
+hình vuông	0
+hòn đá	0
+hôm qua	0
+hôn	0
+hư	0
+hẹn	0
+hệ thống	0
+học	0
+học kì	0
+học nhóm	0
+họp	0
+họp nhóm	0
+hỏng	0
+hồ	0
+hồ dán	0
+hồi hộp	0
+hộp sữa	0
+i	0
+kha	0
+khai giảng	0
+khoan	0
+khách sạn	0
+khó chịu	0
+khóc	0
+khóm dứa	0
+không cho	0
+không dám	0
+không khí	0
+không muốn	0
+không nghe lời	0
+không nên	0
+không quen	0
+không đẹp	0
+khăn mặt	0
+khẩu trang	0
+khỏe	0
+kinh nghiệm	0
+kiến trúc sư	0
+kéo co	0
+kêu	0
+kí tên	0
+kẹp tóc	0
+kết nạp	0
+kết quả	0
+kết thúc	0
+kệ sách	0
+kỉ niệm	0
+liên hoan	0
+liên quan	0
+liếc nhìn	0
+loài vật	0
+luật chơi	0
+là gì	0
+lào	0
+lá cây	0
+lái tàu hỏa	0
+lên xe	0
+lúc nào	0
+lĩnh vực	0
+lưng	0
+lười	0
+lười học	0
+lạnh lùng	0
+lều trại	0
+lễ halloween 31 10	0
+lễ hội	0
+lễ hội hóa trang	0
+lốc xoáy	0
+lửa	0
+m	0
+mexico	0
+mua vé	0
+muốn	0
+muốn không	0
+màu nâu	0
+màu trắng	0
+mách	0
+mái nhà	0
+máy bay	0
+máy in	0
+máy tính	0
+máy tính bỏ túi	0
+máy ảnh	0
+mâm ngũ quả	0
+mây	0
+mã lai	0
+mét vuông	0
+môn học	0
+môn lịch sử	0
+môn thể dục	0
+môn thủ công	0
+môn tiếng việt	0
+môn âm nhạc	0
+môn địa lý	0
+mùa xuân	0
+mùa đông	0
+mũ lưỡi trai	0
+mưa phùn	0
+mất trí	0
+mật khẩu	0
+mắt kính	0
+mặc quần áo	0
+mặn	0
+mặt trăng	0
+mặt trời	0
+mệt	0
+mỗi ngày	0
+một tiếng	0
+mới	0
+mời	0
+mỳ chính	0
+mỳ ý	0
+n	0
+nghe	0
+nghi ngờ	0
+nghiêm khắc	0
+nghé	0
+nghệ thuật	0
+nghỉ ngơi	0
+ngoan	0
+ngoặc đơn	0
+ngày	0
+ngày của cha	0
+ngày của mẹ	0
+ngày gia đình việt nam 28 6	0
+ngày giải phóng miền nam 30 4	0
+ngày giải phóng thủ đô 10 10	0
+ngày giỗ tổ hùng vương	0
+ngày nay	0
+ngày ngôn ngữ kí hiệu quốc tế 23 9	0
+ngày người khuyết tật thế giới 3 12	0
+ngày người khuyết tật việt nam 18 4	0
+ngày phụ nữ việt nam 20 10	0
+ngày quốc tế phụ nữ 8 3	0
+ngày thành lập quân đội nhân dân việt nam	0
+ngày thương bình liệt sĩ 27 7	0
+ngày thầy thuốc việt nam	0
+ngày xưa	0
+ngón chân	0
+ngũ quả	0
+người bán hàng	0
+người lái tàu hỏa	0
+người lạ	0
+người lớn	0
+người xấu	0
+ngập lụt	0
+ngọn cây	0
+ngọt	0
+ngửi	0
+ngữ pháp	0
+nhiệt kế	0
+nho	0
+nhà	0
+nhà nước	0
+nhà rông	0
+nhà sàn	0
+nhà trường	0
+nhà tầng	0
+nhà văn hóa	0
+nhân	0
+nhân hậu	0
+nhìn	0
+nhưng	0
+nhạt	0
+nhảy múa	0
+nhầm	0
+nhập ngũ	0
+nhập trường	0
+nhật	0
+nhặt rau	0
+não	0
+nên không	0
+núi	0
+nước anh	0
+nước bra xin	0
+nước cam pu chia	0
+nước ngọt	0
+nước phi líp pin	0
+nước việt nam	0
+nước ép	0
+nước ép trái cây	0
+nạp điện	0
+nấm	0
+nấu ăn	0
+nằm	0
+nặn	0
+nội dung	0
+p	0
+phim truyện	0
+phiên dịch	0
+phà	0
+phá	0
+phòng tắm	0
+phó hiệu trưởng	0
+phóng viên	0
+phơi	0
+phơi quần áo	0
+phải không	0
+phản bội	0
+phấn màu	0
+phổi	0
+phở bò	0
+phở cuốn	0
+phục vụ	0
+quanh năm	0
+quyết tâm	0
+quyết định	0
+quyền lợi	0
+quyển sách	0
+quét	0
+quét nhà	0
+quê	0
+quả bưởi	0
+quả dưa hấu	0
+quả dừa	0
+quả dừa xiêm	0
+quả khế	0
+quả lê	0
+quả roi	0
+quả thanh long	0
+quả xoài	0
+quả ổi	0
+quần	0
+quận	0
+r	0
+ra ngoài	0
+rau bắp cải	0
+rau muống	0
+rong chơi	0
+ruột	0
+rác	0
+rèm	0
+răng	0
+rưỡi	0
+rượu	0
+rằm trung thu	0
+rừng núi	0
+rửa chén	0
+rực rỡ	0
+sinh sản	0
+sinh đôi	0
+sinh đẻ	0
+song song	0
+suýt	0
+sách	0
+sân bay	0
+sấm sét	0
+sắp xếp	0
+sỏi	0
+số thập phân	0
+sống	0
+sống sót	0
+sổ mũi	0
+sợ hãi	0
+sủa	0
+sữa bò	0
+sữa bột	0
+sữa chua	0
+sữa dê	0
+sữa hộp	0
+sự	0
+tham dự	0
+tham ăn	0
+thi cử	0
+thi đua	0
+thiết kế	0
+thiếu thốn	0
+thiệp sinh nhật	0
+thoải mái	0
+thuyền buồm	0
+thuê	0
+thuỷ điện	0
+thành lập	0
+thân cây	0
+thìa	0
+thích thú	0
+thói quen	0
+thông tin	0
+thùng rác	0
+thú dữ	0
+thú y	0
+thăm hỏi	0
+thơm	0
+thường xuyên	0
+thạch	0
+thả diều	0
+thảm	0
+thầy cô	0
+thận	0
+thắng	0
+thẳng	0
+thế nào	0
+thịt	0
+thổi	0
+thời khóa biểu	0
+thợ xây	0
+thủ công	0
+thủ tướng	0
+thủy điện hòa bình	0
+thứ	0
+thừa	0
+thừa thiên – huế	0
+thực hành	0
+tim	0
+tivi	0
+tiên	0
+tiếc	0
+tiếng anh	0
+tiếp tục	0
+tiết kiệm	0
+toa xe	0
+toà án	0
+tranh giành	0
+tre	0
+trung quốc	0
+trêu	0
+tròn trịa	0
+trông chờ	0
+trông nom	0
+trúng tuyển	0
+trầy xước	0
+trắng muốt	0
+trẻ con	0
+trẻ em	0
+trọc đầu	0
+trống	0
+trồng cây	0
+tuần này	0
+tuần sau	0
+tuần trước	0
+tàu hoả	0
+tàu thủy	0
+tái phạm	0
+táo	0
+tìm hiểu	0
+tóc	0
+tóc ngắn	0
+tôn trọng	0
+tương ớt	0
+tưới cây	0
+tưởng tượng	0
+tấm vải	0
+tất	0
+tẩy	0
+tập làm văn	0
+tắm	0
+tết hàn thực	0
+tết trung thu	0
+tổng kết	0
+tổng thống	0
+tờ báo	0
+tờ giấy	0
+từ chối	0
+từ trái nghĩa	0
+tự do	0
+u	0
+ung thư	0
+uống	0
+vui chơi	0
+vui mừng	0
+vui sướng	0
+vâng lời	0
+vé	0
+vì sao	0
+ví dụ	0
+vòng tay	0
+vô duyên	0
+võng	0
+văn nghệ	0
+vườn	0
+vải lụa	0
+vấn đề	0
+vất vả	0
+vẫn	0
+vị trí	0
+vở	0
+vứt rác	0
+xanh xao	0
+xe cảnh sát	0
+xe khách	0
+xe taxi	0
+xem	0
+xinh	0
+xoài	0
+xuất hiện	0
+xuống xe	0
+xã hội	0
+xé	0
+xích đu	0
+xưa	0
+xương	0
+xương sườn	0
+xương sống	0
+xấu	0
+xếp hàng	0
+y tá	0
+yêu	0
+yêu mến	0
+áo complê	0
+áo len	0
+áo đồng phục	0
+â	0
+ân hận	0
+ê	0
+ô	0
+ông bà	0
+ý nghĩa	0
+ă	0
+đ	0
+đau	0
+đau bụng	0
+đen láy	0
+đi dạo	0
+đi học	0
+điều khiển	0
+điện	0
+đoạn thẳng	0
+đu quay	0
+đài casset	0
+đàn bướm	0
+đá cầu	0
+đám cưới	0
+đánh răng	0
+đèn báo giao thông	0
+đèo hải vân	0
+đóng	0
+đùa	0
+đúng không	0
+đĩa	0
+đơn thuốc	0
+đường	0
+đường bộ	0
+đường cao	0
+đường hàng không	0
+đường kính	0
+đường phố	0
+đường sắt	0
+đường thẳng	0
+đại diện	0
+đại số	0
+đất nặn	0
+đầu	0
+đặc biệt	0
+đẹp	0
+đẹp không	0
+đẹp đẽ	0
+đỉnh	0
+địa chỉ	0
+đọc sách	0
+đồi	0
+đồng hồ đeo tay	0
+đồng phục	0
+đội sao đỏ	0
+đợi	0
+đứt tay	0
+ơ	0
+ưu tiên	0
+ấm áp	0
+ủy quyền	0

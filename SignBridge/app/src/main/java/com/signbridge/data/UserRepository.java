@@ -48,6 +48,12 @@ public final class UserRepository {
     // ---------------- Hội thoại ----------------
 
     public Task<String> saveConversation(String title, List<Message> messages) {
+        DocumentReference ref = col("conversations").document();
+        return ref.set(conversationData(title, System.currentTimeMillis(), messages))
+                .onSuccessTask(v -> Tasks.forResult(ref.getId()));
+    }
+
+    static Map<String, Object> conversationData(String title, long createdAt, List<Message> messages) {
         String t = title.trim().isEmpty() ? "Hội thoại" : title.trim();
         if (t.length() > MAX_TITLE) t = t.substring(0, MAX_TITLE);
         List<Map<String, Object>> list = new ArrayList<>();
@@ -61,12 +67,10 @@ public final class UserRepository {
         }
         Map<String, Object> d = new HashMap<>();
         d.put("title", t);
-        d.put("createdAt", System.currentTimeMillis());
+        d.put("createdAt", createdAt);
         d.put("messages", list);
         d.put("summary", null);
-        DocumentReference ref = col("conversations").document();
-        ref.set(d); // ghi vào bộ đệm ngay, đồng bộ khi có mạng: không chờ máy chủ
-        return Tasks.forResult(ref.getId());
+        return d;
     }
 
     public Task<List<Conversation>> listConversations() {

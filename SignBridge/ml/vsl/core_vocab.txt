@@ -1,0 +1,196 @@
+# Bộ từ giao tiếp cốt lõi (chỉ tiêu production đo trên bộ này). Chỉ chọn trong 447 từ đã kiểm định (VieSign-SI447).
+bà
+bà ngoại
+bà nội
+bố
+mẹ
+chị
+em
+chồng
+vợ
+ông
+ông ngoại
+ông nội
+cháu ngoại
+cháu nội
+họ hàng
+người quen
+người yêu
+con nuôi
+em rể
+bộ đội
+công an
+bác sĩ
+cô giáo
+thầy giáo
+hiệu trưởng
+học sinh
+nông dân
+người lái xe
+hành khách
+thợ cắt tóc
+thợ may
+nữ
+trẻ
+bệnh
+cảm cúm
+châm cứu
+chân
+chăm sóc
+chăm sóc sức khỏe
+chảy máu
+chữa bệnh
+đau mắt đỏ
+đau tai
+ho
+khám bệnh
+khỏi bệnh
+lây bệnh
+mắt
+miệng
+mũi
+mổ
+mệt mỏi
+sốt
+sưng
+sức khỏe
+tai
+tay
+thuốc
+tiêm
+trạm y tế
+xe cứu thương
+cấp cứu
+tai nạn
+nguy hiểm
+ngã
+chết
+an toàn
+tự vệ
+giúp đỡ
+hiểu
+không hiểu
+hỏi
+trả lời
+nói
+nói dối
+điện thoại
+liên lạc
+đúng
+sai
+tốt
+kém
+yếu
+chú ý
+ôm
+thương yêu
+hạnh phúc
+bực mình
+hối hận
+tình cảm
+cố gắng
+mắng
+phạt
+đọc
+viết
+đi
+chạy
+đứng
+ngồi
+ngủ
+thức
+mở
+tắt
+mặc
+cởi
+giặt
+làm việc
+dịch vụ
+kiểm tra
+nước
+nước hoa quả
+sữa
+trà
+cà phê
+cơm
+cơm bình dân
+bánh mì
+phở
+xôi
+trứng
+kem
+kẹo
+cá
+canh
+muối
+nước mắm
+sinh tố
+no
+bánh
+nhà vệ sinh
+nhà ga
+phòng bếp
+phòng khách
+phòng ngủ
+cửa ra vào
+cửa sổ
+chìa khóa
+ghế
+đèn điện
+điều hòa
+quạt
+tủ lạnh
+trường học
+lớp học
+chùa
+trạm xe buýt
+bến tàu
+ngã tư
+vỉa hè
+sang đường
+lòng đường
+xe buýt
+xe máy
+xe đạp
+ô tô
+taxi
+tàu hỏa
+đèn đỏ
+đèn xanh
+đèn vàng
+buổi sáng
+buổi trưa
+buổi chiều
+buổi tối
+giờ
+phút
+giây
+ngày tháng
+tuần
+tháng
+năm
+chủ nhật
+năm ngoái
+năm tới
+sáng
+tối
+ngày sinh
+2
+5
+12
+tám
+chín
+sạch
+trong
+ngoài
+trên
+dưới
+trước
+sau
+áo
+quần âu
+dép
+mũ
+khăn
+xà phòng
+bán vé
