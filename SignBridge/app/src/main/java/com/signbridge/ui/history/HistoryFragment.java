@@ -44,6 +44,7 @@ public class HistoryFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         b.recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         b.recycler.setAdapter(adapter);
+        com.signbridge.ui.Motion.listEnter(b.recycler);
         b.btnEditEmergency.setOnClickListener(v -> startActivity(EmergencyActivity.intent(requireContext(), true)));
         b.btnShowEmergency.setOnClickListener(v -> startActivity(EmergencyActivity.intent(requireContext(), false)));
         b.cardSettings.setOnClickListener(v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));

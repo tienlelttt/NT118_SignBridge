@@ -70,6 +70,7 @@ public class ConversationActivity extends AppCompatActivity {
         b.btnSummarize.setOnClickListener(v -> summarize());
         b.recycler.setLayoutManager(new LinearLayoutManager(this));
         b.recycler.setAdapter(adapter);
+        com.signbridge.ui.Motion.listEnter(b.recycler);
         b.progress.setVisibility(View.VISIBLE);
         UserRepository.get().getConversation(id).addOnCompleteListener(this, t -> {
             b.progress.setVisibility(View.GONE);
