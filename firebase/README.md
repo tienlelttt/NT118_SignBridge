@@ -87,6 +87,7 @@ users/{uid}                     goal (5|10|20), practicePasses, perfectQuizzes, 
 users/{uid}/conversations/{id}  title, createdAt, messages[{fromDeaf, text, time}] (≤300), summary
 users/{uid}/daily/{yyyy-MM-dd}  day, points, goal          -> streak tính ở app (Learning.streak)
 users/{uid}/signs/{mã ký hiệu}  box (1..5), due, seen, best -> ôn tập Leitner
+users/{uid}/lessons/{mã bài}     best (0..100)                -> lộ trình học (vd. 1-2, 1-test)
 rateLimits/{u:uid | ip:x}       chỉ Admin SDK
 ```
 

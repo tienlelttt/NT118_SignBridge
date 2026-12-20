@@ -37,7 +37,7 @@ import java.util.concurrent.TimeUnit;
 public final class Account {
     static final String DELETION_COLLECTION = "accountDeletions";
     private static final String DELETION_PREFS = "account_deletion";
-    private static final String[] ACCOUNT_COLLECTIONS = {"conversations", "daily", "signs"};
+    private static final String[] ACCOUNT_COLLECTIONS = {"conversations", "daily", "signs", "lessons"};
     private static final int DELETE_PAGE_SIZE = 400;
     private static volatile boolean deleting;
 

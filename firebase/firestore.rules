@@ -66,6 +66,13 @@ service cloud.firestore {
           && (!('goal' in request.resource.data) || request.resource.data.goal in [5, 10, 20]);
       }
 
+      match /lessons/{lesson} {
+        allow read, delete: if signedIn(uid);
+        allow create, update: if signedIn(uid) && !deleting(uid) && lesson.matches('^[0-9]{1,2}-([0-9]{1,2}|test)$')
+          && onlyKeys(['best'])
+          && intIn(request.resource.data.best, 0, 100);
+      }
+
       match /signs/{code} {
         allow read, delete: if signedIn(uid);
         allow create, update: if signedIn(uid) && !deleting(uid) && code.size() <= 80
