@@ -128,7 +128,11 @@ public class CoreLogicTest {
         assertEquals(Topics.EMERGENCY, Topics.of("xe cứu thương"));
         assertEquals(Topics.FAMILY, Topics.of("mẹ"));
         assertEquals(Topics.SCHOOL, Topics.of("bút chì"));
-        assertEquals(Topics.NATURE, Topics.of("con mèo"));
+        assertEquals(Topics.ANIMALS, Topics.of("con mèo"));
+        assertEquals(Topics.TRAVEL, Topics.of("máy bay"));
+        assertEquals(Topics.BODY, Topics.of("bàn tay"));
+        assertEquals(Topics.LETTERS, Topics.of("5"));
+        assertEquals(Topics.LETTERS, Topics.of("ê"));
         assertEquals(Topics.OTHER, Topics.of("xyz"));
     }
 
