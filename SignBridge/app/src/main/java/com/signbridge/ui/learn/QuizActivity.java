@@ -230,7 +230,7 @@ public class QuizActivity extends AppCompatActivity {
         boolean record = p != null && score > p.quizBest && !review;
         if (!review) LearnTracker.quizFinished(this, score, questions.size());
         new MaterialAlertDialogBuilder(this)
-                .setTitle(record ? "Kỷ lục mới! 🏆" : review ? "Ôn tập xong" : "Kết thúc quiz")
+                .setTitle(record ? "Kỷ lục mới!" : review ? "Ôn tập xong" : "Kết thúc quiz")
                 .setMessage("Bạn trả lời đúng " + score + "/" + questions.size() + " câu."
                         + (review ? "\nKý hiệu trả lời sai sẽ được hỏi lại vào ngày mai." : ""))
                 .setCancelable(false)

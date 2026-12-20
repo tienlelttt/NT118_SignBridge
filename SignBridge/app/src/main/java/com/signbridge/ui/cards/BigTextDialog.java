@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat;
 import com.signbridge.R;
 import com.signbridge.databinding.DialogBigTextBinding;
 import com.signbridge.speech.Speaker;
+import com.signbridge.ui.EmojiIcons;
 
 /** Hiển thị một câu toàn màn hình với chữ rất lớn, phát loa và xoay 180° cho người đối diện. */
 public final class BigTextDialog {
@@ -19,7 +20,7 @@ public final class BigTextDialog {
         DialogBigTextBinding b = DialogBigTextBinding.inflate(d.getLayoutInflater());
         int bg = ContextCompat.getColor(c, bgColorRes), fg = ContextCompat.getColor(c, fgColorRes);
         b.root.setBackgroundColor(bg);
-        b.tvEmoji.setText(emoji);
+        EmojiIcons.show(b.tvEmoji, emoji, 72, fg);
         b.tvEmoji.setVisibility(emoji == null || emoji.isEmpty() ? View.GONE : View.VISIBLE);
         b.tvBig.setText(text);
         b.tvBig.setTextColor(fg);

@@ -140,7 +140,7 @@ public class LearnFragment extends Fragment {
         int pts = p != null ? p.todayPoints(today) : 0;
         Learning.Streak s = p != null ? p.streak(today) : new Learning.Streak();
         int mastered = p != null ? p.mastered() : 0;
-        b.tvStatStreak.setText("🔥 " + s.current);
+        b.tvStatStreak.setText(String.valueOf(s.current));
         b.tvStatToday.setText("Hôm nay " + pts + "/" + goal + " điểm · " + mastered + " ký hiệu đã thuộc");
         b.cardProgress.setContentDescription("Tiến độ học: chuỗi " + s.current + " ngày, hôm nay " + pts + " trên "
                 + goal + " điểm, " + mastered + " ký hiệu đã thuộc. Chạm để xem mục tiêu, nhắc học và huy hiệu.");

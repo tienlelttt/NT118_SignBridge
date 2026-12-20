@@ -41,7 +41,11 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🤟 SignBridge"
+                        android:text="SignBridge"
+                        app:drawableStartCompat="@drawable/ic_hand"
+                        android:drawablePadding="8dp"
+                        app:drawableTint="?attr/colorOnPrimaryContainer"
+                        android:gravity="center_vertical"
                         android:textColor="?attr/colorOnPrimaryContainer"
                         android:textSize="22sp"
                         android:textStyle="bold" />

@@ -95,7 +95,7 @@ public final class Reminders {
                     if (p.todayPoints(today) >= p.goal) return Result.success(); // đã học đủ: không làm phiền
                     int streak = p.streak(today).current;
                     int due = p.due(today).size();
-                    text = streak > 0 ? "🔥 Giữ chuỗi " + streak + " ngày học! Còn " + (p.goal - p.todayPoints(today))
+                    text = streak > 0 ? "Giữ chuỗi " + streak + " ngày học! Còn " + (p.goal - p.todayPoints(today))
                             + " điểm để đạt mục tiêu hôm nay." : "Hôm nay bạn chưa học ký hiệu nào.";
                     if (due > 0) text += " Có " + due + " ký hiệu cần ôn.";
                 }

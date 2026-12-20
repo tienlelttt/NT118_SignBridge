@@ -98,7 +98,10 @@
                             android:id="@+id/tvStatStreak"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="🔥 0"
+                            android:text="0"
+                            app:drawableStartCompat="@drawable/ic_flame"
+                            android:drawablePadding="4dp"
+                            app:drawableTint="?attr/colorTertiary"
                             android:textAppearance="?attr/textAppearanceTitleLarge"
                             android:textStyle="bold" />
 

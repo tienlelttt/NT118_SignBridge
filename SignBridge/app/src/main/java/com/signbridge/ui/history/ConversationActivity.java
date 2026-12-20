@@ -171,7 +171,7 @@ public class ConversationActivity extends AppCompatActivity {
             Message m = messages.get(pos);
             Context c = h.itemView.getContext();
             h.v.row.setGravity(m.fromDeaf ? Gravity.START : Gravity.END);
-            h.v.tvWho.setText((m.fromDeaf ? "🤟 Người khiếm thính" : "🗣️ Người nghe") + " · " + fmt.format(new Date(m.time)));
+            h.v.tvWho.setText((m.fromDeaf ? "Người khiếm thính" : "Người nghe") + " · " + fmt.format(new Date(m.time)));
             h.v.tvText.setText(m.text);
             h.v.tvText.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(c,
                     m.fromDeaf ? R.color.sb_primary_container : R.color.sb_secondary_container)));

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lucide "toilet" (ISC, lucide.dev) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+    <path android:pathData="M 7 12 h 13 a 1 1 0 0 1 1 1 5 5 0 0 1 -5 5 h -.598 a .5 .5 0 0 0 -.424 .765 l 1.544 2.47 a .5 .5 0 0 1 -.424 .765 H 5.402 a .5 .5 0 0 1 -.424 -.765 L 7 18"
+        android:fillColor="@android:color/transparent" android:strokeColor="@android:color/white"
+        android:strokeWidth="1.75" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M 8 18 a 5 5 0 0 1 -5 -5 V 4 a 2 2 0 0 1 2 -2 h 8 a 2 2 0 0 1 2 2 v 8"
+        android:fillColor="@android:color/transparent" android:strokeColor="@android:color/white"
+        android:strokeWidth="1.75" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>
