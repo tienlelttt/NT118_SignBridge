@@ -50,6 +50,8 @@ public class FingerspellingFlowDeviceTest {
     @Test public void predictionsAppendWithoutSpacesAndUncertainLetterNeedsConfirmation() throws Exception {
         Instrumentation inst = InstrumentationRegistry.getInstrumentation();
         inst.getUiAutomation().grantRuntimePermission("com.signbridge", Manifest.permission.CAMERA);
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(inst.getTargetContext()).edit()
+                .putBoolean(com.signbridge.ui.OnboardingActivity.PREF, true).commit(); // bỏ màn hướng dẫn lần đầu
         MainActivity activity = (MainActivity) inst.startActivitySync(new Intent(inst.getTargetContext(), MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
         UiDevice device = UiDevice.getInstance(inst);
