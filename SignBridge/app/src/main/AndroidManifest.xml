@@ -66,6 +66,7 @@
         <activity android:name=".ui.account.LoginActivity" android:exported="false" android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
         <activity android:name=".ui.PrivacyActivity" android:exported="false" />
+        <activity android:name=".ui.OnboardingActivity" android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

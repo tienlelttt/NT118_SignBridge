@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="onboarding_skip">Bỏ qua</string>
+    <string name="onboarding_next">Tiếp</string>
+    <string name="onboarding_start">Bắt đầu</string>
+    <string name="onboarding_step">Bước %1$d trên %2$d</string>
+    <string name="onboarding_t1">Đặt điện thoại giữa hai người</string>
+    <string name="onboarding_b1">Nửa trên dành cho người nghe (chữ quay ngược về phía họ), nửa dưới là camera cho người khiếm thính. Nút chia đôi ở góc trên đổi sang chế độ cầm tay.</string>
+    <string name="onboarding_t2">Ra dấu rõ trước camera</string>
+    <string name="onboarding_b2">Cách máy 0,5–1 m, thấy cả hai tay và vai, đủ ánh sáng. Ra dấu xong một từ thì hạ tay xuống để app chốt từ.</string>
+    <string name="onboarding_t3">Khi máy chưa nhận ra</string>
+    <string name="onboarding_b3">Chạm gợi ý đúng, gõ chữ, hoặc chọn Đánh vần cho tên riêng. Luyện bảng chữ cái một lần để máy quen tay bạn. Lúc gấp, dùng Câu nhanh và nút SOS.</string>
+    <string name="onboarding_again">Xem lại hướng dẫn</string>
+    <string name="onboarding_again_summary">3 bước dùng Phiên dịch</string>
     <string name="sb_navigate_up">Quay lại</string>
 </resources>

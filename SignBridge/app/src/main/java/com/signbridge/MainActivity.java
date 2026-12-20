@@ -15,6 +15,7 @@ import com.signbridge.data.DbHelper;
 import com.signbridge.data.Models.Message;
 import com.signbridge.data.SignEntry;
 import com.signbridge.databinding.ActivityMainBinding;
+import com.signbridge.ui.OnboardingActivity;
 import com.signbridge.ui.cards.QuickCardsFragment;
 import com.signbridge.ui.history.EmergencyActivity;
 import com.signbridge.ui.history.HistoryFragment;
@@ -66,6 +67,7 @@ public class MainActivity extends AppCompatActivity {
             show(R.id.nav_translate);
             handleIntent(getIntent());
         }
+        if (savedInstanceState == null && OnboardingActivity.needed(this)) startActivity(OnboardingActivity.intent(this));
     }
 
     @Override
@@ -125,7 +127,7 @@ public class MainActivity extends AppCompatActivity {
         else if (id == R.id.nav_history) f = new HistoryFragment();
         else f = new TranslateFragment();
         getSupportFragmentManager().beginTransaction()
-                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+                .setCustomAnimations(R.animator.sb_tab_enter, R.animator.sb_tab_exit)
                 .replace(R.id.container, f)
                 .commit();
     }
