@@ -59,6 +59,7 @@
         <activity android:name=".ui.learn.PracticeActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".ui.learn.TeachSignActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".ui.learn.QuizActivity" android:exported="false" />
+        <activity android:name=".ui.learn.LessonActivity" android:exported="false" />
         <activity android:name=".ui.learn.ProgressActivity" android:exported="false" />
         <activity android:name=".ui.history.ConversationActivity" android:exported="false" />
         <activity android:name=".ui.history.EmergencyActivity" android:exported="false" />

@@ -116,6 +116,22 @@ public final class LearnTracker {
         }
     }
 
+    /** Kết quả bài kiểm tra của một bài hoặc của cả cấp trong lộ trình; chỉ ghi khi cao hơn điểm cũ. */
+    public static void lessonResult(Context c, String lessonId, int percent) {
+        if (!canSave(c)) return;
+        Progress p = cached();
+        Integer old = p != null ? p.lessons.get(lessonId) : null;
+        if (old != null && old >= percent) return;
+        UserRepository.get().setLessonBest(lessonId, percent);
+        if (p != null) p.lessons.put(lessonId, percent);
+    }
+
+    /** Điểm % cao nhất từng bài (rỗng nếu chưa đăng nhập). */
+    public static java.util.Map<String, Integer> lessons() {
+        Progress p = cached();
+        return p != null ? p.lessons : java.util.Collections.emptyMap();
+    }
+
     public static void setGoal(int goal) {
         if (!Account.isSignedIn()) return;
         UserRepository.get().setGoal(goal);

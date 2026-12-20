@@ -169,7 +169,37 @@
             android:orientation="vertical"
             android:paddingTop="12dp">
 
+            <!-- Lộ trình (bài học theo cấp độ) hoặc Từ điển (tra cứu theo chủ đề) -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/modeGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="8dp"
+                app:checkedButton="@+id/btnModeCourse"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnModeCourse"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Lộ trình học" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnModeDict"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Từ điển" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/searchBox"
                 style="@style/Widget.SB.TextField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -192,6 +222,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <HorizontalScrollView
+                android:id="@+id/chipScroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:scrollbars="none">
