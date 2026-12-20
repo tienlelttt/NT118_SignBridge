@@ -41,10 +41,10 @@ public class CoreLogicTest {
     @Test
     public void segmenterEmitsOneSignWhenHandsDrop() {
         VslSegmenter s = new VslSegmenter();
-        for (int i = 0; i < 5; i++) assertNull(s.feed(row(false, 0)));
+        for (int i = 0; i < 5; i++) assertNull(s.feed(row(false, 0), i * 40L));
         List<float[][]> seg = null;
-        for (int i = 0; i < 20; i++) assertNull(s.feed(row(true, 0.3f + i * 0.01f)));
-        for (int i = 0; i < 10 && seg == null; i++) seg = s.feed(row(false, 0));
+        for (int i = 0; i < 20; i++) assertNull(s.feed(row(true, 0.3f + i * 0.01f), (5 + i) * 40L));
+        for (int i = 0; i < 10 && seg == null; i++) seg = s.feed(row(false, 0), (25 + i) * 40L);
         assertNotNull(seg);
         assertEquals(20, seg.size()); // đã cắt các khung không có tay ở cuối
         assertFalse(s.inProgress());
@@ -53,9 +53,9 @@ public class CoreLogicTest {
     @Test
     public void segmenterIgnoresBriefHandFlicker() {
         VslSegmenter s = new VslSegmenter();
-        for (int i = 0; i < 3; i++) s.feed(row(true, 0.3f));
+        for (int i = 0; i < 3; i++) s.feed(row(true, 0.3f), i * 40L);
         List<float[][]> seg = null;
-        for (int i = 0; i < 10 && seg == null; i++) seg = s.feed(row(false, 0));
+        for (int i = 0; i < 10 && seg == null; i++) seg = s.feed(row(false, 0), (3 + i) * 40L);
         assertNull(seg); // < MIN_FRAMES: tay lướt qua khung hình không phải ký hiệu
     }
 
@@ -63,8 +63,8 @@ public class CoreLogicTest {
     public void segmenterEndsWhenHandsHoldStillAfterSigning() {
         VslSegmenter s = new VslSegmenter();
         List<float[][]> seg = null;
-        for (int i = 0; i < 12; i++) s.feed(row(true, 0.2f + i * 0.02f));
-        for (int i = 0; i < 40 && seg == null; i++) seg = s.feed(row(true, 0.5f));
+        for (int i = 0; i < 12; i++) s.feed(row(true, 0.2f + i * 0.02f), i * 40L);
+        for (int i = 0; i < 40 && seg == null; i++) seg = s.feed(row(true, 0.5f), (12 + i) * 40L);
         assertNotNull("tay để yên trong khung sau khi ra dấu vẫn phải kết thúc ký hiệu", seg);
     }
 

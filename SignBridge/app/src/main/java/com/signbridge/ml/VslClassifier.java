@@ -123,8 +123,12 @@ public class VslClassifier implements Closeable {
         r.customSnapshot = customNow;
         List<Candidate> all = new ArrayList<>();
         for (int i = 0; i < labels.length; i++) all.add(new Candidate(labels[i], probs[0][i], verified[i], false));
-        for (Map.Entry<String, float[]> e : customNow.entrySet()) // bản chụp: không đổi giữa chừng
-            all.add(new Candidate(e.getKey(), customScore(cosine(emb[0], e.getValue())), false, true));
+        for (Map.Entry<String, float[]> e : customNow.entrySet()) {
+            float similarity = cosine(emb[0], e.getValue());
+            if (similarity >= COS_SUGGEST) {
+                all.add(new Candidate(e.getKey(), customScore(similarity), false, true));
+            }
+        }
         all.sort((x, y) -> Float.compare(y.score, x.score));
         for (Candidate cand : all) {
             if (r.top.size() == topK) break;
@@ -146,7 +150,7 @@ public class VslClassifier implements Closeable {
         return Math.max(0f, Math.min(1f, (cos - COS_ZERO) / (COS_AUTO - COS_ZERO) * 0.7f));
     }
 
-    static final float COS_ZERO = 0.4f, COS_AUTO = 0.65f;
+    static final float COS_ZERO = 0.4f, COS_SUGGEST = 0.60f, COS_AUTO = 0.65f;
 
     public static float cosine(float[] a, float[] b) {
         float d = 0, na = 0, nb = 0;
