@@ -75,6 +75,9 @@ dependencies {
     implementation("androidx.preference:preference:1.2.1")
     implementation("androidx.work:work-runtime:2.10.5")
     implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     val camerax = "1.4.2"
     implementation("androidx.camera:camera-core:$camerax")

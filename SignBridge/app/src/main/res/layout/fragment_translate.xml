@@ -57,6 +57,16 @@
             app:icon="@drawable/ic_save" />
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/tvSaveStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="6dp"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:visibility="gone" />
+
     <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/recognitionModeGroup"
         android:layout_width="match_parent"

@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Hệ thiết kế SignBridge trên Material 3: xanh dương dịu, nền xám xanh nhạt, thẻ trắng phẳng không viền,
+  chữ Be Vietnam Pro, nút bo 12dp (nút phụ "tinted": nền xanh nhạt chữ xanh), thanh tab có viên chỉ báo mềm.
+  Chuyển động: chuyển màn trượt + mờ, đổi tab mờ dần, nhấn thì thu nhẹ, danh sách hiện so le.
+  Mọi màn hình dùng token ở đây, không đặt màu/cỡ chữ cứng trong layout.
+-->
 <resources>
     <style name="Theme.SignBridge" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/sb_primary</item>
         <item name="colorOnPrimary">@color/sb_on_primary</item>
+        <item name="colorPrimaryInverse">@color/sb_primary_inverse</item>
         <item name="colorPrimaryContainer">@color/sb_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/sb_on_primary_container</item>
         <item name="colorSecondary">@color/sb_secondary</item>
@@ -33,29 +40,308 @@
         <item name="android:statusBarColor">@color/sb_surface</item>
         <item name="android:navigationBarColor">@color/sb_container</item>
         <item name="android:windowLightStatusBar">@bool/light_bars</item>
+
+        <item name="shapeAppearanceCornerSmall">@style/Shape.SB.Small</item>
         <item name="shapeAppearanceCornerMedium">@style/Shape.SB.Medium</item>
         <item name="shapeAppearanceCornerLarge">@style/Shape.SB.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/Shape.SB.Large</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.SB.LargeTitle</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.SB.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.SB.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.SB.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.SB.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.SB.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.SB.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.SB.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.SB.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.SB.LabelSmall</item>
+        <!-- Font cho mọi TextView/Preference/Dialog không tự đặt textAppearance -->
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:windowAnimationStyle">@style/Animation.SB.Activity</item>
+
         <item name="materialCardViewStyle">@style/Widget.SB.Card</item>
+        <item name="materialButtonStyle">@style/Widget.SB.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.SB.Button.Tinted</item>
+        <item name="materialIconButtonStyle">@style/Widget.SB.IconButton</item>
+        <item name="materialIconButtonOutlinedStyle">@style/Widget.SB.IconButton.Tinted</item>
+        <item name="materialIconButtonFilledTonalStyle">@style/Widget.SB.IconButton.Tinted</item>
+        <item name="materialIconButtonFilledStyle">@style/Widget.SB.IconButton.Filled</item>
+        <item name="chipStyle">@style/Widget.SB.Chip</item>
+        <item name="textInputStyle">@style/Widget.SB.TextField</item>
+        <item name="bottomNavigationStyle">@style/Widget.SB.BottomNav</item>
+        <item name="toolbarStyle">@style/Widget.SB.Toolbar</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.SB.Dialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.SB.Dialog</item>
+        <item name="snackbarStyle">@style/Widget.SB.Snackbar</item>
+        <item name="snackbarButtonStyle">@style/Widget.SB.Snackbar.Button</item>
+        <item name="linearProgressIndicatorStyle">@style/Widget.SB.LinearProgress</item>
+    </style>
+
+    <!-- Chuyển màn: trượt nhẹ + mờ dần; tự tắt khi máy bật "Xóa hiệu ứng động" -->
+    <style name="Animation.SB.Activity" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/sb_activity_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/sb_activity_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/sb_activity_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/sb_activity_close_exit</item>
+    </style>
+
+    <style name="Shape.SB.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">10dp</item>
     </style>
 
     <style name="Shape.SB.Medium" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">16dp</item>
+        <item name="cornerSize">14dp</item>
     </style>
 
     <style name="Shape.SB.Large" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">24dp</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+
+    <style name="Shape.SB.Button" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <!--
+      Thang chữ (Be Vietnam Pro): 28 tiêu đề trang · 22/20 tiêu đề mục · 18 thanh tiêu đề · 16 nội dung · 14 phụ · 12 chú thích.
+      Đậm nhất là SemiBold; giãn dòng rộng hơn mặc định để dấu tiếng Việt không chạm nhau.
+    -->
+    <style name="TextAppearance.SB.LargeTitle" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">28sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+    </style>
+
+    <style name="TextAppearance.SB.Section" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+    </style>
+
+    <style name="TextAppearance.SB.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+    </style>
+
+    <!-- Thanh tiêu đề và tiêu đề hộp thoại -->
+    <style name="TextAppearance.SB.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+    </style>
+
+    <style name="TextAppearance.SB.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/sb_font_medium</item>
+        <item name="android:fontFamily">@font/sb_font_medium</item>
+    </style>
+
+    <style name="TextAppearance.SB.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/sb_font_medium</item>
+        <item name="android:fontFamily">@font/sb_font_medium</item>
+    </style>
+
+    <style name="TextAppearance.SB.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+    </style>
+
+    <style name="TextAppearance.SB.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+    </style>
+
+    <style name="TextAppearance.SB.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+    </style>
+
+    <style name="TextAppearance.SB.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:letterSpacing">0</item>
+        <item name="fontFamily">@font/sb_font_medium</item>
+        <item name="android:fontFamily">@font/sb_font_medium</item>
+    </style>
+
+    <style name="TextAppearance.SB.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:letterSpacing">0</item>
+        <item name="fontFamily">@font/sb_font_medium</item>
+        <item name="android:fontFamily">@font/sb_font_medium</item>
+    </style>
+
+    <style name="TextAppearance.SB.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/sb_font_medium</item>
+        <item name="android:fontFamily">@font/sb_font_medium</item>
+    </style>
+
+    <!-- Nhãn nhỏ viết hoa đầu khung (vd. "NGƯỜI NGHE") -->
+    <style name="TextAppearance.SB.Overline" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+    </style>
+
+    <style name="TextAppearance.SB.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="fontFamily">@font/sb_font_medium</item>
+        <item name="android:fontFamily">@font/sb_font_medium</item>
     </style>
 
     <style name="Widget.SB.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainerLowest</item>
-        <item name="cardCornerRadius">20dp</item>
-        <item name="strokeWidth">1dp</item>
-        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:stateListAnimator">@animator/sb_press</item>
     </style>
 
-    <style name="TextAppearance.SB.Section" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:textStyle">bold</item>
+    <style name="Widget.SB.Button" parent="Widget.Material3.Button">
+        <item name="shapeAppearance">@style/Shape.SB.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.SB.Button</item>
+        <item name="android:stateListAnimator">@animator/sb_press</item>
+        <!-- Be Vietnam Pro rộng hơn Roboto: lề ngang 16dp để nhãn nút nửa màn hình không bị cắt -->
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+    </style>
+
+    <!-- Nút phụ: nền xám nhạt, chữ xanh. Trong nhóm chọn (segmented) nút đang chọn nền xanh chữ trắng. -->
+    <style name="Widget.SB.Button.Tinted" parent="Widget.Material3.Button.TonalButton">
+        <item name="shapeAppearance">@style/Shape.SB.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.SB.Button</item>
+        <item name="backgroundTint">@color/sb_tinted_bg</item>
+        <item name="android:textColor">@color/sb_tinted_fg</item>
+        <item name="iconTint">@color/sb_tinted_fg</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:stateListAnimator">@animator/sb_press</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+    </style>
+
+    <!-- Nút biểu tượng 48dp (24 + 12·2). Phải đặt lại lề vì style nút mặc định (16dp) được áp bên dưới mọi style nút. -->
+    <style name="Widget.SB.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">?attr/colorPrimary</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <style name="Widget.SB.IconButton.Filled" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <style name="Widget.SB.IconButton.Tinted" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+        <item name="backgroundTint">@color/sb_tinted_bg</item>
+        <item name="iconTint">@color/sb_tinted_fg</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <style name="Widget.SB.Chip" parent="Widget.Material3.Chip.Suggestion">
+        <item name="chipBackgroundColor">@color/sb_chip_bg</item>
+        <item name="android:textColor">@color/sb_chip_fg</item>
+        <item name="chipIconTint">?attr/colorPrimary</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.SB.LabelLarge</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
+    </style>
+
+    <style name="Widget.SB.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/sb_chip_bg</item>
+        <item name="android:textColor">@color/sb_chip_fg</item>
+        <item name="checkedIconTint">?attr/colorOnPrimary</item>
+        <item name="chipIconTint">@color/sb_chip_fg</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.SB.LabelLarge</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
+    </style>
+
+    <!-- Ô nhập kiểu iOS: nền xám bo góc, không viền, không gạch chân -->
+    <style name="Widget.SB.TextField" parent="Widget.Material3.TextInputLayout.FilledBox">
+        <item name="boxBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <!-- Viền dưới 2dp màu chính khi đang nhập: chỉ báo tiêu điểm rõ ràng -->
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxStrokeColor">?attr/colorPrimary</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+    </style>
+
+    <!-- Thanh tab: nền phẳng, mục đang chọn có viên chỉ báo xanh nhạt (Material tự giãn viên này khi đổi tab) -->
+    <style name="Widget.SB.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="backgroundTint">?attr/colorSurfaceContainer</item>
+        <item name="itemIconTint">@color/sb_nav_item</item>
+        <item name="itemTextColor">@color/sb_nav_item</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.SB.NavIndicator</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.SB.LabelMedium</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.SB.LabelMedium</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+
+    <style name="Widget.SB.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">?attr/colorPrimaryContainer</item>
+    </style>
+
+    <!-- Thanh tiêu đề màn con: nền trong suốt, tiêu đề 18sp SemiBold, nút quay lại có nhãn đọc màn hình -->
+    <style name="Widget.SB.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="titleTextAppearance">@style/TextAppearance.SB.Title</item>
+        <item name="subtitleTextAppearance">@style/TextAppearance.SB.BodyMedium</item>
+        <item name="navigationIconTint">?attr/colorOnSurface</item>
+        <item name="navigationContentDescription">@string/sb_navigate_up</item>
+    </style>
+
+    <!-- Hộp thoại: nền thẻ, bo 24dp, tiêu đề SemiBold -->
+    <style name="ThemeOverlay.SB.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/Widget.SB.Dialog</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/Widget.SB.Dialog.Title</item>
+        <item name="colorSurface">@color/sb_container_lowest</item>
+        <!-- Không phủ sắc xanh theo độ nổi: hộp thoại giữ đúng màu thẻ -->
+        <item name="elevationOverlayEnabled">false</item>
+    </style>
+
+    <style name="Widget.SB.Dialog" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/Shape.SB.Dialog</item>
+        <item name="backgroundTint">@color/sb_container_lowest</item>
+    </style>
+
+    <style name="Widget.SB.Dialog.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.SB.Title</item>
+    </style>
+
+    <style name="Shape.SB.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <!-- Be Vietnam Pro rộng hơn: cho thông báo 3 dòng thay vì cắt "…" ở dòng 2 -->
+    <integer name="design_snackbar_text_max_lines">3</integer>
+
+    <style name="Widget.SB.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="shapeAppearance">@style/Shape.SB.Medium</item>
+    </style>
+
+    <style name="Widget.SB.Snackbar.Button" parent="Widget.Material3.Button.TextButton.Snackbar">
+        <item name="android:textAppearance">@style/TextAppearance.SB.LabelLarge</item>
+    </style>
+
+    <style name="Widget.SB.LinearProgress" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="trackCornerRadius">4dp</item>
+        <item name="trackThickness">6dp</item>
     </style>
 </resources>

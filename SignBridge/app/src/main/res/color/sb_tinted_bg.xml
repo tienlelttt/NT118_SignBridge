@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nút "tinted": nền xanh nhạt, chữ xanh đậm (5.7:1); khi được chọn (segmented/toggle) thì nền xanh chữ trắng. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/colorPrimary" android:state_checked="true" />
+    <item android:alpha="0.5" android:color="?attr/colorSurfaceContainerHigh" android:state_enabled="false" />
+    <item android:color="?attr/colorPrimaryContainer" />
+</selector>
