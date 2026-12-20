@@ -175,9 +175,10 @@ public class DbHelper extends SQLiteOpenHelper {
 
     private static final String SIGN_COLS = "id, code, phrase, topic, keywords, verified, favorite";
 
+    /** Ký hiệu camera nhận được (đã kiểm định) lên trước, rồi theo bảng chữ cái. */
     public List<SignEntry> getAllSigns() {
         List<SignEntry> list = new ArrayList<>();
-        try (Cursor c = getReadableDatabase().rawQuery("SELECT " + SIGN_COLS + " FROM signs ORDER BY phrase COLLATE NOCASE",
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT " + SIGN_COLS + " FROM signs ORDER BY verified DESC, phrase COLLATE NOCASE",
                 null)) {
             while (c.moveToNext()) list.add(readSign(c));
         }
