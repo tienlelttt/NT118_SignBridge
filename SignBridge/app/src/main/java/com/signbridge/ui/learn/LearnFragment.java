@@ -49,7 +49,8 @@ public class LearnFragment extends Fragment {
     private FragmentLearnBinding b;
     private DbHelper db;
     private List<SignEntry> all = new ArrayList<>();
-    private final List<SignEntry> shown = new ArrayList<>();
+    /** Dòng đang hiện: String = tiêu đề nhóm chủ đề, SignEntry = ký hiệu. */
+    private final List<Object> shown = new ArrayList<>();
     private String topic = ALL;
     private final Adapter adapter = new Adapter();
     private final CourseAdapter courseAdapter = new CourseAdapter();
@@ -114,6 +115,7 @@ public class LearnFragment extends Fragment {
     public void onResume() {
         super.onResume();
         all = db.getAllSigns();
+        all.sort(DictionaryOrder.comparator());
         filter();
         b.cardLogin.setVisibility(Account.isSignedIn() ? View.GONE : View.VISIBLE);
         renderStats(LearnTracker.cached());
@@ -179,20 +181,34 @@ public class LearnFragment extends Fragment {
         if (b == null || courseMode) return;
         String q = b.etSearch.getText() == null ? "" : SignMatcher.fold(b.etSearch.getText().toString().trim());
         shown.clear();
+        boolean mixed = topic.equals(ALL) || topic.equals(FAV); // nhiều chủ đề: chèn tiêu đề nhóm
+        Map<String, Integer> counts = new java.util.HashMap<>();
+        List<SignEntry> match = new ArrayList<>();
         for (SignEntry e : all) {
             if (topic.equals(FAV) && !e.favorite) continue;
-            if (!topic.equals(ALL) && !topic.equals(FAV) && !e.topic.equals(topic)) continue;
+            if (!mixed && !e.topic.equals(topic)) continue;
             if (!q.isEmpty() && !SignMatcher.fold(e.phrase + " " + e.keywords).contains(q)) continue;
+            match.add(e);
+            counts.merge(e.topic, 1, Integer::sum);
+        }
+        String group = null;
+        for (SignEntry e : match) {
+            if (mixed && !e.topic.equals(group)) {
+                group = e.topic;
+                shown.add(group + " · " + counts.get(group));
+            }
             shown.add(e);
         }
         adapter.notifyDataSetChanged();
-        b.tvEmpty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
+        b.tvEmpty.setVisibility(match.isEmpty() ? View.VISIBLE : View.GONE);
         b.tvEmpty.setText(topic.equals(FAV) && q.isEmpty() ? "Chưa có ký hiệu yêu thích – nhấn ☆ để lưu"
                 : !topic.equals(ALL) ? "Không có trong chủ đề \"" + topic + "\" – chọn \"Tất cả\" để tìm rộng hơn"
                 : "Không tìm thấy ký hiệu phù hợp – bạn có thể tự dạy ký hiệu mới (nút Dạy)");
     }
 
-    private class Adapter extends RecyclerView.Adapter<Adapter.Holder> {
+    private class Adapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        private static final int HEADER = 0, SIGN = 1;
+
         class Holder extends RecyclerView.ViewHolder {
             final ItemSignBinding v;
 
@@ -202,15 +218,32 @@ public class LearnFragment extends Fragment {
             }
         }
 
+        @Override
+        public int getItemViewType(int pos) {
+            return shown.get(pos) instanceof String ? HEADER : SIGN;
+        }
+
         @NonNull
         @Override
-        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
-            return new Holder(ItemSignBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+            if (type == SIGN) return new Holder(ItemSignBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+            android.widget.TextView t = new android.widget.TextView(parent.getContext());
+            t.setTextAppearance(R.style.TextAppearance_SB_Section);
+            int px = (int) (8 * getResources().getDisplayMetrics().density);
+            t.setPadding(px, px * 2, px, px / 2);
+            androidx.core.view.ViewCompat.setAccessibilityHeading(t, true);
+            t.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            return new RecyclerView.ViewHolder(t) {};
         }
 
         @Override
-        public void onBindViewHolder(@NonNull Holder h, int pos) {
-            SignEntry e = shown.get(pos);
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int pos) {
+            if (!(holder instanceof Holder)) {
+                ((android.widget.TextView) holder.itemView).setText((String) shown.get(pos));
+                return;
+            }
+            Holder h = (Holder) holder;
+            SignEntry e = (SignEntry) shown.get(pos);
             h.v.tvPhrase.setText(e.phrase);
             int best = LearnTracker.best(e.code);
             h.v.tvMeta.setText(e.topic + (best >= 0 ? " · luyện tốt nhất " + best + "/100" : ""));
