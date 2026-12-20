@@ -45,6 +45,7 @@ public class QuickCardsFragment extends Fragment {
         db = DbHelper.get(requireContext());
         b.recycler.setLayoutManager(new GridLayoutManager(requireContext(), 2));
         b.recycler.setAdapter(adapter);
+        com.signbridge.ui.Motion.listEnter(b.recycler);
         List<String> cats = new ArrayList<>();
         cats.add(ALL);
         for (String c : Topics.CARDS) cats.add(c);
