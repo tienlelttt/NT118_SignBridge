@@ -57,7 +57,7 @@ public class LessonActivity extends AppCompatActivity {
         b.toolbar.setTitle("Bài " + lesson.id.replace('-', '.') + " · " + lesson.title);
         b.toolbar.setSubtitle("Cấp " + lesson.level.number + " · " + lesson.level.name + " (" + lesson.level.band + ")");
         b.toolbar.setNavigationOnClickListener(v -> finish());
-        b.tvGoal.setText("🎯 Sau bài này bạn có thể: " + lesson.goal.toLowerCase(new java.util.Locale("vi")) + ".");
+        b.tvGoal.setText("Sau bài này bạn có thể: " + lesson.goal.toLowerCase(new java.util.Locale("vi")) + ".");
         b.tvTip.setText(lesson.tip);
         b.wordProgress.setMax(words.size());
 

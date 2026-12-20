@@ -188,7 +188,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:accessibilityHeading="true"
-                        android:text="💡 Mẹo giao tiếp"
+                        android:text="Mẹo giao tiếp"
                         android:textAppearance="@style/TextAppearance.SB.Section" />
 
                     <TextView

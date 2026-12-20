@@ -287,17 +287,19 @@ public class LearnFragment extends Fragment {
             ItemLessonBinding v = ItemLessonBinding.bind(h.itemView);
             boolean done, isNext;
             String status;
+            int icon; // 0 = hiện chữ trong huy hiệu tròn
             if (o instanceof Course.Lesson) {
                 Course.Lesson l = (Course.Lesson) o;
                 done = !l.alphabet && Course.done(l, best);
                 isNext = l == next;
                 Integer pct = best.get(l.id);
-                v.tvBadge.setText(done ? "✓" : l.alphabet ? "A" : l.id.substring(l.id.indexOf('-') + 1));
+                icon = done ? R.drawable.ic_check : 0;
+                v.tvBadge.setText(l.alphabet ? "A" : l.id.substring(l.id.indexOf('-') + 1));
                 v.tvTitle.setText(l.title);
                 v.tvGoal.setText(l.goal);
                 status = l.alphabet ? "Luyện chữ cái với camera · tùy chọn"
                         : done ? "Hoàn thành" + (pct != null ? " · " + pct + "%" : "")
-                        : isNext ? "▶ Học tiếp · " + l.codes.size() + " ký hiệu"
+                        : isNext ? "Học tiếp · " + l.codes.size() + " ký hiệu"
                         : l.codes.size() + " ký hiệu" + (pct != null ? " · lần trước " + pct + "%" : "");
                 v.card.setOnClickListener(x -> startActivity(l.alphabet
                         ? com.signbridge.ui.translate.AlphabetActivity.intent(requireContext())
@@ -308,7 +310,7 @@ public class LearnFragment extends Fragment {
                 Integer pct = best.get(id);
                 done = pct != null && pct >= Course.PASS_PERCENT;
                 isNext = false;
-                v.tvBadge.setText(done ? "✓" : "🏁");
+                icon = done ? R.drawable.ic_check : R.drawable.ic_quiz;
                 v.tvTitle.setText("Kiểm tra cuối cấp " + lv.number);
                 v.tvGoal.setText("Đạt " + Course.PASS_PERCENT + "% là qua cả cấp – đã biết rồi thì làm luôn để học vượt");
                 status = done ? "Đã qua · " + pct + "%" : pct != null ? "Lần trước " + pct + "%" : "Chưa làm";
@@ -321,8 +323,15 @@ public class LearnFragment extends Fragment {
             int fgAttr = done ? com.google.android.material.R.attr.colorOnSecondaryContainer
                     : isNext ? com.google.android.material.R.attr.colorOnPrimary
                     : com.google.android.material.R.attr.colorOnSurfaceVariant;
-            v.tvBadge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(MaterialColors.getColor(v.tvBadge, bgAttr)));
-            v.tvBadge.setTextColor(MaterialColors.getColor(v.tvBadge, fgAttr));
+            int fg = MaterialColors.getColor(v.badge, fgAttr);
+            v.badge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(MaterialColors.getColor(v.badge, bgAttr)));
+            v.tvBadge.setTextColor(fg);
+            v.tvBadge.setVisibility(icon == 0 ? View.VISIBLE : View.GONE);
+            v.ivBadge.setVisibility(icon == 0 ? View.GONE : View.VISIBLE);
+            if (icon != 0) {
+                v.ivBadge.setImageResource(icon);
+                v.ivBadge.setImageTintList(android.content.res.ColorStateList.valueOf(fg));
+            }
             v.tvStatus.setTextColor(MaterialColors.getColor(v.tvStatus, done ? com.google.android.material.R.attr.colorSecondary
                     : isNext ? androidx.appcompat.R.attr.colorPrimary : com.google.android.material.R.attr.colorOnSurfaceVariant));
             v.card.setContentDescription(v.tvTitle.getText() + ". " + v.tvGoal.getText() + ". " + status);

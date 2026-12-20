@@ -249,10 +249,10 @@ public class QuizActivity extends AppCompatActivity {
                 : level.number < Course.LEVELS.size() ? Course.LEVELS.get(level.number).lessons.get(0) : null;
         String msg = "Đúng " + score + "/" + total + " câu (" + pct + "%).\n" + (pass
                 ? (lesson != null ? "Bạn đã hoàn thành bài này. " : "Bạn đã qua cấp " + level.number + " (" + level.band + ")! ")
-                + (next != null ? "Tiếp theo: " + next.title + "." : "Bạn đã đi hết lộ trình 🎉")
+                + (next != null ? "Tiếp theo: " + next.title + "." : "Bạn đã đi hết lộ trình!")
                 : "Cần " + Course.PASS_PERCENT + "% để qua. Xem lại các ký hiệu trả lời sai rồi làm lại nhé.");
         MaterialAlertDialogBuilder d = new MaterialAlertDialogBuilder(this)
-                .setTitle(pass ? (pct == 100 ? "Xuất sắc! 🏆" : "Đạt! 🎉") : "Chưa đạt")
+                .setTitle(pass ? (pct == 100 ? "Xuất sắc!" : "Đạt!") : "Chưa đạt")
                 .setMessage(msg)
                 .setCancelable(false)
                 .setNegativeButton("Về lộ trình", (x, w) -> finish())
