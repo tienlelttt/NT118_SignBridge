@@ -450,7 +450,7 @@ trước đó thêm ~14 điểm. Vì vậy phần còn lại **phụ thuộc d�
    `train.py --extra`. Mục tiêu: 20–30 người khiếm thính × 195 từ cốt lõi × 3–5 lần (một buổi luyện tập ~1 giờ/người).
    Các từ còn thiếu (xin chào, cảm ơn, tôi…) tự thành lớp mới khi đủ người dạy.
 2. **VSL400** (xin quyền trên Zenodo, CC BY 4.0): ~60 clip/từ, nhiều gấp ~8 lần hiện tại.
-3. **Train trên GPU miễn phí Kaggle** khi dữ liệu lớn: `ml/vsl/kaggle/` (gói sẵn `signbridge-vsl.zip`, 51 MB).
+3. **Train trên GPU miễn phí Kaggle** khi dữ liệu lớn: `ml/vsl/kaggle/` (gói sẵn `datasets/upload_colab_kaggle/signbridge-vsl.zip` trong thư mục `D:\Projects\NT118`).
 
 Firebase: dùng **gói Spark miễn phí** (Auth + Firestore). Cloud Functions cần gói Blaze nên AI trực tuyến không bật;
 xóa tài khoản đã chuyển sang làm phía app (đã test trên emulator).

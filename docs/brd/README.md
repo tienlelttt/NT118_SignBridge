@@ -4,14 +4,14 @@
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Phiên bản tài liệu | 1.0 |
+| Phiên bản tài liệu | 1.1 |
 | Ngày lập | 19/11/2026 |
-| Phiên bản ứng dụng được phân tích | `versionName 1.1.0`, nhánh `feature/vsl-production` |
+| Phiên bản ứng dụng được phân tích | `versionName 1.1.0`, nhánh `develop`, commit `be0ac2c` |
 | Môn học | NT118 – Lập trình ứng dụng trên thiết bị di động |
 | Nhóm thực hiện | Thùy Trang, Tiền Lê |
 | Cơ sở phân tích | Mã nguồn `SignBridge/app`, `firebase/`, `SignBridge/ml/`, tài liệu trong `docs/` |
 
-**Quy ước:** Tài liệu chỉ mô tả hành vi đã có trong mã nguồn tại thời điểm lập. Những điểm còn bỏ ngỏ hoặc chưa hoàn thiện được ghi riêng ở Mục 6. Các tham chiếu dạng `Lớp.HẰNG_SỐ` trỏ tới mã nguồn Java trong `SignBridge/app/src/main/java/com/signbridge/`.
+**Quy ước:** Tài liệu đối chiếu với mã nguồn tại mốc trên. Các mục ghi **thiết kế mục tiêu** mô tả hành vi cần triển khai. Tình trạng hiện tại và các điểm còn mở được ghi ngay tại Use Case liên quan và ở Mục 6. Các tham chiếu dạng `Lớp.HẰNG_SỐ` trỏ tới mã nguồn Java trong `SignBridge/app/src/main/java/com/signbridge/`.
 
 ## Mục lục
 
