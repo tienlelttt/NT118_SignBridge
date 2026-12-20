@@ -116,7 +116,7 @@ public class DbHelper extends SQLiteOpenHelper {
             Log.e(TAG, "Không đọc được vsl_labels.txt", e);
             return;
         }
-        String version = labels.length() + ":" + labels.hashCode();
+        String version = labels.length() + ":" + labels.hashCode() + ":t" + Topics.VERSION;
         if (version.equals(meta(db, "dict_version"))) return;
         Map<String, Boolean> codes = new LinkedHashMap<>();
         for (String line : labels.split("\n")) {
