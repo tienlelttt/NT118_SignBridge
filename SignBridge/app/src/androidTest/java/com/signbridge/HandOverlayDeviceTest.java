@@ -33,6 +33,8 @@ public class HandOverlayDeviceTest {
     @SdkSuppress(minSdkVersion = 29)
     public void drawsBonesInHardwareAcceleratedWindow() throws Exception {
         Instrumentation inst = InstrumentationRegistry.getInstrumentation();
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(inst.getTargetContext()).edit()
+                .putBoolean(com.signbridge.ui.OnboardingActivity.PREF, true).commit(); // bỏ màn hướng dẫn lần đầu
         Activity activity = inst.startActivitySync(new Intent(inst.getTargetContext(), MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         HandOverlayView[] view = new HandOverlayView[1];
