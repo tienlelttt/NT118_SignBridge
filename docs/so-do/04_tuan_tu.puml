@@ -1,4 +1,4 @@
-' Sơ đồ tuần tự cho 23 Use Case theo mô hình Boundary - Control - Entity.
+' Sơ đồ tuần tự cho 24 Use Case theo mô hình Boundary - Control - Entity.
 ' Boundary là màn hình (Activity/Fragment), Control là lớp xử lý, Entity là bảng SQLite hoặc collection Firestore.
 ' Lời gọi dùng mũi tên liền đầu đặc (->), phản hồi dùng nét đứt đầu hở (-->>).
 
@@ -45,7 +45,10 @@ else Không có AI hoặc lỗi
 end
 GUI -> DR ++ : Lưu câu vào nháp
 DR -->> GUI -- : Đã lưu
-GUI -->> U -- : Hiển thị chữ lớn và đọc to
+GUI -->> U -- : Hiển thị chữ lớn
+opt Bật tự đọc
+  GUI -->> U : Đọc to câu
+end
 @enduml
 
 @startuml 04_sd_uc02
@@ -58,59 +61,60 @@ control ": GeminiClient" as AI
 control ": SignMatcher" as SM
 entity ": DRAFT_MESSAGES" as DR
 
-U -> GUI ++ : Nhấn micro và nói
-GUI -> SI ++ : start()
-SI -->> GUI : onPartial(chữ tạm thời)
-GUI -->> U : Hiển thị phụ đề tạm thời
-alt Nhận dạng thành công
-  SI -->> GUI -- : onFinal(câu)
-else Lỗi nhận dạng
-  SI -->> GUI : onError(mã lỗi)
+alt Nhập bằng giọng nói
+  U -> GUI : Nhấn micro và nói
+  GUI -> SI : start()
+  SI -->> GUI : onPartial(chữ tạm thời)
+  GUI -->> U : Hiển thị phụ đề tạm thời
+  SI -->> GUI : onFinal(câu) hoặc onError(mã lỗi)
+else Nhập bằng bàn phím
+  U -> GUI : Gõ và gửi câu
+end
+alt Có câu hợp lệ
+  GUI -> DR : Lưu câu vào nháp
+  opt AI sẵn sàng
+    GUI -> AI : extractSigns(câu, từ vựng)
+    AI -->> GUI : Mã ký hiệu hoặc lỗi
+  end
+  opt Không dùng AI, có lỗi hoặc kết quả rỗng
+    GUI -> SM : match(câu)
+    SM -->> GUI : Danh sách ký hiệu khớp
+  end
+  alt Có ký hiệu khớp
+    GUI -> SM : coverage(câu, ký hiệu)
+    SM -->> GUI : Vị trí các từ có ký hiệu
+    GUI -->> U : Phụ đề và hình động
+  else Không có ký hiệu khớp
+    GUI -->> U : Chỉ hiển thị phụ đề
+  end
+else Nhận dạng lỗi
   GUI -->> U : Thông báo lỗi và cách khắc phục
 end
-GUI -> DR ++ : Lưu câu vào nháp
-DR -->> GUI -- : Đã lưu
-alt AI trực tuyến sẵn sàng
-  GUI -> AI ++ : extractSigns(câu, từ vựng)
-  AI -->> GUI -- : Danh sách mã ký hiệu
-else Không có AI hoặc kết quả rỗng
-  GUI -> SM ++ : match(câu)
-  SM -->> GUI -- : Danh sách ký hiệu khớp
-end
-GUI -> SM ++ : coverage(câu, ký hiệu)
-SM -->> GUI -- : Vị trí các từ có ký hiệu
-GUI -->> U -- : Phụ đề tô đậm và hình động ký hiệu
 @enduml
 
 @startuml 04_sd_uc03
 !include _sd.iuml
-mainframe **sd** Lưu hội thoại
+mainframe **sd** Lưu hội thoại (thiết kế mục tiêu)
 actor ": Người dùng" as U
-boundary ": TranslateFragment" as GUI
-control ": AuthGate" as AG
-control ": UserRepository" as UR
-entity ": CONVERSATIONS" as CV
-entity ": DRAFT_MESSAGES" as DR
+boundary ": Phiên dịch / Nhật ký" as GUI
+control ": Xử lý lần lưu" as UR
+entity ": Bản có thể khôi phục" as DR
+entity ": Firestore" as CV
 
-U -> GUI ++ : Nhấn "Lưu"
-alt Hội thoại rỗng
-  GUI -->> U : Thông báo chưa có nội dung
-else Có nội dung
-  GUI -> AG ++ : require(lý do, thao tác lưu)
-  opt Chưa đăng nhập
-    ref over U, AG : Sequence - Đăng nhập
-  end
-  AG -->> GUI -- : Cho phép thực hiện
-  GUI -->> U : Hiển thị hộp đặt tên
-  U -> GUI : Xác nhận tên hội thoại
-  GUI -> UR ++ : saveConversation(tên, tin nhắn)
-  UR -> UR : Cắt 300 câu, 1.000 ký tự
-  UR -> CV ++ : Ghi tài liệu hội thoại
-  CV -->> UR -- : Đã ghi vào bộ đệm
-  UR -->> GUI -- : Mã hội thoại
-  GUI -> DR ++ : clearDraft()
-  DR -->> GUI -- : Đã xóa nháp
-  GUI -->> U -- : Thông báo đã lưu vào Nhật ký
+U -> GUI : Lưu hội thoại và xác nhận tên
+GUI -> UR : Gửi yêu cầu lưu theo tài khoản đã đăng nhập
+UR -> DR : Giữ bản hội thoại và mã của lần lưu
+UR -->> GUI : Chờ đồng bộ
+UR -> CV : Ghi theo mã hội thoại khi có mạng
+alt Máy chủ xác nhận ghi
+  CV -->> UR : Đã ghi
+  UR -> DR : Xóa bản nháp tương ứng
+  UR -->> GUI : Đã đồng bộ
+else Máy chủ từ chối
+  CV -->> UR : Lỗi ghi
+  UR -->> GUI : Lưu thất bại, giữ bản khôi phục
+  U -> GUI : Thử lại
+  GUI -> UR : Gửi lại theo cùng mã hội thoại
 end
 @enduml
 
@@ -555,31 +559,34 @@ GUI -->> U -- : Hiển thị trạng thái chưa đăng nhập
 
 @startuml 04_sd_uc18
 !include _sd.iuml
-mainframe **sd** Xóa tài khoản
+mainframe **sd** Xóa tài khoản (thiết kế mục tiêu)
 actor ": Người dùng" as U
-boundary ": HistoryFragment" as GUI
-control ": Account" as AC
-entity ": USERS" as US
-entity ": AUTH_USER" as AU
+boundary ": Nhật ký và Hồ sơ" as GUI
+control ": Xử lý yêu cầu xóa" as AC
+entity ": Firestore" as FS
+participant ": Firebase Auth" as AU
 
-U -> GUI ++ : Chọn "Xóa tài khoản"
-GUI -->> U -- : Cảnh báo xóa vĩnh viễn
-U -> GUI ++ : Nhấn "Xóa vĩnh viễn"
-GUI -> AC ++ : deleteAccount()
-AC -> US ++ : Đọc conversations, daily, signs từ máy chủ
-US -->> AC : Danh sách tài liệu
-AC -> US : Xóa theo lô (≤ 450 thao tác) và users/{uid}
-US -->> AC -- : Đã xóa
-AC -> AU ++ : Xóa tài khoản đăng nhập
-alt Thành công
-  AU -->> AC : Đã xóa
-  AC -> AC : signOut()
-  AC -->> GUI : Hoàn tất
-  GUI -->> U : Thông báo đã xóa tài khoản
-else Thất bại
-  AU -->> AC -- : Lỗi (cần đăng nhập lại, mất mạng)
-  AC -->> GUI -- : errorText(lỗi)
-  GUI -->> U -- : Thông báo chưa xóa được
+U -> GUI : Xác nhận xóa tài khoản
+GUI -> AC : Yêu cầu xóa
+AC -> AU : Xác thực lại
+alt Xác thực không thành công hoặc bị hủy
+  AU -->> AC : Chưa xác thực
+  AC -->> GUI : Dừng trước khi xóa
+else Xác thực thành công
+  AU -->> AC : Phiên đã xác thực lại
+  AC -> FS : Xóa dữ liệu dưới users theo uid
+  FS -->> AC : Kết quả xóa dữ liệu
+  opt Xóa dữ liệu hoàn tất
+    AC -> AU : Xóa tài khoản
+    AU -->> AC : Kết quả xóa Auth
+  end
+  alt Firestore và Auth đều xác nhận
+    AC -> GUI : Kết thúc phiên và dọn bộ nhớ đệm
+    GUI -->> U : Đã xóa tài khoản
+  else Lỗi Firestore hoặc Auth
+    AC -->> GUI : Xóa chưa hoàn tất
+    GUI -->> U : Tiếp tục phần còn lại sau khi xác thực
+  end
 end
 @enduml
 
@@ -755,4 +762,36 @@ else Xóa dữ liệu
   DB -->> GUI -- : Hoàn tất
   GUI -->> U -- : Cập nhật số mẫu
 end
+@enduml
+
+@startuml 04_sd_uc24
+!include _sd.iuml
+mainframe **sd** Đánh vần chữ cái
+actor ": Người dùng" as U
+boundary ": TranslateFragment" as GUI
+control ": SignSession" as SS
+control ": FingerspellingClassifier" as CL
+entity ": Mẫu cá nhân trên máy" as P
+
+U -> GUI : Chọn Đánh vần
+GUI -> SS : setSpellingMode(true)
+loop Mỗi chữ
+  U -> GUI : Ra dấu rồi hạ tay hoặc bấm Chốt chữ
+  SS -> CL : classify(đoạn đã cắt)
+  CL -->> SS : Ứng viên và quyết định tự nhận
+  SS -->> GUI : onSpellingResult(kết quả)
+  alt Đủ ngưỡng
+    GUI -->> U : Nối chữ tự động
+  else Người dùng xác nhận chữ có đoạn mẫu
+    GUI -->> U : Hiện ứng viên hoặc Chữ khác
+    U -> GUI : Xác nhận chữ đúng
+    GUI -> SS : learnSpelling(chữ, kết quả)
+    SS -> P : Lưu đặc trưng của mẫu
+    GUI -->> U : Nối chữ đã chọn
+  else Bỏ qua hoặc chưa nhận ra
+    GUI -->> U : Tiếp tục với chữ khác hoặc xem Mẫu
+  end
+end
+U -> GUI : Thêm từ
+GUI -->> U : Từ xuất hiện trong dải từ của câu
 @enduml

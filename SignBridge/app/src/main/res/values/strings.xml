@@ -4,4 +4,15 @@
     <string name="shortcut_emergency">Thẻ khẩn cấp</string>
     <string name="shortcut_emergency_long">Mở thẻ khẩn cấp</string>
     <string name="shortcut_translate">Phiên dịch</string>
+    <string name="sign_in_with_google">Đăng nhập bằng Google</string>
+    <string name="google_sign_in_unavailable">Bản SignBridge này chưa được cấu hình đăng nhập bằng Google.</string>
+    <string name="google_sign_in_consent">Khi tiếp tục, bạn đồng ý với Chính sách quyền riêng tư của SignBridge. Firebase dùng tên và email từ Tài khoản Google để tạo hoặc đăng nhập vào tài khoản SignBridge của bạn.</string>
+    <string name="google_sign_in_privacy">Xem chính sách</string>
+    <string name="google_sign_in_continue">Đồng ý và tiếp tục</string>
+    <string name="google_sign_in_cancel">Hủy</string>
+    <string name="google_sign_in_error">Chưa thể đăng nhập bằng Google. Vui lòng thử lại.</string>
+    <string name="google_sign_in_no_credential">Không tìm thấy Tài khoản Google khả dụng. Hãy kiểm tra tài khoản trên thiết bị rồi thử lại.</string>
+    <string name="google_sign_in_provider_error">Hãy kiểm tra Dịch vụ Google Play trên thiết bị rồi thử lại.</string>
+    <string name="google_sign_in_existing_account">Email này đã có tài khoản SignBridge. Hãy đăng nhập bằng phương thức bạn đã dùng khi tạo tài khoản.</string>
+    <string name="google_sign_in_network_error">Không kết nối được. Hãy kiểm tra mạng rồi thử lại.</string>
 </resources>

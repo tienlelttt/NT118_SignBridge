@@ -16,10 +16,10 @@ SignBridge biến một chiếc điện thoại Android thành cầu nối giao 
 |---|---|---|
 | G-01 | Người khiếm thính nói được với người nghe | Nhận dạng ký hiệu VSL qua camera, ghép thành câu, hiển thị chữ lớn và đọc to bằng giọng tiếng Việt |
 | G-02 | Người nghe nói được với người khiếm thính | Nhận dạng giọng nói tiếng Việt thành phụ đề và hình động ký hiệu dựng từ khung xương người ký thật |
-| G-03 | Dùng được ở mọi nơi, kể cả không có mạng | Mô hình nhận dạng chạy hoàn toàn trên máy; AI trực tuyến chỉ là tùy chọn |
+| G-03 | Giữ các luồng phiên dịch chính khi mất mạng | Camera, đánh vần, nhập chữ và khớp ký hiệu chạy trên máy. Nhận giọng nói offline phụ thuộc dịch vụ và gói tiếng Việt của thiết bị. Tóm tắt AI cần mạng |
 | G-04 | Hỗ trợ tình huống khẩn cấp | Thẻ câu nhanh, thẻ y tế khẩn cấp, gọi 113/114/115, nhắn tin người thân |
 | G-05 | Giúp người dùng học VSL | Từ điển, luyện tập có chấm điểm bằng camera, quiz, ôn tập ngắt quãng, chuỗi ngày học |
-| G-06 | Tôn trọng quyền riêng tư | Không lưu ảnh, không bắt buộc tài khoản, dữ liệu nhạy cảm chỉ nằm trên máy |
+| G-06 | Tôn trọng quyền riêng tư | Không lưu ảnh camera. Tài khoản là tùy chọn. Nháp, thẻ khẩn cấp và mẫu đánh vần cá nhân nằm trên máy. Hội thoại người dùng chủ động lưu được đồng bộ theo tài khoản. |
 
 ### 1.2. Phạm vi hệ thống
 
@@ -29,7 +29,7 @@ SignBridge biến một chiếc điện thoại Android thành cầu nối giao 
 
 | Phân hệ | Chức năng chính | Cần đăng nhập |
 |---|---|---|
-| Phiên dịch | Ký hiệu → chữ/giọng nói; giọng nói/chữ gõ → phụ đề + hình động ký hiệu; chế độ chia đôi màn hình xoay 180°; nháp hội thoại chống mất | Không (lưu vào Nhật ký thì cần) |
+| Phiên dịch | Ký hiệu theo từ/cụm từ hoặc đánh vần 29 chữ cái → chữ/giọng nói; giọng nói/chữ gõ → phụ đề + hình động ký hiệu; chế độ chia đôi màn hình xoay 180°; nháp hội thoại chống mất | Không (lưu vào Nhật ký thì cần) |
 | Câu nhanh | Thẻ câu theo nhóm, phóng to và phát loa; thêm/sửa/xóa/khôi phục thẻ; nút SOS mở thẻ khẩn cấp | Không |
 | Từ điển và Học | Từ điển VSL theo chủ đề, tìm không dấu, yêu thích; xem hình động 1x/0.5x; luyện camera chấm điểm; quiz; ôn tập Leitner; mục tiêu ngày, chuỗi ngày học, huy hiệu, nhắc học; dạy ký hiệu riêng | Xem và luyện thì không; lưu tiến độ thì cần |
 | Nhật ký và Hồ sơ | Tài khoản; thẻ y tế khẩn cấp; hội thoại đã lưu, chia sẻ, xóa, tóm tắt AI; cài đặt; khóa Nhật ký bằng sinh trắc học | Lịch sử hội thoại cần |
@@ -59,13 +59,12 @@ SignBridge biến một chiếc điện thoại Android thành cầu nối giao 
 | Mã | Actor | Mô tả | Quyền hạn |
 |---|---|---|---|
 | A-01 | Người dùng | Bất kỳ ai cầm máy: người khiếm thính ra dấu, người nghe nói hoặc gõ chữ, người học ký hiệu. Ứng dụng không phân vai, hai người dùng chung một thiết bị | Chưa đăng nhập: phiên dịch, câu nhanh, thẻ khẩn cấp, từ điển, luyện tập, quiz, dạy ký hiệu, cài đặt. Đã đăng nhập: thêm lưu/xem/xóa hội thoại, tóm tắt AI, lưu tiến độ học, đăng xuất, xóa tài khoản; chỉ đọc/ghi dữ liệu của chính mình |
-| S-03 | Dịch vụ AI (Gemini) | Gọi qua Cloud Functions `aiTask` để ghép câu, trích ký hiệu, tóm tắt hội thoại | Hệ thống ngoài, tùy chọn |
 | A-05 | Nhân viên y tế, người cứu hộ | Người liên quan: đọc thẻ khẩn cấp hiển thị toàn màn hình; không thao tác với hệ thống nên không vẽ trong sơ đồ Use Case | Chỉ xem trên thiết bị của người dùng |
 | A-06 | Nhóm phát triển | Nhận file dữ liệu đóng góp do người dùng chủ động gửi; huấn luyện mô hình; quản trị Firebase | Ngoài ứng dụng |
 | S-01 | Firebase Auth | Dịch vụ xác thực | Hệ thống ngoài |
 | S-02 | Cloud Firestore | Cơ sở dữ liệu đám mây có bộ nhớ đệm offline | Hệ thống ngoài |
 | S-03 | Cloud Functions (`aiTask`) | Proxy gọi Gemini, kiểm tra đầu vào, giới hạn tần suất | Hệ thống ngoài |
-| S-04 | Google Gemini API | Mô hình ngôn ngữ ghép câu, trích ký hiệu, tóm tắt | Hệ thống ngoài |
+| S-04 | Google Gemini API | Ghép câu, trích ký hiệu và tóm tắt hội thoại qua `aiTask` | Hệ thống ngoài, tùy chọn |
 | S-05 | Dịch vụ Android | SpeechRecognizer, TextToSpeech, BiometricPrompt, WorkManager, Dialer, SMS app | Hệ thống ngoài |
 
 ### 1.4. Kiến trúc tổng quan
@@ -74,7 +73,7 @@ SignBridge biến một chiếc điện thoại Android thành cầu nối giao 
 
 *Hình 1.1: Sơ đồ kiến trúc tổng quan hệ thống*
 
-Toàn bộ chuỗi nhận dạng ký hiệu (camera, trích landmark, cắt đoạn, phân loại) chạy trên thiết bị và chỉ đọc mô hình trong assets, nên chiều ký hiệu sang chữ hoạt động không cần mạng. SQLite giữ dữ liệu không gắn tài khoản như từ điển, câu nhanh, nháp hội thoại và ký hiệu tự dạy; SharedPreferences giữ cài đặt và thẻ khẩn cấp. Khi người dùng đăng nhập, lớp truy cập dữ liệu ghi lịch sử và tiến độ học lên Firestore qua bộ nhớ đệm offline. AI trực tuyến đi qua Cloud Function `aiTask` có App Check và giới hạn tần suất, khóa API chỉ nằm ở máy chủ.
+Toàn bộ chuỗi nhận dạng ký hiệu (camera, trích landmark, cắt đoạn, phân loại) chạy trên thiết bị và chỉ đọc mô hình trong assets, nên chiều ký hiệu sang chữ hoạt động không cần mạng. SQLite giữ dữ liệu không gắn tài khoản như từ điển, câu nhanh, nháp hội thoại và ký hiệu tự dạy; SharedPreferences giữ cài đặt và thẻ khẩn cấp. Mẫu đánh vần cá nhân nằm trong tệp riêng của ứng dụng. Khi người dùng đăng nhập, lớp truy cập dữ liệu ghi lịch sử và tiến độ học lên Firestore qua bộ nhớ đệm offline. AI trực tuyến đi qua Cloud Function `aiTask` có App Check và giới hạn tần suất, khóa API chỉ nằm ở máy chủ.
 
 ![Sơ đồ triển khai](../hinh/brd/01_trien_khai.png)
 

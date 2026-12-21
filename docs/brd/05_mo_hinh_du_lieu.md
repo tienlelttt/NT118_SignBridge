@@ -8,11 +8,13 @@
 
 | Kho | Vị trí | Phạm vi | Nội dung |
 |---|---|---|---|
-| SQLite `signbridge.db` (phiên bản 3) | Thiết bị | Không gắn tài khoản | Từ điển, câu nhanh, nháp hội thoại, ký hiệu tự dạy, tần suất từ, mẫu đóng góp, metadata |
+| SQLite `signbridge.db` (phiên bản 4) | Thiết bị | Không gắn tài khoản | Từ điển, câu nhanh, nháp hội thoại, ký hiệu tự dạy, tần suất từ, mẫu đóng góp, metadata |
+| SQLite `pending_conversations` | Thiết bị | Gắn `uid` đăng nhập | Bản chụp nội dung, mã hội thoại, tên, thời điểm tạo, ID nháp cuối và trạng thái thất bại |
 | SharedPreferences | Thiết bị | Không gắn tài khoản | Cài đặt, đồng ý AI, thẻ khẩn cấp (`em_*`), mã đóng góp ẩn danh |
 | Cloud Firestore | Máy chủ, có đệm trên máy | Gắn `uid` | Hồ sơ học tập, hội thoại, điểm theo ngày, tiến độ từng ký hiệu |
 | Firestore `rateLimits` | Máy chủ | Chỉ Admin SDK | Bộ đếm giới hạn tần suất AI |
-| Assets | Gói ứng dụng | Chỉ đọc | `vsl_model.tflite`, `vsl_labels.txt`, `vsl_refs.bin`, `hand_landmarker.task`, `pose_landmarker_lite.task`, `privacy_vi.txt` |
+| Tệp nội bộ `files/fingerspelling_personal.bin` | Thiết bị | Không gắn tài khoản | Đặc trưng của các lượt đánh vần đã xác nhận, tối đa ba mẫu mỗi chữ |
+| Assets | Gói ứng dụng | Chỉ đọc | `vsl_model.tflite`, `vsl_labels.txt`, `vsl_refs.bin`, `hand_landmarker.task`, `pose_landmarker_lite.task`, `fingerspelling_model.bin`, `privacy_vi.txt` |
 
 ### 5.2. Từ điển dữ liệu SQLite
 
@@ -39,6 +41,8 @@
 | is_default | INTEGER | NOT NULL, mặc định 0 | 1 = thẻ mặc định, khôi phục được |
 
 **Bảng 5.4: Bảng `draft_messages` – Nháp hội thoại**
+
+Nháp thuộc thiết bị. Khi lưu vào Nhật ký, ứng dụng tạo bản chụp có mã hội thoại riêng trong `pending_conversations`. WorkManager đợi có mạng và xác nhận lưu theo mã này. SQLite dọn nháp đến ID cuối của lần lưu sau khi máy chủ xác nhận và giữ các câu mới hơn.
 
 | Trường | Kiểu | Ràng buộc | Mô tả |
 |---|---|---|---|
@@ -93,6 +97,8 @@
 | practicePasses | int | 0–1.000.000 | Số bài luyện camera đạt |
 | perfectQuizzes | int | 0–1.000.000 | Số lượt quiz 10/10 |
 | quizBest | int | -1–10 | Kỷ lục quiz; -1 = chưa có |
+
+**Dấu khóa xóa tài khoản.** Firestore giữ `accountDeletions/{uid}` với duy nhất trường `requested = true`. Dấu khóa được giữ sau khi xóa tài khoản để token đã cấp trên thiết bị khác không thể tạo lại dữ liệu người dùng. Tài liệu chỉ có UID trong đường dẫn, không chứa hồ sơ, hội thoại hoặc tiến độ. Trên máy lưu trạng thái yêu cầu theo UID để hiển thị **Tiếp tục xóa**.
 
 **Bảng 5.10: Tài liệu `users/{uid}/conversations/{cid}` – Hội thoại**
 
@@ -149,6 +155,8 @@
 | `contribute_data`, `contributor_id` | boolean, string | false, sinh ngẫu nhiên | Đóng góp dữ liệu |
 | `em_name`, `em_birth`, `em_blood`, `em_allergy`, `em_condition`, `em_contact_name`, `em_contact_phone`, `em_note` | string | rỗng | Thẻ khẩn cấp |
 
+Mẫu đánh vần cá nhân ở bộ nhớ riêng của ứng dụng và dùng lại sau khi mở app. Người dùng xóa được các mẫu từ **Mẫu → Xóa mẫu của tôi** trong chế độ Đánh vần. Phần chữ đang ghép được giữ trong trạng thái màn hình Android. Các câu đã hoàn thành mới ghi vào `draft_messages`.
+
 ### 5.5. Mô hình thực thể – mối kết hợp (ERD)
 
 ![Mô hình thực thể – mối kết hợp](../hinh/brd/05_erd.png)
@@ -165,7 +173,7 @@ Mô hình mức khái niệm gồm 14 thực thể và 9 mối kết hợp, thu�
 
 Mô hình mức vật lý chia hai kho: Cloud Firestore cho dữ liệu gắn tài khoản và SQLite cho dữ liệu trên máy, mỗi bảng ghi rõ khóa chính, khóa ngoại và kiểu dữ liệu. Ba collection `CONVERSATIONS`, `DAILY`, `SIGN_PROGRESS` quan hệ 1-N với `USERS` qua đường dẫn `users/{uid}`; `RATE_LIMITS` dùng khóa `u:{uid}` nên mỗi tài khoản có tối đa một bộ đếm (khách chưa đăng nhập dùng khóa `ip:...`). Phía SQLite, `SIGNS.code` là khóa logic: `SIGN_PROGRESS.code`, `WORD_USAGE.code` và `CONTRIB_SAMPLES.label` (mẫu ghi ở màn Luyện tập) đều tham chiếu tới nó. Lược đồ không khai báo `FOREIGN KEY` vì hai kho nằm ở hai nơi khác nhau, còn SQLite chỉ phục vụ một người dùng trên một máy.
 
-Bốn bảng `CUSTOM_SIGNS`, `QUICK_CARDS`, `DRAFT_MESSAGES`, `META` đứng riêng có chủ ý, không phải thiếu liên kết. Mỗi bảng được truy vấn độc lập theo đúng nhu cầu của màn hình dùng nó, không cần phép nối: `SELECT * FROM quick_cards WHERE category = ?`, `SELECT phrase, embedding FROM custom_signs ORDER BY phrase`, `SELECT * FROM draft_messages ORDER BY time`, `SELECT value FROM meta WHERE key = ?`. Cơ sở dữ liệu trên máy chỉ thuộc về người đang cầm máy nên không cần cột `uid`. `DRAFT_MESSAGES` giữ hội thoại đang dở để mở lại app không mất; khi người dùng bấm Lưu, các tin nhắn được chép thành mảng `messages` của một tài liệu `CONVERSATIONS`, còn bảng nháp chỉ được xóa khi bắt đầu hội thoại mới. Mẫu ghi ở màn Dạy ký hiệu lưu `CONTRIB_SAMPLES.label` bằng `CUSTOM_SIGNS.phrase`, là cột không duy nhất nên được ghi chú thay vì vẽ thành quan hệ.
+Bốn bảng `CUSTOM_SIGNS`, `QUICK_CARDS`, `DRAFT_MESSAGES`, `META` đứng riêng có chủ ý, không phải thiếu liên kết. Mỗi bảng được truy vấn độc lập theo đúng nhu cầu của màn hình dùng nó, không cần phép nối: `SELECT * FROM quick_cards WHERE category = ?`, `SELECT phrase, embedding FROM custom_signs ORDER BY phrase`, `SELECT id, from_deaf, text, time FROM draft_messages ORDER BY id`, `SELECT value FROM meta WHERE key = ?`. Các bảng cục bộ thuộc thiết bị và không có cột `uid`. Khi lưu, ứng dụng lấy tối đa 300 câu gần nhất từ hội thoại để tạo mảng `messages` của tài liệu `CONVERSATIONS`. Xóa tài khoản theo UC18 tác động đến hồ sơ và các collection con dưới `users/{uid}` cùng tài khoản Auth. Bản nháp và dữ liệu thiết bị có vòng đời riêng. Mẫu ghi ở màn Dạy ký hiệu lưu `CONTRIB_SAMPLES.label` bằng `CUSTOM_SIGNS.phrase`, là cột không duy nhất nên được ghi chú thay vì vẽ thành quan hệ.
 
 ---
 
