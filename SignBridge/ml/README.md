@@ -39,8 +39,9 @@ Kết quả từng lần chạy nằm ở `vsl/out/report_*.json` (không commit
 
 ## Mở rộng từ vựng
 
-- **VSL400** (Zenodo 10.5281/zenodo.17943574, CC BY 4.0, 400 từ, 28 người ký, 74k clip): cần gửi yêu cầu truy cập
-  trên Zenodo. Có dữ liệu thì chạy lại bước 1 cho thư mục `front_view` và gộp nhãn vào `train.py`.
+- **VSL400** (Zenodo 10.5281/zenodo.17943574, CC BY 4.0 + thỏa thuận sử dụng dữ liệu, 400 từ, 28 người ký, 74k clip):
+  trích landmark góc trước và huấn luyện lại trên Kaggle bằng `vsl/kaggle/vsl400_extract.py` + `vsl/kaggle/vsl400_train.py`,
+  hướng dẫn từng bước ở `docs/HUONG_DAN_VSL400_KAGGLE.md`.
 - Người dùng tự dạy ký hiệu trong app (few-shot bằng embedding 256 chiều), không cần huấn luyện lại.
 - **Không dùng** các bộ không rõ giấy phép (SSTCN skeleton, Multi-VSL skeleton trên Hugging Face) cho bản phát hành.
 
