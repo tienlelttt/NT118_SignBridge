@@ -3,6 +3,8 @@ package com.signbridge.speech;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -28,7 +30,14 @@ public class SpeechInput {
     private final SpeechRecognizer recognizer;
     private final Listener listener;
     private final Context context;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable restartTask = () -> {
+        if (this.continuous && !this.userStopped && !this.listening) start();
+    };
     private boolean listening, continuous, userStopped;
+    private int failures;
+    /** Lời đã hiện tạm cho người khiếm thính: bộ nhận dạng đôi khi trả "không khớp" ở cuối, khi đó vẫn giữ câu này. */
+    private String lastPartial;
 
     public SpeechInput(Context c, Listener listener) {
         this.listener = listener;
@@ -44,12 +53,17 @@ public class SpeechInput {
             @Override
             public void onError(int error) {
                 setListening(false);
-                // Chế độ phụ đề liên tục: im lặng/không nghe rõ thì nghe tiếp, lỗi thật mới dừng
-                if (continuous && !userStopped && (error == SpeechRecognizer.ERROR_NO_MATCH
-                        || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) {
-                    restart();
+                boolean heard = flushPartial();
+                if (userStopped) return; // lỗi 5/7 sau khi chính người dùng bấm dừng: không phải lỗi
+                // Phụ đề liên tục: im lặng, nhiễu, bộ nhận dạng bận/khởi động lại thì nghe tiếp; lỗi thật mới dừng
+                boolean silence = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT;
+                // giới hạn số lần thử lại liền nhau để máy hỏng bộ nhận dạng không kêu bíp mãi
+                if (continuous && recoverable(error) && (silence || ++failures <= 3)) {
+                    restart(error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 800 : 250);
                     return;
                 }
+                failures = 0;
+                if (heard && silence) return; // câu tạm đã được giữ làm câu cuối
                 listener.onError(errorText(error));
             }
 
@@ -57,15 +71,21 @@ public class SpeechInput {
             public void onResults(Bundle results) {
                 setListening(false);
                 String t = first(results);
-                if (t != null) listener.onFinal(t);
-                else if (!continuous) listener.onError("Không nghe rõ, hãy thử lại");
-                if (continuous && !userStopped) restart();
+                if (t != null) {
+                    lastPartial = null;
+                    failures = 0;
+                    listener.onFinal(t);
+                } else if (!flushPartial() && !continuous) listener.onError("Không nghe rõ, hãy thử lại");
+                if (continuous && !userStopped) restart(250);
             }
 
             @Override
             public void onPartialResults(Bundle partial) {
                 String t = first(partial);
-                if (t != null) listener.onPartial(t);
+                if (t == null) return;
+                lastPartial = t;
+                failures = 0;
+                listener.onPartial(t);
             }
 
             @Override public void onEvent(int eventType, Bundle params) {}
@@ -85,18 +105,35 @@ public class SpeechInput {
         continuous = c;
     }
 
-    private void restart() {
-        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-            if (continuous && !userStopped && !listening) start();
-        }, 250);
+    private void restart(long delayMs) {
+        main.removeCallbacks(restartTask);
+        main.postDelayed(restartTask, delayMs);
+    }
+
+    private boolean flushPartial() {
+        String t = lastPartial;
+        lastPartial = null;
+        if (t == null) return false;
+        listener.onFinal(t);
+        return true;
+    }
+
+    /** Lỗi tạm thời: im lặng, không khớp, phiên cũ chưa đóng (5, 8) hoặc dịch vụ vừa khởi động lại (11). */
+    static boolean recoverable(int error) {
+        return error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                || error == SpeechRecognizer.ERROR_CLIENT || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY
+                || error == 11; // ERROR_SERVER_DISCONNECTED (API 31)
     }
 
     public void start() {
         userStopped = false;
+        lastPartial = null;
+        main.removeCallbacks(restartTask);
         if (recognizer == null) {
             listener.onError("Thiết bị không hỗ trợ nhận dạng giọng nói");
             return;
         }
+        recognizer.cancel(); // phiên trước chưa đóng hẳn sẽ làm phiên mới lỗi "bận" (8)
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "vi-VN");
@@ -107,13 +144,16 @@ public class SpeechInput {
         setListening(true);
     }
 
+    /** Dừng nghe; câu đang nói dở vẫn được trả về qua onFinal. */
     public void stop() {
         userStopped = true;
+        main.removeCallbacks(restartTask);
         if (recognizer != null && listening) recognizer.stopListening();
     }
 
     public void destroy() {
         userStopped = true;
+        main.removeCallbacks(restartTask);
         if (recognizer != null) recognizer.destroy();
     }
 
