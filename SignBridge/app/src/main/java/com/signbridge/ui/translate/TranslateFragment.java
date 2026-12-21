@@ -57,6 +57,7 @@ import com.signbridge.speech.SpeechInput;
 import com.signbridge.ui.AppSettings;
 import com.signbridge.ui.Chips;
 import com.signbridge.ui.Dialogs;
+import com.signbridge.ui.OnboardingActivity;
 import com.signbridge.ui.account.AuthGate;
 import com.signbridge.ui.history.SettingsActivity;
 import com.signbridge.widget.SignAnimationView;
@@ -113,6 +114,8 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private List<FingerspellingClassifier.Candidate> spellingCandidates = new ArrayList<>();
     private FingerspellingClassifier.Result spellingResult;
     private int spellingDialogs;
+    private boolean alphabetOffered;
+    private boolean askedCamera;
 
     private final ActivityResultLauncher<String> cameraPermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
@@ -210,7 +213,6 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         });
         setupSpelling(state);
         renderWords();
-        if (!hasPermission(Manifest.permission.CAMERA)) cameraPermission.launch(Manifest.permission.CAMERA);
     }
 
     @Override
@@ -226,6 +228,10 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         observeSaves();
         updateAiChip();
         if (hasPermission(Manifest.permission.CAMERA)) startCamera(); // cả khi vừa bật quyền trong Cài đặt rồi quay lại
+        else if (!askedCamera && !OnboardingActivity.needed(requireContext())) { // hỏi sau màn hướng dẫn, một lần mỗi lần mở
+            askedCamera = true;
+            cameraPermission.launch(Manifest.permission.CAMERA);
+        }
         if (Speaker.get(requireContext()).state() == Speaker.State.NO_VIETNAMESE && b != null)
             Snackbar.make(b.getRoot(), "Máy chưa có giọng đọc tiếng Việt: người nghe sẽ không nghe được lời dịch",
                     Snackbar.LENGTH_INDEFINITE).setAction("Cài đặt", v -> Speaker.openTtsSettings(requireContext())).show();
@@ -295,11 +301,27 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         size.weight = enabled ? .35f : .85f;
         b.cardHearing.setLayoutParams(size);
         b.btnBackspace.setContentDescription(enabled ? getString(R.string.spelling_backspace) : "Xóa từ cuối");
-        if (enabled) b.cardAnim.setVisibility(View.GONE);
+        if (enabled) {
+            b.cardAnim.setVisibility(View.GONE);
+            offerAlphabet();
+        }
         if (session != null) session.setSpellingMode(enabled);
         b.tvDetect.setText(enabled ? getText(R.string.spelling_ready) : "Ra dấu trước camera");
         updateSpellingDraft();
         renderWords();
+    }
+
+    /** Lần đầu đánh vần mà chưa có mẫu cá nhân: mời luyện bảng chữ cái (bộ mẫu gốc rất ít). */
+    private void offerAlphabet() {
+        if (alphabetOffered) return;
+        alphabetOffered = true;
+        try {
+            if (SignSession.spellingClassifier(requireContext()).personalCount() > 0) return;
+        } catch (java.io.IOException e) {
+            return;
+        }
+        Snackbar.make(b.getRoot(), R.string.alphabet_offer, 8000)
+                .setAction(R.string.alphabet_start, v -> startActivity(AlphabetActivity.intent(requireContext()))).show();
     }
 
     private void updateSpellingDraft() {
@@ -365,7 +387,8 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         try {
             personal = SignSession.spellingClassifier(requireContext()).personalCount();
         } catch (java.io.IOException e) { personal = 0; }
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.spelling_choose_guide);
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.spelling_choose_guide)
+                .setPositiveButton(R.string.alphabet_title, (d, w) -> startActivity(AlphabetActivity.intent(requireContext())));
         if (personal > 0) builder.setNeutralButton(getString(R.string.spelling_clear_personal, personal), (d, w) -> {
             try {
                 SignSession.clearPersonalSpelling(requireContext());

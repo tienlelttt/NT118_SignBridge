@@ -29,7 +29,7 @@ public class HandOverlayView extends View {
         line.setStrokeWidth(3.5f * d);
         line.setStrokeCap(Paint.Cap.ROUND);
         line.setAlpha(220);
-        dot.setColor(ContextCompat.getColor(c, R.color.sb_secondary));
+        dot.setColor(ContextCompat.getColor(c, R.color.hand_bone));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
@@ -40,7 +40,7 @@ public class HandOverlayView extends View {
         result = visible;
         if (highlighted != highlight) {
             highlighted = highlight;
-            dot.setColor(ContextCompat.getColor(getContext(), highlight ? R.color.sb_tertiary : R.color.sb_secondary));
+            dot.setColor(ContextCompat.getColor(getContext(), highlight ? R.color.sb_tertiary : R.color.hand_bone));
         }
         invalidate();
     }
