@@ -438,8 +438,11 @@ khẩn cấp, gia đình, ăn uống, đi lại, thời gian…, chọn trong 44
 | Mô hình phát hành trước (1 mô hình) | 56,6% / 71,4% | 57,5% / 73,0% | |
 | + TTA lật gương khi nhận dạng | ±0,5 điểm | ±0 | Bỏ (train đã lật gương) |
 | Giới hạn nhận dạng trong bộ cốt lõi | – | gần như không đổi | Không dùng |
-| **Ghép 3 mô hình (3 seed)** | **58,2% / 72,8%** | **62,2% / 76,4%** | **Dùng trong app** (6,6 MB, ~6 ms/ký hiệu trên emulator) |
-| Tự nhận ở ngưỡng 0,7 (bản ghép) | 19,5% ký hiệu, đúng 96,5% | 27% ký hiệu, **đúng 100%** | Giữ ngưỡng 0,7 |
+| Ghép 3 mô hình (3 seed) | 58,2% / 72,8% | 62,2% / 76,4% | Thay bằng bản VSL400 |
+| Tự nhận ở ngưỡng 0,7 (bản ghép) | 19,5% ký hiệu, đúng 96,5% | 27% ký hiệu, đúng 100% | |
+| Bench 1 seed: không / có VSL400 (22/12, GPU Kaggle) | 47,2→48,5% / 62,3→64,7% | 46,7→49,6% / 59,6→68,8% | VSL400 có ích |
+| **Ghép 3 mô hình + VSL400 (2.348 video, 170 từ)** | **62,0% / 78,5%** | **62,7% / 82,2%** | **Dùng trong app** (6,6 MB, 4 ms/ký hiệu trên PC) |
+| Tự nhận ở ngưỡng 0,7 (bản VSL400) | 22,1% ký hiệu, đúng 95,9% | 36,5% ký hiệu, đúng 91,4% | Giữ 0,7 (app còn chặn chênh lệch 0,25) |
 
 Kiểm thử bản ghép: TFLite khớp Keras 300/300; trên Android khớp Python 20/20; unit 25/25; instrumented 7/7.
 
