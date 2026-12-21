@@ -21,6 +21,10 @@ QIPEDC: app **chỉ chứa trọng số mô hình và toạ độ khung xương*
 Trích dẫn bắt buộc (CC BY): *Cap Pham Dinh Thang. VieSign-10K: A Vietnamese Isolated Sign Language Dataset with Original
 and Signer-Independent Benchmark Splits. Zenodo, 2026.*
 
+**VSL400** (Zenodo 10.5281/zenodo.17943574, giấy phép **CC BY 4.0**; dùng bản sao Kaggle
+`nguyenanfms/vsl-vietnamese-sign-language-v2`): lấy 2.348 video của 170 từ trùng VieSign (7 người ký), trích landmark
+bằng `kaggle/vsl400_extract.py` rồi thêm vào tập huấn luyện (`--extra`). Test người ký lạ VieSign giữ nguyên.
+
 ## Chạy lại
 
 ```bash
