@@ -115,7 +115,7 @@
         <Preference
             app:iconSpaceReserved="false"
             app:key="about"
-            app:summary="Đồ án NT118 · AI trên máy: MediaPipe + LiteRT · Dữ liệu ký hiệu: VieSign-10K (CC BY 4.0)"
+            app:summary="Đồ án NT118 · AI trên máy: MediaPipe + LiteRT · Dữ liệu ký hiệu: VieSign-10K, VSL400 (CC BY 4.0)"
             app:title="SignBridge" />
         <Preference
             app:iconSpaceReserved="false"
