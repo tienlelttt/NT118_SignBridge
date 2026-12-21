@@ -62,10 +62,45 @@ public class VslSegmenterTest {
         assertFalse(segmenter.inProgress());
     }
 
-    private static float[][] frame(boolean hand) {
+    @Test
+    public void handRestingInViewIsNeverASign() {
+        VslSegmenter segmenter = new VslSegmenter();
+        for (int i = 0; i < 200; i++) {
+            assertNull(segmenter.feed(still(0.4f), i * 66L));
+            assertFalse(segmenter.inProgress());
+            assertFalse(segmenter.wasTooShort());
+        }
+        assertNull(segmenter.feed(frame(false), 200 * 66L));
+        assertNull(segmenter.feed(frame(false), 201 * 66L + 300));
+        assertFalse(segmenter.wasTooShort());
+    }
+
+    @Test
+    public void restBeforeSignIsCutToAShortPreRoll() {
+        VslSegmenter segmenter = new VslSegmenter();
+        long t = 0;
+        for (int i = 0; i < 30; i++, t += 66) segmenter.feed(still(0.4f), t);
+        for (int i = 0; i < 12; i++, t += 66) assertNull(segmenter.feed(frame(true), t));
+        assertTrue(segmenter.inProgress());
+        assertNull(segmenter.feed(frame(false), t));
+        List<float[][]> sign = segmenter.feed(frame(false), t + 300);
+        assertNotNull(sign);
+        assertTrue("chỉ giữ vài khung đứng yên trước khi ra dấu: " + sign.size(), sign.size() <= 12 + VslSegmenter.PRE_ROLL);
+    }
+
+    private float x = 0.2f;
+
+    /** Khung có tay: mỗi lần gọi tay dịch sang phải như đang ra dấu. */
+    private float[][] frame(boolean hand) {
+        if (!hand) return still(Float.NaN);
+        x += 0.05f;
+        return still(x);
+    }
+
+    private static float[][] still(float x) {
         float[][] row = new float[VslLandmarks.POINTS][3];
         for (float[] p : row) Arrays.fill(p, Float.NaN);
-        if (hand) for (int i = 21; i < 42; i++) row[i] = new float[]{0.4f, 0.5f, 0f};
+        if (!Float.isNaN(x)) for (int i = 21; i < 42; i++) row[i] = new float[]{x, 0.5f, 0f};
         return row;
     }
 }
