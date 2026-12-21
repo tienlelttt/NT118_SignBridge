@@ -1,0 +1,7 @@
+SignBridge fingerspelling model: derived hand landmarks from 46 QIPEDC VSL alphabet videos.
+Source: https://qipedc.moet.gov.vn/slang2
+Dataset publisher: aresusayhi, Kaggle VSL-Vietnamese Sign Languages, version 5.
+https://www.kaggle.com/datasets/aresusayhi/vsl-vietnamese-sign-languages
+Publisher-declared license: Apache License 2.0; see fingerspelling_LICENSE.txt.
+Modified: extracted and normalized hand trajectories; temporal template model built for SignBridge.
+No original videos or audio are packaged.

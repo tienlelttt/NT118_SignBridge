@@ -1,18 +1,12 @@
 package com.signbridge.ui.history;
 
-import android.Manifest;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.biometric.BiometricManager;
-import androidx.core.content.ContextCompat;
 import androidx.preference.EditTextPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
@@ -27,7 +21,6 @@ import com.signbridge.ai.GeminiClient;
 import com.signbridge.databinding.ActivitySettingsBinding;
 import com.signbridge.speech.Speaker;
 import com.signbridge.ui.PrivacyActivity;
-import com.signbridge.ui.learn.Reminders;
 
 /** Cài đặt: nhắc học, AI trực tuyến (cần đồng ý), giọng đọc, nhận diện, khóa Nhật ký, giao diện, quyền riêng tư. */
 public class SettingsActivity extends AppCompatActivity {
@@ -89,16 +82,6 @@ public class SettingsActivity extends AppCompatActivity {
                 return true;
             });
         }
-
-        private final ActivityResultLauncher<String> notifPermission = registerForActivityResult(
-                new ActivityResultContracts.RequestPermission(), granted -> {
-                    SwitchPreferenceCompat p = findPreference("reminder_on");
-                    if (!granted && p != null) {
-                        p.setChecked(false);
-                        Toast.makeText(requireContext(), "Cần quyền thông báo để nhắc học", Toast.LENGTH_LONG).show();
-                    }
-                    Reminders.schedule(requireContext());
-                });
 
         @Override
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -163,23 +146,6 @@ public class SettingsActivity extends AppCompatActivity {
                 return true;
             });
 
-            SwitchPreferenceCompat reminder = findPreference("reminder_on");
-            if (reminder != null) reminder.setOnPreferenceChangeListener((p, v) -> {
-                if ((Boolean) v && Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(requireContext(),
-                        Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                    notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
-                }
-                p.getPreferenceManager().getSharedPreferences().edit().putBoolean("reminder_on", (Boolean) v).apply();
-                Reminders.schedule(requireContext());
-                return true;
-            });
-            Preference hour = findPreference("reminder_hour");
-            if (hour != null) hour.setOnPreferenceChangeListener((p, v) -> {
-                p.getSharedPreferences().edit().putString("reminder_hour", (String) v).apply();
-                Reminders.schedule(requireContext());
-                return true;
-            });
-
             SwitchPreferenceCompat lock = findPreference("lock_history");
             if (lock != null) lock.setOnPreferenceChangeListener((p, v) -> {
                 if (!(Boolean) v) return true;
@@ -199,6 +165,11 @@ public class SettingsActivity extends AppCompatActivity {
             if (theme != null) theme.setOnPreferenceChangeListener((p, v) -> {
                 p.getSharedPreferences().edit().putString("theme", (String) v).apply();
                 SignBridgeApp.applyTheme(requireContext());
+                return true;
+            });
+            Preference onboarding = findPreference("onboarding");
+            if (onboarding != null) onboarding.setOnPreferenceClickListener(p -> {
+                startActivity(com.signbridge.ui.OnboardingActivity.intent(requireContext()));
                 return true;
             });
             Preference privacy = findPreference("privacy");

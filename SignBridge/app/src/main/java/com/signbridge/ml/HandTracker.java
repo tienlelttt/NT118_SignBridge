@@ -31,6 +31,7 @@ import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarker;
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult;
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker;
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarkerResult;
+import com.signbridge.BuildConfig;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,8 +43,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Pipeline on-device: CameraX → MediaPipe Hand Landmarker (2 tay × 21 điểm) + Pose Landmarker (thân trên)
  * → một hàng landmark VSL (xem {@link VslLandmarks}) cho bộ tách ký hiệu và mô hình chuỗi.
  * Mọi xử lý chạy trên một luồng nền; cờ isProcessing bỏ khung mới khi khung trước chưa xong để giao diện mượt.
- * Ảnh đưa vào MediaPipe được xoay đúng chiều và lật gương với camera trước (khớp khung xem trước);
- * hàng VSL được lật lại về ảnh KHÔNG gương giống dữ liệu huấn luyện.
+ * Ảnh đưa vào MediaPipe chỉ xoay đúng chiều, KHÔNG lật gương, giống dữ liệu huấn luyện.
+ * Chỉ tọa độ vẽ đè được lật với camera trước; giữ nguyên trái/phải của Pose và các tay cho mô hình VSL.
  */
 public class HandTracker {
     private static final String TAG = "HandTracker";
@@ -55,10 +56,16 @@ public class HandTracker {
         /** Hàng 53×3 cho mô hình VSL (NaN = không thấy). */
         public float[][] vslRow;
         public boolean hasHand;
+        /** Thời gian dò tay; khớp có thể vẽ ngay mà không chờ Pose. */
+        public long handInferenceMs;
+        public long timestampMs;
         public long inferenceMs;
     }
 
     public interface Listener {
+        /** Khớp để vẽ ngay sau bước dò tay, trước bước Pose và phân đoạn. Gọi trên luồng chính. */
+        default void onHandPreview(Result result) {}
+
         /** Gọi trên luồng chính cho MỌI khung đã xử lý (kể cả không thấy tay: hasHand = false). */
         void onHandResult(Result result);
 
@@ -73,10 +80,16 @@ public class HandTracker {
     private final AtomicBoolean isProcessing = new AtomicBoolean(false);
     private volatile boolean front = true;
     private volatile boolean closed;
-    private HandLandmarker hands;
-    private PoseLandmarker pose;
+    private volatile boolean poseEnabled = true;
+    // Dùng chung cả app: nạp ~13 MB mô hình một lần thay vì mỗi lần mở lại màn camera (đổi tab, luyện tập).
+    private static final Object MODELS = new Object();
+    private static volatile HandLandmarker hands;
+    private static volatile PoseLandmarker pose;
+    private static long lastTs; // MediaPipe VIDEO cần timestamp tăng dần trên cùng một instance
     private ProcessCameraProvider provider;
-    private long lastTs;
+    private long lastWordHandAtMs = -1;
+    private int debugFrames;
+    private boolean frameErrorReported;
 
     public HandTracker(Context context, LifecycleOwner owner, PreviewView previewView, Listener listener) {
         this.context = context.getApplicationContext();
@@ -87,9 +100,18 @@ public class HandTracker {
         executor.execute(this::initModels);
     }
 
-    private void initModels() {
+    /** Nạp sẵn mô hình trên luồng nền lúc mở app để màn camera mở nhanh. */
+    public static void warmUp(Context context) {
         try {
-            hands = HandLandmarker.createFromOptions(context, HandLandmarker.HandLandmarkerOptions.builder()
+            ensureModels(context.getApplicationContext());
+        } catch (Exception | LinkageError e) {
+            Log.w(TAG, "warmUp", e); // màn camera sẽ thử lại và báo lỗi cho người dùng
+        }
+    }
+
+    private static void ensureModels(Context context) {
+        synchronized (MODELS) {
+            if (hands == null) hands = HandLandmarker.createFromOptions(context, HandLandmarker.HandLandmarkerOptions.builder()
                     .setBaseOptions(BaseOptions.builder().setModelAssetPath("hand_landmarker.task")
                             .setDelegate(Delegate.CPU).build())
                     .setRunningMode(RunningMode.VIDEO)
@@ -98,16 +120,22 @@ public class HandTracker {
                     .setMinHandPresenceConfidence(0.5f)
                     .setMinTrackingConfidence(0.5f)
                     .build());
-            pose = PoseLandmarker.createFromOptions(context, PoseLandmarker.PoseLandmarkerOptions.builder()
+            if (pose == null) pose = PoseLandmarker.createFromOptions(context, PoseLandmarker.PoseLandmarkerOptions.builder()
                     .setBaseOptions(BaseOptions.builder().setModelAssetPath("pose_landmarker_lite.task")
                             .setDelegate(Delegate.CPU).build())
                     .setRunningMode(RunningMode.VIDEO)
                     .setNumPoses(1)
                     .build());
-        } catch (Throwable e) { // UnsatisfiedLinkError trên CPU không hỗ trợ (vd. emulator x86_64)
+        }
+    }
+
+    private void initModels() {
+        try {
+            ensureModels(context);
+        } catch (Exception | LinkageError e) {
             Log.e(TAG, "init", e);
-            String msg = e instanceof LinkageError // lần đầu UnsatisfiedLinkError, các lần sau NoClassDefFoundError
-                    ? "Thiết bị không hỗ trợ nhận dạng ký hiệu (cần điện thoại ARM)" : "Không tải được mô hình AI";
+            String msg = e instanceof LinkageError
+                    ? "Không tải được thư viện nhận dạng ký hiệu" : "Không tải được mô hình AI";
             ContextCompat.getMainExecutor(context).execute(() -> {
                 if (!closed) listener.onTrackerError(msg);
             });
@@ -131,6 +159,9 @@ public class HandTracker {
         if (provider != null) bind();
     }
 
+    /** Chế độ đánh vần chỉ cần bàn tay; không chờ suy luận thân người trên từng khung. */
+    public void setPoseEnabled(boolean enabled) { poseEnabled = enabled; }
+
     private void bind() {
         if (closed) return;
         ResolutionSelector previewRes = new ResolutionSelector.Builder()
@@ -146,6 +177,7 @@ public class HandTracker {
                 .setResolutionSelector(analysisRes)
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+                .setOutputImageRotationEnabled(true) // CameraX xoay bằng native, khỏi xoay Bitmap bằng Java mỗi khung
                 .build();
         analysis.setAnalyzer(executor, this::analyze);
         CameraSelector selector = front ? CameraSelector.DEFAULT_FRONT_CAMERA : CameraSelector.DEFAULT_BACK_CAMERA;
@@ -163,63 +195,113 @@ public class HandTracker {
     }
 
     private void analyze(ImageProxy image) {
-        if (closed || hands == null || pose == null || !isProcessing.compareAndSet(false, true)) {
+        boolean usePose = poseEnabled;
+        if (closed || hands == null || (usePose && pose == null) || !isProcessing.compareAndSet(false, true)) {
             image.close();
             return;
         }
+        Bitmap raw = null, bmp = null;
         try {
             long t0 = SystemClock.uptimeMillis();
-            Bitmap raw = image.toBitmap();
-            Matrix m = new Matrix();
-            m.postRotate(image.getImageInfo().getRotationDegrees());
-            boolean mirrored = front;
-            if (mirrored) m.postScale(-1f, 1f); // khớp với khung xem trước camera trước (đã lật gương)
-            Bitmap bmp = Bitmap.createBitmap(raw, 0, 0, raw.getWidth(), raw.getHeight(), m, true);
-            long ts = Math.max(lastTs + 1, t0);
-            lastTs = ts;
+            raw = image.toBitmap();
+            int rotation = image.getImageInfo().getRotationDegrees();
+            boolean mirroredPreview = front;
+            if (rotation == 0) bmp = raw;
+            else {
+                Matrix m = new Matrix();
+                m.postRotate(rotation);
+                bmp = Bitmap.createBitmap(raw, 0, 0, raw.getWidth(), raw.getHeight(), m, false);
+            }
+            // Native graph có thể còn giữ packet ảnh. Không recycle Bitmap đã chuyển vào task.
             MPImage mp = new BitmapImageBuilder(bmp).build();
-            HandLandmarkerResult hr = hands.detectForVideo(mp, ts);
-            PoseLandmarkerResult pr = pose.detectForVideo(mp, ts);
+            HandLandmarkerResult hr;
+            long ts;
+            synchronized (MODELS) {
+                ts = lastTs = Math.max(lastTs + 1, t0);
+                hr = hands.detectForVideo(mp, ts);
+            }
 
-            Result r = new Result();
-            r.imageWidth = bmp.getWidth();
-            r.imageHeight = bmp.getHeight();
-            List<float[][]> unmirrored = new ArrayList<>();
+            List<float[][]> modelHands = new ArrayList<>();
             for (List<NormalizedLandmark> lm : hr.landmarks()) {
-                float[][] view = new float[21][3], data = new float[21][3];
+                float[][] data = new float[21][3];
                 for (int i = 0; i < 21; i++) {
                     NormalizedLandmark p = lm.get(i);
-                    view[i][0] = p.x();
-                    view[i][1] = p.y();
-                    data[i][0] = mirrored ? 1f - p.x() : p.x();
+                    data[i][0] = p.x();
                     data[i][1] = p.y();
                     data[i][2] = p.z();
                 }
-                r.hands.add(view);
-                unmirrored.add(data);
+                modelHands.add(data);
             }
-            float[][] pose33 = null;
-            if (!pr.landmarks().isEmpty()) {
-                List<NormalizedLandmark> lm = pr.landmarks().get(0);
-                pose33 = new float[lm.size()][2];
-                for (int i = 0; i < lm.size(); i++) {
-                    pose33[i][0] = mirrored ? 1f - lm.get(i).x() : lm.get(i).x();
-                    pose33[i][1] = lm.get(i).y();
+            Result r = frameResult(modelHands, null, bmp.getWidth(), bmp.getHeight(), mirroredPreview);
+            r.timestampMs = t0;
+            r.handInferenceMs = SystemClock.uptimeMillis() - t0;
+            ContextCompat.getMainExecutor(context).execute(() -> {
+                if (!closed) listener.onHandPreview(r);
+            });
+
+            if (usePose && r.hasHand) lastWordHandAtMs = t0;
+            // Giữ Pose khi tay mất dấu thoáng qua giữa một ký hiệu, bỏ qua khi đang chờ ra dấu.
+            if (usePose && lastWordHandAtMs >= 0 && t0 - lastWordHandAtMs <= VslSegmenter.END_MISSING_MS) {
+                PoseLandmarkerResult pr;
+                synchronized (MODELS) {
+                    pr = pose.detectForVideo(mp, ts);
+                }
+                if (!pr.landmarks().isEmpty()) {
+                    List<NormalizedLandmark> lm = pr.landmarks().get(0);
+                    float[][] pose33 = new float[lm.size()][2];
+                    for (int i = 0; i < lm.size(); i++) {
+                        pose33[i][0] = lm.get(i).x();
+                        pose33[i][1] = lm.get(i).y();
+                    }
+                    r.vslRow = VslLandmarks.row(modelHands, pose33, bmp.getWidth() / (float) bmp.getHeight());
                 }
             }
-            r.vslRow = VslLandmarks.row(unmirrored, pose33, bmp.getWidth() / (float) bmp.getHeight());
-            r.hasHand = !unmirrored.isEmpty();
             r.inferenceMs = SystemClock.uptimeMillis() - t0;
-            if (bmp != raw) bmp.recycle();
+            if (BuildConfig.DEBUG && ++debugFrames % 30 == 0) {
+                Log.d(TAG, "mode=" + (usePose ? "words" : "spelling") + " hand=" + r.hasHand
+                        + " handMs=" + r.handInferenceMs + " totalMs=" + r.inferenceMs);
+            }
+            frameErrorReported = false;
             if (!closed) ContextCompat.getMainExecutor(context).execute(() -> {
                 if (!closed) listener.onHandResult(r);
             });
         } catch (Exception e) {
             Log.e(TAG, "analyze", e);
+            if (!frameErrorReported) {
+                frameErrorReported = true;
+                ContextCompat.getMainExecutor(context).execute(() -> {
+                    if (!closed) listener.onTrackerError("Không xử lý được ảnh camera. Hãy mở lại camera.");
+                });
+            }
         } finally {
+            // Bản thô riêng biệt chưa được đưa vào MediaPipe có thể giải phóng ngay.
+            if (raw != null && raw != bmp && !raw.isRecycled()) raw.recycle();
             image.close();
             isProcessing.set(false);
         }
+    }
+
+    /**
+     * Landmark từ ảnh không gương: chỉ bản sao dùng vẽ đè được lật theo khung xem trước.
+     * Không lật ảnh trước Pose rồi chỉ đảo x: cách đó giữ sai danh tính các khớp trái/phải khi đưa vào mô hình.
+     */
+    static Result frameResult(List<float[][]> modelHands, @Nullable float[][] pose33,
+                              int width, int height, boolean mirroredPreview) {
+        Result r = new Result();
+        r.imageWidth = width;
+        r.imageHeight = height;
+        r.vslRow = VslLandmarks.row(modelHands, pose33, width / (float) height);
+        r.hasHand = !modelHands.isEmpty();
+        for (float[][] data : modelHands) {
+            float[][] view = new float[data.length][3];
+            for (int i = 0; i < data.length; i++) {
+                view[i][0] = mirroredPreview ? 1f - data[i][0] : data[i][0];
+                view[i][1] = data[i][1];
+                view[i][2] = data[i][2];
+            }
+            r.hands.add(view);
+        }
+        return r;
     }
 
     /** Chạy một tác vụ nặng (vd. mô hình VSL) trên cùng luồng nền với MediaPipe, không chặn giao diện. */
@@ -232,12 +314,10 @@ public class HandTracker {
     }
 
     public void close() {
+        if (closed) return;
         closed = true;
         if (provider != null) provider.unbindAll();
-        executor.execute(() -> {
-            if (hands != null) hands.close();
-            if (pose != null) pose.close();
-        });
-        executor.shutdown();
+        executor.shutdown(); // mô hình dùng chung giữ lại cho lần mở camera sau
+
     }
 }

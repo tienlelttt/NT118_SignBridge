@@ -44,6 +44,7 @@ public class HistoryFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         b.recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         b.recycler.setAdapter(adapter);
+        com.signbridge.ui.Motion.listEnter(b.recycler);
         b.btnEditEmergency.setOnClickListener(v -> startActivity(EmergencyActivity.intent(requireContext(), true)));
         b.btnShowEmergency.setOnClickListener(v -> startActivity(EmergencyActivity.intent(requireContext(), false)));
         b.cardSettings.setOnClickListener(v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
@@ -74,8 +75,10 @@ public class HistoryFragment extends Fragment {
         String name = Account.displayName();
         b.tvAccountAvatar.setText(u == null ? "?" : name.substring(0, name.offsetByCodePoints(0, 1)).toUpperCase(Locale.getDefault()));
         b.tvAccountName.setText(u == null ? "Chưa đăng nhập" : name);
-        b.tvAccountSub.setText(u == null ? "Đăng nhập để lưu lịch sử hội thoại và tiến độ học" : u.getEmail());
-        b.btnAccount.setText(u == null ? "Đăng nhập" : "Tài khoản");
+        boolean pending = u != null && Account.isDeletionPending(requireContext(), u.getUid());
+        b.tvAccountSub.setText(u == null ? "Đăng nhập để lưu lịch sử hội thoại và tiến độ học"
+                : pending ? "Xóa tài khoản chưa hoàn tất" : u.getEmail());
+        b.btnAccount.setText(u == null ? "Đăng nhập" : pending ? "Tiếp tục xóa" : "Tài khoản");
     }
 
     private void load() {
@@ -97,6 +100,12 @@ public class HistoryFragment extends Fragment {
     }
 
     private void accountMenu() {
+        String uid = Account.uid();
+        if (uid == null) return;
+        if (Account.isDeletionPending(requireContext(), uid)) {
+            startActivity(LoginActivity.confirmDeletion(requireContext(), uid));
+            return;
+        }
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(Account.displayName())
                 .setItems(new String[]{"Đăng xuất", "Xóa tài khoản và toàn bộ dữ liệu"}, (d, which) -> {
@@ -111,20 +120,15 @@ public class HistoryFragment extends Fragment {
     }
 
     private void confirmDelete() {
+        String uid = Account.uid();
+        if (uid == null) return;
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Xóa tài khoản?")
-                .setMessage("Toàn bộ hội thoại đã lưu, chuỗi ngày học và tiến độ ôn tập trên máy chủ sẽ bị xóa vĩnh viễn, "
-                        + "không thể khôi phục. Thẻ khẩn cấp và câu nhanh trên máy này vẫn giữ nguyên.")
+                .setMessage("Hội thoại đã lưu, điểm theo ngày, tiến độ học và tài khoản sẽ bị xóa vĩnh viễn. "
+                        + "Nháp đang mở, thẻ khẩn cấp và câu nhanh vẫn lưu trên máy.")
                 .setNegativeButton("Hủy", null)
-                .setPositiveButton("Xóa vĩnh viễn", (d, w) -> Account.deleteAccount().addOnCompleteListener(t -> {
-                    if (getContext() == null) return;
-                    Toast.makeText(getContext(), t.isSuccessful() ? "Đã xóa tài khoản"
-                            : "Chưa xóa được: " + Account.errorText(t.getException()), Toast.LENGTH_LONG).show();
-                    if (b != null) {
-                        renderAccount();
-                        load();
-                    }
-                }))
+                .setPositiveButton("Tiếp tục xác thực", (d, w) ->
+                        startActivity(LoginActivity.confirmDeletion(requireContext(), uid)))
                 .show();
     }
 

@@ -3,6 +3,7 @@ package com.signbridge.data;
 import android.content.Context;
 import android.util.Log;
 
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
 import com.google.firebase.auth.FirebaseAuth;
@@ -51,9 +52,9 @@ public final class Cloud {
     }
 
     /** Xóa dữ liệu Firestore đã đệm trên máy. Sau terminate() phải cấu hình lại instance mới (emulator). */
-    static void clearLocalCache() {
+    static Task<Void> clearLocalCache() {
         FirebaseFirestore old = FirebaseFirestore.getInstance();
-        old.terminate().continueWithTask(t -> old.clearPersistence()).addOnCompleteListener(t -> {
+        return old.terminate().onSuccessTask(v -> old.clearPersistence()).addOnCompleteListener(t -> {
             if (emulator) FirebaseFirestore.getInstance().useEmulator(EMULATOR_HOST, 8080);
         });
     }

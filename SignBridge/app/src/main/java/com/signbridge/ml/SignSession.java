@@ -8,7 +8,11 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.LifecycleOwner;
 
 import com.signbridge.data.DbHelper;
+import com.signbridge.BuildConfig;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -27,15 +31,21 @@ public class SignSession implements HandTracker.Listener {
         void onSign(VslClassifier.Result result);
 
         void onSessionError(String message);
+
+        default void onSpellingResult(FingerspellingClassifier.Result result) {}
     }
 
     private static VslClassifier sharedClassifier;
+    private static FingerspellingClassifier sharedSpelling;
     private final Context context;
     private final HandTracker tracker;
     private final VslSegmenter segmenter = new VslSegmenter();
+    private final FingerspellingSegmenter spellingSegmenter = new FingerspellingSegmenter();
     private final Listener listener;
     private final int topK;
     private volatile boolean closed;
+    private boolean spellingMode, awaitingSpelling, spellingPaused;
+    private int modeGeneration;
 
     public SignSession(Context c, LifecycleOwner owner, PreviewView preview, int topK, Listener listener) {
         this.context = c.getApplicationContext();
@@ -45,9 +55,11 @@ public class SignSession implements HandTracker.Listener {
         tracker.runInBackground(() -> {
             try {
                 classifier(context).setCustom(loadCustom(context));
-            } catch (IOException e) {
+            } catch (Exception e) {
                 Log.e("SignSession", "model", e);
-                post(() -> listener.onSessionError("Không tải được mô hình ký hiệu"));
+                post(() -> {
+                    if (!closed) listener.onSessionError("Không tải được mô hình ký hiệu");
+                });
             }
         });
         tracker.start();
@@ -57,6 +69,86 @@ public class SignSession implements HandTracker.Listener {
     public static synchronized VslClassifier classifier(Context c) throws IOException {
         if (sharedClassifier == null) sharedClassifier = new VslClassifier(c.getApplicationContext());
         return sharedClassifier;
+    }
+
+    public static synchronized FingerspellingClassifier spellingClassifier(Context c) throws IOException {
+        if (sharedSpelling == null) {
+            sharedSpelling = new FingerspellingClassifier(c.getApplicationContext().getAssets().open(FingerspellingClassifier.ASSET));
+            File file = personalFile(c);
+            if (file.exists()) {
+                try {
+                    sharedSpelling.readPersonal(new FileInputStream(file));
+                } catch (IOException e) {
+                    Log.e("SignSession", "personal spelling", e);
+                    if (!file.delete()) Log.w("SignSession", "không xóa được mẫu cá nhân hỏng");
+                }
+            }
+        }
+        return sharedSpelling;
+    }
+
+    /** Mẫu chữ cái của chính người dùng, chỉ lưu trong máy (bộ nhớ riêng của app), không gửi đi. */
+    private static File personalFile(Context c) {
+        return new File(c.getApplicationContext().getFilesDir(), "fingerspelling_personal.bin");
+    }
+
+    /** Người dùng xác nhận đoạn vừa ra dấu là chữ {@code letter}: lưu làm mẫu cá nhân cho lần sau. */
+    public void learnSpelling(String letter, FingerspellingClassifier.Result result) {
+        if (result == null || result.features == null) return;
+        tracker.runInBackground(() -> {
+            try {
+                spellingClassifier(context).addPersonal(letter, result.features);
+                savePersonal(context);
+            } catch (Exception e) {
+                Log.e("SignSession", "learn spelling", e);
+            }
+        });
+    }
+
+    /** Hoàn tác learnSpelling (cùng luồng nền nên luôn chạy sau lần học tương ứng). */
+    public void forgetSpelling(String letter, FingerspellingClassifier.Result result) {
+        if (result == null || result.features == null) return;
+        tracker.runInBackground(() -> {
+            try {
+                if (spellingClassifier(context).removePersonal(letter, result.features)) savePersonal(context);
+            } catch (Exception e) {
+                Log.e("SignSession", "forget spelling", e);
+            }
+        });
+    }
+
+    public static synchronized void clearPersonalSpelling(Context c) throws IOException {
+        spellingClassifier(c).clearPersonal();
+        File file = personalFile(c);
+        if (file.exists() && !file.delete()) throw new IOException("Không xóa được mẫu cá nhân");
+    }
+
+    private static synchronized void savePersonal(Context c) throws IOException {
+        File file = personalFile(c), tmp = new File(file.getPath() + ".tmp");
+        try (FileOutputStream out = new FileOutputStream(tmp)) {
+            spellingClassifier(c).writePersonal(out);
+        }
+        if (!tmp.renameTo(file)) throw new IOException("Không lưu được mẫu cá nhân");
+    }
+
+    public void setSpellingMode(boolean enabled) {
+        spellingMode = enabled;
+        modeGeneration++;
+        awaitingSpelling = false;
+        spellingPaused = false;
+        segmenter.reset(); spellingSegmenter.reset();
+        tracker.setPoseEnabled(!enabled);
+    }
+
+    public boolean isAwaitingSpelling() { return awaitingSpelling; }
+    public void continueSpelling() { awaitingSpelling = false; }
+    public void setSpellingPaused(boolean paused) { spellingPaused = paused; spellingSegmenter.reset(); }
+    public void finishSpellingLetter() {
+        if (closed || !spellingMode || awaitingSpelling) return;
+        List<float[][]> captured = spellingSegmenter.finish();
+        if (captured == null && !spellingSegmenter.wasTooShort())
+            listener.onSessionError("Chưa thấy tay đang ra dấu để chốt. Hãy giơ tay vào khung rồi bấm lại.");
+        else submitSpelling(captured);
     }
 
     /** Nguyên mẫu (embedding trung bình) của các ký hiệu người dùng đã tự dạy. */
@@ -78,28 +170,92 @@ public class SignSession implements HandTracker.Listener {
     }
 
     public void switchCamera() {
+        resetSegment();
         tracker.switchCamera();
     }
 
     /** Bỏ ký hiệu đang ra dở (vd. khi chuyển bước luyện tập). */
     public void resetSegment() {
+        modeGeneration++; // kết quả phân loại đang chạy của đoạn cũ bị bỏ, không thêm chữ sau khi Xóa
+        awaitingSpelling = false;
         segmenter.reset();
+        spellingSegmenter.reset();
+    }
+
+    @Override
+    public void onHandPreview(HandTracker.Result r) {
+        if (!closed && !spellingMode) listener.onFrame(r, progress());
     }
 
     @Override
     public void onHandResult(HandTracker.Result r) {
         if (closed) return;
-        List<float[][]> seg = segmenter.feed(r.vslRow);
-        listener.onFrame(r, segmenter.inProgress() ? Math.max(0.05f, segmenter.progress()) : 0f);
-        if (seg == null) return;
+        if (spellingMode) {
+            List<float[][]> captured = awaitingSpelling || spellingPaused ? null : spellingSegmenter.feed(r.vslRow, r.timestampMs);
+            listener.onFrame(r, progress());
+            if (captured != null) submitSpelling(captured);
+            else if (!awaitingSpelling && !spellingPaused && spellingSegmenter.wasTooShort())
+                listener.onSessionError("Chữ vừa ra dấu quá ngắn. Hãy ra trọn động tác rồi hạ tay.");
+            return;
+        }
+        List<float[][]> seg = segmenter.feed(r.vslRow, r.timestampMs);
+        listener.onFrame(r, progress());
+        if (seg == null) {
+            if (segmenter.wasTooShort())
+                listener.onSessionError("Camera chưa ghi đủ động tác. Hãy thử ra dấu chậm hơn.");
+            return;
+        }
+        final int generation = modeGeneration;
         tracker.runInBackground(() -> {
             try {
                 VslClassifier.Result res = classifier(context).classify(seg, topK);
                 post(() -> {
-                    if (!closed) listener.onSign(res);
+                    if (!closed && !spellingMode && generation == modeGeneration) listener.onSign(res);
                 });
             } catch (Exception e) {
                 Log.e("SignSession", "classify", e);
+                post(() -> {
+                    if (!closed && !spellingMode && generation == modeGeneration)
+                        listener.onSessionError("Không nhận dạng được ký hiệu. Hãy thử lại.");
+                });
+            }
+        });
+    }
+
+    private float progress() {
+        if (spellingMode) return spellingSegmenter.inProgress() ? Math.max(.05f, spellingSegmenter.progress()) : 0;
+        return segmenter.inProgress() ? Math.max(.05f, segmenter.progress()) : 0;
+    }
+
+    private void submitSpelling(List<float[][]> captured) {
+        if (BuildConfig.DEBUG) Log.d("Fingerspelling", "segment frames=" + (captured == null ? 0 : captured.size())
+                + " tooShort=" + spellingSegmenter.wasTooShort());
+        if (captured == null) {
+            if (spellingSegmenter.wasTooShort()) listener.onSessionError("Chưa ghi đủ động tác của chữ.");
+            return;
+        }
+        awaitingSpelling = true;
+        final int generation = modeGeneration;
+        tracker.runInBackground(() -> {
+            try {
+                FingerspellingClassifier.Result result = spellingClassifier(context).classify(captured);
+                if (BuildConfig.DEBUG) {
+                    StringBuilder summary = new StringBuilder("auto=" + result.automatic);
+                    for (FingerspellingClassifier.Candidate c : result.top)
+                        summary.append(' ').append(c.letter).append(':').append(c.distance);
+                    Log.d("Fingerspelling", summary.toString());
+                }
+                post(() -> {
+                    if (!closed && spellingMode && generation == modeGeneration) listener.onSpellingResult(result);
+                });
+            } catch (Exception e) {
+                Log.e("SignSession", "spelling", e);
+                post(() -> {
+                    if (!closed && generation == modeGeneration) {
+                        awaitingSpelling = false;
+                        listener.onSessionError("Không nhận dạng được chữ. Hãy thử lại.");
+                    }
+                });
             }
         });
     }

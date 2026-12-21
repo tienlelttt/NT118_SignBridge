@@ -27,6 +27,7 @@
             android:layout_weight="1">
 
             <LinearLayout
+                android:animateLayoutChanges="true"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
@@ -79,7 +80,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSpeakInfo"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.SB.Button.Tinted"
                 android:layout_width="0dp"
                 android:layout_height="60dp"
                 android:layout_marginEnd="8dp"
@@ -108,7 +109,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn115"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="0dp"
                 android:layout_height="56dp"
                 android:layout_marginStart="4dp"
@@ -120,7 +121,7 @@
                 app:strokeColor="?attr/colorError" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn114"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="0dp"
                 android:layout_height="56dp"
                 android:layout_marginStart="4dp"
@@ -132,7 +133,7 @@
                 app:strokeColor="?attr/colorError" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn113"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="0dp"
                 android:layout_height="56dp"
                 android:layout_marginStart="4dp"
@@ -146,7 +147,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSms"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Widget.SB.Button.Tinted"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_margin="16dp"

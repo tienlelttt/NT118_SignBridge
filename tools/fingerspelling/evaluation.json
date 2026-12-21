@@ -1,0 +1,319 @@
+{
+  "clips": 46,
+  "letters": 29,
+  "frames": 16,
+  "features": 69,
+  "protocol": "leave-one-video-out for letters with >=2 clips; not a 29-letter signer-independent score",
+  "validation": [
+    {
+      "video": "D0490B.mp4",
+      "label": "ă",
+      "predicted": "h",
+      "distance": 0.24569834768772125,
+      "top3": [
+        "h",
+        "ô",
+        "ă"
+      ]
+    },
+    {
+      "video": "D0490N.mp4",
+      "label": "ă",
+      "predicted": "ă",
+      "distance": 0.005768773145973682,
+      "top3": [
+        "ă",
+        "â",
+        "a"
+      ]
+    },
+    {
+      "video": "D0491B.mp4",
+      "label": "â",
+      "predicted": "a",
+      "distance": 0.16577738523483276,
+      "top3": [
+        "a",
+        "ô",
+        "ê"
+      ]
+    },
+    {
+      "video": "D0491N.mp4",
+      "label": "â",
+      "predicted": "â",
+      "distance": 0.002290747594088316,
+      "top3": [
+        "â",
+        "ă",
+        "ê"
+      ]
+    },
+    {
+      "video": "D0491T.mp4",
+      "label": "â",
+      "predicted": "â",
+      "distance": 0.002290747594088316,
+      "top3": [
+        "â",
+        "ă",
+        "ê"
+      ]
+    },
+    {
+      "video": "D0497B.mp4",
+      "label": "ê",
+      "predicted": "ô",
+      "distance": 0.13502512872219086,
+      "top3": [
+        "ô",
+        "â",
+        "e"
+      ]
+    },
+    {
+      "video": "D0497N.mp4",
+      "label": "ê",
+      "predicted": "ê",
+      "distance": 0.0019449457759037614,
+      "top3": [
+        "ê",
+        "ô",
+        "â"
+      ]
+    },
+    {
+      "video": "D0497T.mp4",
+      "label": "ê",
+      "predicted": "ê",
+      "distance": 0.0019449457759037614,
+      "top3": [
+        "ê",
+        "ô",
+        "â"
+      ]
+    },
+    {
+      "video": "D0498B.mp4",
+      "label": "g",
+      "predicted": "g",
+      "distance": 0.2620342969894409,
+      "top3": [
+        "g",
+        "x",
+        "q"
+      ]
+    },
+    {
+      "video": "D0500B.mp4",
+      "label": "h",
+      "predicted": "t",
+      "distance": 0.1285439282655716,
+      "top3": [
+        "t",
+        "b",
+        "ê"
+      ]
+    },
+    {
+      "video": "D0500N.mp4",
+      "label": "h",
+      "predicted": "h",
+      "distance": 0.1071934849023819,
+      "top3": [
+        "h",
+        "u",
+        "ô"
+      ]
+    },
+    {
+      "video": "D0507B.mp4",
+      "label": "ô",
+      "predicted": "ê",
+      "distance": 0.13502512872219086,
+      "top3": [
+        "ê",
+        "e",
+        "â"
+      ]
+    },
+    {
+      "video": "D0507N.mp4",
+      "label": "ô",
+      "predicted": "ô",
+      "distance": 0.0023456872440874577,
+      "top3": [
+        "ô",
+        "ê",
+        "h"
+      ]
+    },
+    {
+      "video": "D0507T.mp4",
+      "label": "ô",
+      "predicted": "ô",
+      "distance": 0.0023456872440874577,
+      "top3": [
+        "ô",
+        "ê",
+        "â"
+      ]
+    },
+    {
+      "video": "D0509N.mp4",
+      "label": "p",
+      "predicted": "p",
+      "distance": 0.0033405739814043045,
+      "top3": [
+        "p",
+        "q",
+        "m"
+      ]
+    },
+    {
+      "video": "D0509T.mp4",
+      "label": "p",
+      "predicted": "p",
+      "distance": 0.0033405739814043045,
+      "top3": [
+        "p",
+        "q",
+        "m"
+      ]
+    },
+    {
+      "video": "D0513B.mp4",
+      "label": "t",
+      "predicted": "t",
+      "distance": 0.0948103666305542,
+      "top3": [
+        "t",
+        "h",
+        "ê"
+      ]
+    },
+    {
+      "video": "D0513N.mp4",
+      "label": "t",
+      "predicted": "t",
+      "distance": 0.0948103666305542,
+      "top3": [
+        "t",
+        "h",
+        "ê"
+      ]
+    },
+    {
+      "video": "D0513T.mp4",
+      "label": "t",
+      "predicted": "t",
+      "distance": 0.1381988525390625,
+      "top3": [
+        "t",
+        "h",
+        "ê"
+      ]
+    },
+    {
+      "video": "D0517B.mp4",
+      "label": "x",
+      "predicted": "ơ",
+      "distance": 0.24874000251293182,
+      "top3": [
+        "ơ",
+        "s",
+        "g"
+      ]
+    },
+    {
+      "video": "D0517T.mp4",
+      "label": "x",
+      "predicted": "x",
+      "distance": 0.0044986167922616005,
+      "top3": [
+        "x",
+        "k",
+        "d"
+      ]
+    },
+    {
+      "video": "D0490T.mp4",
+      "label": "ă",
+      "predicted": "ă",
+      "distance": 0.005768773145973682,
+      "top3": [
+        "ă",
+        "â",
+        "a"
+      ]
+    },
+    {
+      "video": "D0498N.mp4",
+      "label": "g",
+      "predicted": "g",
+      "distance": 0.2620342969894409,
+      "top3": [
+        "g",
+        "x",
+        "r"
+      ]
+    },
+    {
+      "video": "D0500T.mp4",
+      "label": "h",
+      "predicted": "h",
+      "distance": 0.1071934849023819,
+      "top3": [
+        "h",
+        "u",
+        "ô"
+      ]
+    },
+    {
+      "video": "D0509B.mp4",
+      "label": "p",
+      "predicted": "đ",
+      "distance": 0.18906435370445251,
+      "top3": [
+        "đ",
+        "s",
+        "ơ"
+      ]
+    },
+    {
+      "video": "D0517N.mp4",
+      "label": "x",
+      "predicted": "x",
+      "distance": 0.0044986167922616005,
+      "top3": [
+        "x",
+        "k",
+        "d"
+      ]
+    }
+  ],
+  "correct": 19,
+  "tested": 26,
+  "single_clip_letters": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "đ",
+    "e",
+    "i",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "ơ",
+    "q",
+    "r",
+    "s",
+    "u",
+    "ư",
+    "v",
+    "y"
+  ]
+}

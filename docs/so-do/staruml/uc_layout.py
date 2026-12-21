@@ -44,15 +44,15 @@ def uc_details():
         U("pd", "Phiên dịch ký hiệu sang chữ", 210, 180, 230),
         U("chon", "Chọn ứng viên ký hiệu", 210, 60), U("ghep", "Ghép câu bằng AI", 480, 70),
         U("go", "Gõ chữ để đọc to", 210, 300), U("nd", "Nhận dạng ký hiệu qua camera", 620, 180, 240),
-        U("doc", "Đọc to câu", 560, 290),
+        U("doc", "Đọc to câu", 560, 290), U("dv", "Đánh vần chữ cái", 565, 235),
         U("pdn", "Phiên dịch lời nói sang ký hiệu", 210, 520, 240),
         U("phude", "Phụ đề liên tục", 210, 405), U("trich", "Trích ký hiệu bằng AI", 480, 420),
         U("gonghe", "Gõ chữ trả lời", 210, 640), U("ndgn", "Nhận dạng giọng nói", 620, 520),
         U("anim", "Phát hình động ký hiệu", 560, 630),
     ], [("extend", "chon", "pd"), ("extend", "ghep", "pd"), ("extend", "go", "pd"),
-        ("include", "pd", "nd"), ("include", "pd", "doc"),
+        ("include", "pd", "nd"), ("extend", "doc", "pd"), ("extend", "dv", "pd"),
         ("extend", "phude", "pdn"), ("extend", "trich", "pdn"), ("extend", "gonghe", "pdn"),
-        ("include", "pdn", "ndgn"), ("include", "pdn", "anim")]))
+        ("extend", "ndgn", "pdn"), ("extend", "anim", "pdn")]))
     out.append(uc_diagram("02_uc_cau_nhanh", [
         U("ql", "Quản lý thẻ câu nhanh", 200, 190), U("them", "Thêm thẻ", 200, 70),
         U("sua", "Sửa thẻ", 460, 110), U("xoa", "Xóa thẻ", 460, 265), U("kp", "Khôi phục thẻ mặc định", 200, 315),
