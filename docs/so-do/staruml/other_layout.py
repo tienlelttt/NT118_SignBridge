@@ -171,10 +171,11 @@ def state_diagrams():
                   T("gc", "f"), T("bb", "f"), dict(T("knr", "f"), points=[[765, 310], [765, 853], [388, 853]])]})
     out.append({"kind": "state", "name": "07_tt_hoi_thoai", "nodes": [
         P("i", "initial", 290, 20), S("nhap", "NHAP", 220, 100), P("f0", "final", 40, 112),
-        S("cho", "CHO_DONG_BO", 220, 260), S("tc", "BI_TU_CHOI", 560, 260), P("f1", "final", 632, 420),
+        S("cho", "CHO_DONG_BO", 220, 260), S("tc", "LUU_THAT_BAI", 560, 260),
         S("ok", "DA_DONG_BO", 220, 420), S("tt", "DA_TOM_TAT", 560, 580), S("xoa", "DA_XOA", 220, 740), P("f2", "final", 292, 880)],
         "links": [T("i", "nhap", "Câu đầu tiên"), T("nhap", "f0", "Bắt đầu hội thoại mới"), T("nhap", "cho", "Lưu khi đã đăng nhập"),
-                  T("cho", "ok", "Firestore chấp nhận"), T("cho", "tc", "Rules từ chối"), T("tc", "f1"),
+                  T("cho", "ok", "Firestore chấp nhận"), T("cho", "tc", "Máy chủ từ chối"),
+                  dict(T("tc", "cho", "Thử lại cùng mã"), points=[[632, 260], [632, 210], [292, 210], [292, 260]]),
                   T("ok", "tt", "Tóm tắt bằng AI"), T("ok", "xoa", "Xóa hội thoại"), T("tt", "xoa", "Xóa hội thoại"), T("xoa", "f2")]})
     out.append({"kind": "state", "name": "07_tt_leitner", "nodes": [
         P("i", "initial", 70, 20), S("h1", "HOP_1", 0, 100, 150), S("h2", "HOP_2", 0, 250, 150), S("h3", "HOP_3", 0, 400, 150),
@@ -184,16 +185,18 @@ def state_diagrams():
                   # "Sai" quay về HOP_1 theo đường vòng bên phải, mỗi đường một làn để không chồng lên mũi tên "Đúng"
                   *[dict(T(f"h{k}", "h1", "Sai"), points=[[150, 100 + 150 * (k - 1) + 25], [150 + 40 * (k - 1), 100 + 150 * (k - 1) + 25],
                                                          [150 + 40 * (k - 1), 148 - 10 * k], [150, 148 - 10 * k]]) for k in range(2, 6)]]})
-    # Cặp chuyển trạng thái hai chiều: chiều về đi làn riêng bên cạnh để mũi tên và nhãn không chồng nhau
     out.append({"kind": "state", "name": "07_tt_tai_khoan", "nodes": [
-        P("i", "initial", 392, 20), S("k", "KHACH", 320, 100), S("dn", "DA_DANG_NHAP", 320, 270), S("dx", "DANG_XOA", 320, 440),
-        S("x", "DA_XOA", 700, 440)],
-        "links": [T("i", "k"), T("k", "dn", "Đăng ký hoặc đăng nhập thành công"),
-                  dict(T("dn", "k", "Đăng xuất / Xóa bộ nhớ đệm"), points=[[490, 295], [660, 295], [660, 135], [490, 135]]),
-                  T("dn", "dx", "Xác nhận xóa tài khoản"),
-                  dict(T("dx", "dn", "Lỗi: cần đăng nhập lại, mất mạng"), points=[[320, 465], [140, 465], [140, 295], [320, 295]]),
-                  T("dx", "x", "Xóa dữ liệu và tài khoản thành công"),
-                  dict(T("x", "k", "Đăng xuất"), points=[[785, 440], [785, 110], [490, 110]])]})
+        P("i", "initial", 382, 20), S("k", "KHACH", 310, 100), S("dn", "DA_DANG_NHAP", 310, 255),
+        S("xt", "CHO_XAC_THUC_LAI", 310, 415), S("dx", "DANG_XOA", 310, 575),
+        S("loi", "XOA_CHUA_HOAN_TAT", 680, 575), S("x", "DA_XOA", 310, 755)],
+        "links": [T("i", "k"), T("k", "dn", "Đăng nhập thành công"),
+                  dict(T("dn", "k", "Đăng xuất"), points=[[455, 280], [575, 280], [575, 125], [455, 125]]),
+                  T("dn", "xt", "Xác nhận yêu cầu xóa"),
+                  dict(T("xt", "dn", "Hủy hoặc xác thực lỗi"), points=[[310, 440], [100, 440], [100, 280], [310, 280]]),
+                  T("xt", "dx", "Xác thực lại thành công"),
+                  T("dx", "loi", "Lỗi Firestore hoặc Auth"),
+                  dict(T("loi", "xt", "Xác thực để tiếp tục"), points=[[752, 575], [752, 440], [455, 440]]),
+                  T("dx", "x", "Firestore và Auth đã xác nhận")]})
     out.append({"kind": "state", "name": "07_tt_ai", "nodes": [
         P("i", "initial", 132, 20), S("tat", "TAT", 60, 100), S("cho", "CHO_DONG_Y", 440, 100), S("ss", "SAN_SANG", 60, 320),
         S("kkd", "KHONG_KHA_DUNG", 440, 320)],

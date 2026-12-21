@@ -6,15 +6,16 @@ Cập nhật: 14/12/2026
 • Âm thanh micro: được chuyển thành chữ bởi dịch vụ nhận dạng giọng nói của hệ điều hành Android (có thể dùng máy chủ của Google tùy thiết lập máy). SignBridge không lưu bản ghi âm.
 • Thẻ thông tin khẩn cấp (họ tên, nhóm máu, dị ứng, bệnh nền, người liên hệ): chỉ lưu trên máy này, không đồng bộ lên máy chủ.
 • Câu nhanh tự tạo, ký hiệu tự dạy, hội thoại đang diễn ra (bản nháp): chỉ lưu trên máy này.
+• Mẫu đánh vần từ lần bạn xác nhận chữ: chỉ lưu đặc trưng chuyển động trong bộ nhớ riêng của ứng dụng. Có thể xóa trong **Phiên dịch → Đánh vần → Mẫu → Xóa mẫu của tôi**.
 
 2. Dữ liệu lưu trên máy chủ (chỉ khi bạn đăng nhập)
-• Tài khoản: email, tên hiển thị, mật khẩu (được Firebase Authentication mã hóa, chúng tôi không đọc được).
+• Tài khoản: Firebase Authentication lưu email và tên hiển thị. Nếu đăng ký bằng email, Firebase quản lý mật khẩu. Nếu đăng nhập bằng Google, Firebase dùng thông tin xác thực từ Google cùng email và tên hiển thị để đăng nhập vào SignBridge. SignBridge không truy cập mật khẩu Google hoặc hộp thư Gmail.
 • Hội thoại bạn chủ động bấm "Lưu" và bản tóm tắt AI của hội thoại đó.
 • Tiến độ học: điểm theo ngày, chuỗi ngày học, kết quả ôn tập từng ký hiệu, điểm quiz/luyện tập.
 Dữ liệu được lưu trên Google Cloud Firestore, mã hóa khi truyền và khi lưu trữ. Quy tắc bảo mật chỉ cho phép chính tài khoản của bạn đọc và ghi.
 
 3. AI trực tuyến (tùy chọn, tắt mặc định cho tới khi bạn đồng ý)
-Khi bạn bật và đồng ý, nội dung cần xử lý (danh sách từ ký hiệu, câu vừa nói, hoặc hội thoại cần tóm tắt) được gửi tới máy chủ của SignBridge rồi tới Google Gemini để ghép câu, chọn ký hiệu hoặc tóm tắt. Thẻ khẩn cấp không bao giờ được gửi. Khi tắt AI, mọi chức năng phiên dịch vẫn chạy offline.
+Khi bạn bật và đồng ý, nội dung cần xử lý (danh sách từ ký hiệu, câu vừa nói, hoặc hội thoại cần tóm tắt) được gửi tới máy chủ của SignBridge rồi tới Google Gemini để ghép câu, chọn ký hiệu hoặc tóm tắt. Thẻ khẩn cấp không bao giờ được gửi. Khi tắt AI, ứng dụng ghép câu và khớp ký hiệu trên máy. Nhận giọng nói phụ thuộc dịch vụ và gói tiếng Việt trên thiết bị. Tóm tắt hội thoại cần AI trực tuyến.
 
 3b. Đóng góp dữ liệu ký hiệu (tùy chọn, tắt mặc định)
 Nếu bạn bật "Đóng góp mẫu ký hiệu" trong Cài đặt, khi luyện tập hoặc dạy ký hiệu mới app lưu trên máy toạ độ khung xương bàn tay và thân (không có hình ảnh, không gắn tài khoản, chỉ kèm một mã ẩn danh ngẫu nhiên của lượt cài). Dữ liệu chỉ rời máy khi bạn tự bấm "Gửi dữ liệu đã đóng góp" và chọn nơi gửi. Nhóm phát triển dùng dữ liệu này để huấn luyện lại mô hình nhận dạng. Bạn có thể xóa dữ liệu trên máy bất cứ lúc nào; để xóa dữ liệu đã gửi, liên hệ nhóm phát triển kèm mã ẩn danh trong tên file.

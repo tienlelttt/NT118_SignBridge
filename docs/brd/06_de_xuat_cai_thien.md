@@ -8,9 +8,9 @@
 
 | Mã | Vấn đề | Ảnh hưởng | Đề xuất |
 |---|---|---|---|
-| N-01 | `saveConversation` trả về thành công ngay sau khi ghi vào bộ đệm, không theo dõi kết quả đồng bộ | Nếu máy chủ từ chối (ví dụ vi phạm rules), hội thoại biến mất khỏi Nhật ký mà người dùng không được báo | Lắng nghe kết quả `set()` và báo lỗi khi đồng bộ thất bại |
+| N-01 | Báo lưu trước máy chủ và xóa nháp quá sớm | Đã sửa trong UC03 | Duy trì kiểm thử AC-03.1, AC-03.4 và AC-03.6 |
 | N-02 | `firestore.rules` chỉ kiểm tra số phần tử `messages`, không kiểm tra kiểu và độ dài từng phần tử | Client bị sửa đổi có thể ghi phần tử sai kiểu hoặc chuỗi rất dài (vẫn bị giới hạn 1 MiB/tài liệu) | Bổ sung kiểm tra phần tử, hoặc giới hạn tổng kích thước |
-| N-03 | Có hai cách xóa tài khoản: Cloud Function `deleteAccount` và `Account.deleteAccount` phía client; ứng dụng chỉ dùng cách phía client | Hàm máy chủ không được dùng; khi thêm collection mới phải sửa cả hai nơi | Vì gói Spark không chạy Cloud Functions, giữ cách phía client và ghi chú hàm máy chủ chỉ dành cho gói Blaze; mỗi collection mới phải được thêm vào `Account.deleteAccount` |
+| N-03 | Xóa tài khoản dùng hai dịch vụ, Firestore và Auth | UC18 đã có xác thực lại, khóa ghi khi dọn dữ liệu và tiếp tục sau lỗi | Triển khai Rules đi kèm. Dấu khóa theo UID ngăn tạo lại dữ liệu giữa hai yêu cầu và sau khi xóa Auth. |
 | N-04 | Hằng số `Learning.POINTS_REVIEW` khai báo nhưng không được dùng | Không có điểm riêng cho lượt ôn tập | Dùng hoặc xóa hằng số |
 | N-05 | Chưa có chức năng xóa toàn bộ lịch sử hội thoại; `DbHelper` chưa có hàm tương ứng | Người dùng phải xóa từng hội thoại | Thực hiện theo nhánh `tien/history-settings` |
 | N-06 | Chưa đổi tên được ký hiệu tự dạy | Phải xóa và dạy lại | Thực hiện theo nhánh `trang/custom-signs` |

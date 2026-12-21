@@ -12,7 +12,7 @@ Các sơ đồ trong mục 3.4 đến 3.5 được vẽ bằng StarUML (file ngu
 
 *Hình 3.1: Sơ đồ Use Case tổng quát*
 
-Ứng dụng chỉ có một actor chính là Người dùng: người khiếm thính, người nghe hay người đang học ký hiệu đều dùng cùng một bộ chức năng trên cùng thiết bị, nên không tách vai. Actor đặt giữa sơ đồ, nối tới 18 Use Case cấp cao; các chức năng gắn với máy chủ (lưu và quản lý hội thoại, thành tích, đăng xuất, xóa tài khoản) có tiền điều kiện là đã đăng nhập, ghi trong bảng đặc tả thay vì tách thành actor riêng. Dịch vụ AI (Gemini) là actor phụ, chỉ tham gia khi tóm tắt hội thoại; Quên mật khẩu và Tóm tắt là hai Use Case mở rộng (extend). Nhân viên y tế không được vẽ vì họ chỉ đọc màn hình người dùng đưa ra, không thao tác với hệ thống.
+Ứng dụng chỉ có một actor chính là Người dùng: người khiếm thính, người nghe hay người đang học ký hiệu đều dùng cùng một bộ chức năng trên cùng thiết bị, nên không tách vai. Actor đặt giữa sơ đồ, nối tới 18 Use Case cấp cao; các chức năng gắn với máy chủ (lưu và quản lý hội thoại, thành tích, đăng xuất, xóa tài khoản) có tiền điều kiện là đã đăng nhập, ghi trong bảng đặc tả thay vì tách thành actor riêng. Sơ đồ tổng quát nối Gemini với ca tóm tắt. Gemini cũng có thể ghép câu và trích ký hiệu trong hai chiều phiên dịch; Quên mật khẩu và Tóm tắt là hai Use Case mở rộng (extend). Nhân viên y tế không được vẽ vì họ chỉ đọc màn hình người dùng đưa ra, không thao tác với hệ thống.
 
 #### 3.4.2. Sơ đồ Use Case chi tiết
 
@@ -20,7 +20,7 @@ Các sơ đồ trong mục 3.4 đến 3.5 được vẽ bằng StarUML (file ngu
 
 *Hình 3.2: Sơ đồ Use Case chi tiết phân hệ Phiên dịch*
 
-Phiên dịch ký hiệu sang chữ luôn bao gồm nhận dạng ký hiệu qua camera và đọc to câu; chọn ứng viên chỉ xảy ra khi mô hình chưa chắc chắn, ghép câu bằng AI chỉ xảy ra khi AI sẵn sàng, gõ chữ là cách nhập thay thế, nên ba phần này là extend. Phiên dịch lời nói sang ký hiệu luôn bao gồm nhận dạng giọng nói và phát hình động ký hiệu; phụ đề liên tục, người nghe gõ chữ và trích ký hiệu bằng AI là các phần mở rộng có điều kiện.
+Phiên dịch ký hiệu sang chữ dùng nhận dạng qua camera. Chọn ứng viên, ghép câu bằng AI, đọc to và đánh vần là các phần mở rộng có điều kiện. Gõ chữ là cách nhập thay thế. Ở chiều lời nói sang ký hiệu, người nghe nói qua micro hoặc gõ chữ. Hệ thống phát hình động khi khớp được ký hiệu; nếu không khớp, chỉ hiển thị phụ đề.
 
 ![Sơ đồ Use Case chi tiết phân hệ Câu nhanh và Khẩn cấp](../hinh/brd/02_uc_cau_nhanh.png)
 
@@ -48,7 +48,7 @@ Cài đặt ứng dụng gom các tùy chọn: nhắc học, AI trực tuyến, 
 
 ### 3.5. Sơ đồ hoạt động và sơ đồ tuần tự
 
-Sơ đồ hoạt động (vẽ bằng StarUML) chia ba làn: tác nhân, hệ thống và nơi lưu dữ liệu hoặc dịch vụ ngoài; hộp chữ in hoa là bảng hoặc collection được đọc, ghi. Sơ đồ tuần tự theo mô hình Boundary – Control – Entity: Boundary là màn hình Android, Control là lớp xử lý, Entity là bảng dữ liệu; tên lớp và phương thức lấy từ mã nguồn.
+Sơ đồ hoạt động (vẽ bằng StarUML) chia ba làn: tác nhân, hệ thống và nơi lưu dữ liệu hoặc dịch vụ ngoài; hộp chữ in hoa là bảng hoặc collection được đọc, ghi. Sơ đồ tuần tự theo mô hình Boundary – Control – Entity: Boundary là màn hình Android, Control là lớp xử lý và Entity là nơi lưu dữ liệu. UC03 và UC18 dùng vai trò ở mức thiết kế mục tiêu. Các sơ đồ mô tả chức năng đã có dùng tên lớp và phương thức khi phù hợp.
 
 #### 3.5.1. UC01 – Phiên dịch ký hiệu sang chữ
 
@@ -56,7 +56,7 @@ Sơ đồ hoạt động (vẽ bằng StarUML) chia ba làn: tác nhân, hệ th
 
 *Hình 3.7: Sơ đồ hoạt động UC01 – Phiên dịch ký hiệu sang chữ*
 
-Luồng bắt đầu ở làn Hệ thống: ứng dụng nạp ký hiệu tự dạy từ `CUSTOM_SIGNS` cùng mô hình, và dừng ngay nếu thiết bị không hỗ trợ nhận dạng. Mỗi vòng lặp xử lý một ký hiệu: hệ thống tự thêm từ khi đủ ngưỡng, ngược lại người khiếm thính chạm chọn trong 3 ứng viên; mọi từ được chấp nhận đều cập nhật `WORD_USAGE`. Khi hết ký hiệu, câu được ghép bằng AI hoặc offline, hiển thị chữ lớn, đọc to và ghi vào `DRAFT_MESSAGES`.
+Luồng từ/cụm từ nạp mô hình và ký hiệu tự dạy, rồi xử lý từng đoạn ký hiệu. Câu được ghép bằng AI hoặc trên máy, ghi vào nháp và hiển thị chữ lớn. Đọc tự động phụ thuộc cài đặt giọng đọc. Luồng đánh vần dùng sơ đồ UC24.
 
 ![Sơ đồ tuần tự UC01 – Phiên dịch ký hiệu sang chữ](../hinh/brd/04_sd_uc01.png)
 
@@ -76,7 +76,7 @@ Người dùng có hai cách nhập: nói qua dịch vụ nhận dạng giọng 
 
 *Hình 3.10: Sơ đồ tuần tự UC02 – Phiên dịch lời nói sang ký hiệu*
 
-`SpeechInput` trả kết quả tạm thời qua `onPartial` để phụ đề hiện ngay khi người nghe còn đang nói, rồi trả câu cuối qua `onFinal` hoặc mã lỗi qua `onError`. Sau khi ghi nháp, khung `alt` chọn giữa `GeminiClient.extractSigns` và `SignMatcher.match`. Lời gọi `coverage` cuối cùng xác định từ nào được tô đậm trước khi phát hình động.
+`SpeechInput` trả kết quả tạm thời qua `onPartial` để phụ đề hiện ngay khi người nghe còn đang nói, rồi trả câu cuối qua `onFinal` hoặc mã lỗi qua `onError`. Sau khi ghi nháp, khung `alt` chọn giữa `GeminiClient.extractSigns` và `SignMatcher.match`. Khi có ký hiệu khớp, `coverage` xác định đoạn được tô đậm trước khi phát hình động. Nếu nhập bằng bàn phím, hệ thống xử lý trực tiếp câu đã gõ.
 
 #### 3.5.3. UC03 – Lưu hội thoại
 
@@ -84,13 +84,13 @@ Người dùng có hai cách nhập: nói qua dịch vụ nhận dạng giọng 
 
 *Hình 3.11: Sơ đồ hoạt động UC03 – Lưu hội thoại*
 
-Luồng có hai điểm kiểm tra: hội thoại phải có nội dung, và người dùng phải đăng nhập (nếu chưa thì chuyển sang Use Case Đăng nhập rồi quay lại). Sau khi đặt tên, hệ thống chuẩn hóa nội dung theo giới hạn dữ liệu và ghi vào `CONVERSATIONS`. Nháp trong `DRAFT_MESSAGES` chỉ bị xóa sau khi hội thoại đã được ghi.
+**Thiết kế mục tiêu.** Sau khi xác nhận tên, hệ thống giữ bản có thể khôi phục và ghi theo tài khoản. Yêu cầu chờ khi mất mạng. Nháp của lần lưu chỉ bị xóa sau khi máy chủ xác nhận; khi bị từ chối, người dùng có thể khôi phục và thử lại.
 
 ![Sơ đồ tuần tự UC03 – Lưu hội thoại](../hinh/brd/04_sd_uc03.png)
 
 *Hình 3.12: Sơ đồ tuần tự UC03 – Lưu hội thoại*
 
-`AuthGate.require` giữ thao tác lưu đang chờ; khung `opt` chứa tham chiếu `ref` tới sơ đồ đăng nhập, giống cách tách luồng con trong UML. `UserRepository` tự cắt dữ liệu rồi ghi vào bộ đệm Firestore và trả mã hội thoại ngay, không chờ máy chủ. Cuối cùng `TranslateFragment` gọi `clearDraft` và báo kết quả.
+**Thiết kế mục tiêu.** Mỗi lần lưu có một mã hội thoại dùng lại khi thử lại. Triển khai dùng SQLite và WorkManager. Xem tiêu chí AC-03.1–AC-03.6.
 
 #### 3.5.4. UC04 – Dùng thẻ câu nhanh
 
@@ -300,13 +300,13 @@ Luồng ngắn gồm một bước kiểm tra email và một yêu cầu gửi t
 
 *Hình 3.42: Sơ đồ hoạt động UC18 – Xóa tài khoản*
 
-Luồng có bước xác nhận vì thao tác không thể hoàn tác. Dữ liệu học tập và hội thoại trong `USERS` bị xóa trước, tài khoản `AUTH_USER` bị xóa sau. Nếu một bước thất bại, người dùng nhận được lý do cụ thể.
+**Thiết kế mục tiêu.** Người dùng xem phạm vi xóa, xác nhận và xác thực lại trước khi hệ thống xóa dữ liệu. Khi một bước lỗi, hệ thống báo xóa chưa hoàn tất và cho tiếp tục phần còn lại.
 
 ![Sơ đồ tuần tự UC18 – Xóa tài khoản](../hinh/brd/04_sd_uc18.png)
 
 *Hình 3.43: Sơ đồ tuần tự UC18 – Xóa tài khoản*
 
-`Account.deleteAccount` đọc thẳng từ máy chủ để không bỏ sót tài liệu chưa có trong bộ đệm, rồi xóa theo lô tối đa 450 thao tác. Khung `alt` tách kết quả xóa tài khoản Authentication thành công và thất bại. Cách xóa phía client này chạy được trên gói Firebase miễn phí.
+**Thiết kế mục tiêu.** Firestore cần xác nhận xóa dữ liệu trước bước xóa Auth. Chỉ khi cả hai bước hoàn tất thì hệ thống kết thúc phiên và báo đã xóa. Triển khai thiết lập dấu khóa theo UID trước khi dọn từng trang dữ liệu. Trạng thái cục bộ cho phép người dùng xác thực và tiếp tục sau khi mở lại ứng dụng.
 
 #### 3.5.19. UC19 – Quản lý hội thoại đã lưu
 
@@ -377,6 +377,20 @@ Số mẫu được đọc từ `CONTRIB_SAMPLES` để hiển thị. Ba chức 
 *Hình 3.53: Sơ đồ tuần tự UC23 – Đóng góp dữ liệu*
 
 `SettingsActivity` lấy số mẫu qua `DbHelper.countContributions`. Nhánh gửi dữ liệu gọi `Contribution.exportIntent`, lớp này duyệt từng mẫu và ghi file nén. Nhánh xóa gọi `DbHelper.clearContributions` sau khi người dùng xác nhận.
+
+#### 3.5.24. UC24 – Đánh vần chữ cái
+
+![Sơ đồ hoạt động UC24 – Đánh vần chữ cái](../hinh/brd/03_hd_uc24.png)
+
+*Hình 3.54: Sơ đồ hoạt động UC24 – Đánh vần chữ cái*
+
+Hệ thống xử lý từng chữ và phân biệt tự nhận, yêu cầu xác nhận và yêu cầu thử lại. Người dùng sửa chữ hoặc thêm dấu nếu cần, rồi đưa từ vào dải từ của câu.
+
+![Sơ đồ tuần tự UC24 – Đánh vần chữ cái](../hinh/brd/04_sd_uc24.png)
+
+*Hình 3.55: Sơ đồ tuần tự UC24 – Đánh vần chữ cái*
+
+`SignSession` dùng `FingerspellingClassifier` để phân loại đoạn đã cắt. Khi người dùng xác nhận chữ gắn với một đoạn camera, app lưu đặc trưng của đoạn đó vào tệp mẫu cá nhân trên thiết bị.
 
 ---
 

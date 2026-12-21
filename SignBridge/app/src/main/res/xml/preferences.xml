@@ -2,25 +2,6 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <PreferenceCategory app:title="Học mỗi ngày" app:iconSpaceReserved="false">
-        <SwitchPreferenceCompat
-            app:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:key="reminder_on"
-            app:summary="Nhắc học nếu hôm nay chưa đạt mục tiêu (giữ chuỗi ngày học)"
-            app:title="Nhắc học hằng ngày" />
-        <ListPreference
-            app:defaultValue="20"
-            app:dependency="reminder_on"
-            app:entries="@array/reminder_hour_entries"
-            app:entryValues="@array/reminder_hour_values"
-            app:iconSpaceReserved="false"
-            app:key="reminder_hour"
-            app:negativeButtonText="Hủy"
-            app:title="Giờ nhắc"
-            app:useSimpleSummaryProvider="true" />
-    </PreferenceCategory>
-
     <PreferenceCategory app:key="cat_ai" app:title="AI trực tuyến (tùy chọn)" app:iconSpaceReserved="false">
         <SwitchPreferenceCompat
             app:defaultValue="false"
@@ -136,6 +117,11 @@
             app:key="about"
             app:summary="Đồ án NT118 · AI trên máy: MediaPipe + LiteRT · Dữ liệu ký hiệu: VieSign-10K (CC BY 4.0)"
             app:title="SignBridge" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="onboarding"
+            app:summary="@string/onboarding_again_summary"
+            app:title="@string/onboarding_again" />
         <Preference
             app:iconSpaceReserved="false"
             app:key="privacy"

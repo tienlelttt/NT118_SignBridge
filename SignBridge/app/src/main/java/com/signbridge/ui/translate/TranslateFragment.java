@@ -11,6 +11,7 @@ import android.os.Looper;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.style.StyleSpan;
 import android.text.style.UnderlineSpan;
@@ -28,7 +29,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.work.WorkInfo;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.chip.Chip;
@@ -38,6 +41,7 @@ import com.signbridge.MainActivity;
 import com.signbridge.R;
 import com.signbridge.ai.GeminiClient;
 import com.signbridge.data.Account;
+import com.signbridge.data.ConversationSave;
 import com.signbridge.data.DbHelper;
 import com.signbridge.data.Models.Message;
 import com.signbridge.data.SignEntry;
@@ -53,10 +57,13 @@ import com.signbridge.speech.SpeechInput;
 import com.signbridge.ui.AppSettings;
 import com.signbridge.ui.Chips;
 import com.signbridge.ui.Dialogs;
+import com.signbridge.ui.OnboardingActivity;
 import com.signbridge.ui.account.AuthGate;
 import com.signbridge.ui.history.SettingsActivity;
 import com.signbridge.widget.SignAnimationView;
 import com.signbridge.widget.AlphabetGuideView;
+
+import org.json.JSONException;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -89,6 +96,8 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private SignSession session;
     private SpeechInput speech;
     private DbHelper db;
+    private LiveData<List<WorkInfo>> saveUpdates;
+    private ConversationSave.Pending pendingSave;
     private GeminiClient ai;
     private SharedPreferences prefs;
     private List<SignEntry> words;
@@ -105,6 +114,8 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private List<FingerspellingClassifier.Candidate> spellingCandidates = new ArrayList<>();
     private FingerspellingClassifier.Result spellingResult;
     private int spellingDialogs;
+    private boolean alphabetOffered;
+    private boolean askedCamera;
 
     private final ActivityResultLauncher<String> cameraPermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
@@ -150,6 +161,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                     ? "Chế độ chia đôi: đặt điện thoại nằm giữa hai người" : "Chế độ cầm tay");
         });
         b.btnSave.setOnClickListener(v -> saveConversation());
+        b.tvSaveStatus.setOnClickListener(v -> saveConversation());
         b.btnNew.setOnClickListener(v -> newConversation());
         b.chipAi.setOnClickListener(v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
         b.fabMic.setOnClickListener(v -> toggleMic());
@@ -201,7 +213,6 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         });
         setupSpelling(state);
         renderWords();
-        if (!hasPermission(Manifest.permission.CAMERA)) cameraPermission.launch(Manifest.permission.CAMERA);
     }
 
     @Override
@@ -214,8 +225,13 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     @Override
     public void onResume() {
         super.onResume();
+        observeSaves();
         updateAiChip();
         if (hasPermission(Manifest.permission.CAMERA)) startCamera(); // cả khi vừa bật quyền trong Cài đặt rồi quay lại
+        else if (!askedCamera && !OnboardingActivity.needed(requireContext())) { // hỏi sau màn hướng dẫn, một lần mỗi lần mở
+            askedCamera = true;
+            cameraPermission.launch(Manifest.permission.CAMERA);
+        }
         if (Speaker.get(requireContext()).state() == Speaker.State.NO_VIETNAMESE && b != null)
             Snackbar.make(b.getRoot(), "Máy chưa có giọng đọc tiếng Việt: người nghe sẽ không nghe được lời dịch",
                     Snackbar.LENGTH_INDEFINITE).setAction("Cài đặt", v -> Speaker.openTtsSettings(requireContext())).show();
@@ -228,6 +244,8 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         if (session != null) session.close();
         session = null;
         speech.destroy();
+        saveUpdates = null;
+        pendingSave = null;
         b = null;
     }
 
@@ -283,11 +301,27 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         size.weight = enabled ? .35f : .85f;
         b.cardHearing.setLayoutParams(size);
         b.btnBackspace.setContentDescription(enabled ? getString(R.string.spelling_backspace) : "Xóa từ cuối");
-        if (enabled) b.cardAnim.setVisibility(View.GONE);
+        if (enabled) {
+            b.cardAnim.setVisibility(View.GONE);
+            offerAlphabet();
+        }
         if (session != null) session.setSpellingMode(enabled);
-        b.tvDetect.setText(enabled ? R.string.spelling_ready : R.string.spelling_words_mode);
+        b.tvDetect.setText(enabled ? getText(R.string.spelling_ready) : "Ra dấu trước camera");
         updateSpellingDraft();
         renderWords();
+    }
+
+    /** Lần đầu đánh vần mà chưa có mẫu cá nhân: mời luyện bảng chữ cái (bộ mẫu gốc rất ít). */
+    private void offerAlphabet() {
+        if (alphabetOffered) return;
+        alphabetOffered = true;
+        try {
+            if (SignSession.spellingClassifier(requireContext()).personalCount() > 0) return;
+        } catch (java.io.IOException e) {
+            return;
+        }
+        Snackbar.make(b.getRoot(), R.string.alphabet_offer, 8000)
+                .setAction(R.string.alphabet_start, v -> startActivity(AlphabetActivity.intent(requireContext()))).show();
     }
 
     private void updateSpellingDraft() {
@@ -353,7 +387,8 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         try {
             personal = SignSession.spellingClassifier(requireContext()).personalCount();
         } catch (java.io.IOException e) { personal = 0; }
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.spelling_choose_guide);
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.spelling_choose_guide)
+                .setPositiveButton(R.string.alphabet_title, (d, w) -> startActivity(AlphabetActivity.intent(requireContext())));
         if (personal > 0) builder.setNeutralButton(getString(R.string.spelling_clear_personal, personal), (d, w) -> {
             try {
                 SignSession.clearPersonalSpelling(requireContext());
@@ -415,11 +450,13 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     public void onFrame(HandTracker.Result r, float progress) {
         if (b == null) return;
         b.overlay.setResult(r, progress > 0);
-        b.stability.setProgressCompat(Math.round(progress * 100), true);
+        int percent = Math.round(progress * 100);
+        if (b.stability.getProgress() != percent) b.stability.setProgressCompat(percent, true);
         if (spellingMode) {
-            b.tvDetect.setText(session != null && session.isAwaitingSpelling()
+            CharSequence status = getText(session != null && session.isAwaitingSpelling()
                     ? (spellingCandidates.isEmpty() ? R.string.spelling_reading : R.string.spelling_choose)
                     : progress > 0 ? R.string.spelling_recording : R.string.spelling_ready);
+            if (!TextUtils.equals(b.tvDetect.getText(), status)) b.tvDetect.setText(status);
             return;
         }
         if (progress > 0) {
@@ -427,14 +464,12 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                 signing = true;
                 handler.removeCallbacks(autoFinalize);
             }
-            b.tvDetect.setText("Đang ghi ký hiệu…");
-        } else if (!r.hasHand) {
+            if (!TextUtils.equals(b.tvDetect.getText(), "Đang ghi ký hiệu…")) b.tvDetect.setText("Đang ghi ký hiệu…");
+        } else if (progress == 0 && !r.hasHand && signing) {
+            signing = false;
             b.tvDetect.setText("Ra dấu trước camera");
-            if (signing) {
-                signing = false;
-                if (prefs.getBoolean("auto_finalize", true) && !words.isEmpty() && candidates.isEmpty())
-                    handler.postDelayed(autoFinalize, AUTO_FINALIZE_MS);
-            }
+            if (prefs.getBoolean("auto_finalize", true) && !words.isEmpty() && candidates.isEmpty())
+                handler.postDelayed(autoFinalize, AUTO_FINALIZE_MS);
         }
     }
 
@@ -451,7 +486,8 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         }
         candidates = new ArrayList<>();
         for (VslClassifier.Candidate c : res.top) if (c.score >= MIN_CANDIDATE) candidates.add(c);
-        b.tvDetect.setText(candidates.isEmpty() ? "Chưa nhận ra – hãy ra dấu lại" : "Chọn từ bạn vừa ra dấu");
+        if (candidates.isEmpty()) b.tvDetect.setText(R.string.word_sign_unknown);
+        else b.tvDetect.setText("Chọn từ bạn vừa ra dấu");
         renderWords();
     }
 
@@ -766,19 +802,106 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
 
     // ---------------- Lưu / bắt đầu hội thoại ----------------
 
+    private void observeSaves() {
+        if (saveUpdates != null) saveUpdates.removeObservers(getViewLifecycleOwner());
+        String uid = Account.uid();
+        pendingSave = uid == null ? null : ConversationSave.pending(requireContext(), uid);
+        renderSaveStatus();
+        refreshSavedDraft();
+        if (uid == null) return;
+        if (pendingSave != null && !pendingSave.failed && !Account.isDeletionPending(requireContext(), uid)) {
+            ConversationSave.enqueue(requireContext(), pendingSave);
+        }
+        saveUpdates = ConversationSave.updates(requireContext(), uid);
+        saveUpdates.observe(getViewLifecycleOwner(), jobs -> {
+            if (b == null || !uid.equals(Account.uid())) return;
+            ConversationSave.Pending previous = pendingSave;
+            pendingSave = ConversationSave.pending(requireContext(), uid);
+            if (previous != null && pendingSave == null) {
+                refreshSavedDraft();
+                b.tvSaveStatus.setVisibility(View.VISIBLE);
+                b.tvSaveStatus.setText("Đã đồng bộ hội thoại");
+            } else {
+                renderSaveStatus();
+            }
+        });
+    }
+
+    private void renderSaveStatus() {
+        b.tvSaveStatus.setVisibility(pendingSave == null ? View.GONE : View.VISIBLE);
+        if (pendingSave != null) {
+            b.tvSaveStatus.setText(pendingSave.failed ? "Lưu thất bại · Chạm để mở bản nháp và thử lại"
+                    : "Chờ đồng bộ · Chạm để xem bản nháp");
+        }
+    }
+
+    private void refreshSavedDraft() {
+        List<Message> draft = db.getDraft();
+        if (messages.size() == draft.size() && (draft.isEmpty()
+                || messages.get(0).id == draft.get(0).id)) return;
+        messages.clear();
+        messages.addAll(draft);
+        b.tvForHearing.setText("Lời của người khiếm thính sẽ hiện ở đây bằng chữ lớn và được đọc to.");
+        b.tvForDeaf.setVisibility(View.GONE);
+        b.cardAnim.setVisibility(View.GONE);
+        restoreLastLines();
+    }
+
+    private void showPendingSave(ConversationSave.Pending pending) {
+        StringBuilder preview = new StringBuilder();
+        try {
+            for (Message message : pending.messages()) {
+                if (preview.length() > 0) preview.append('\n');
+                preview.append(message.text);
+            }
+        } catch (JSONException e) {
+            toast("Chưa mở được bản nháp");
+            return;
+        }
+        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle((pending.failed ? "Lưu thất bại · " : "Chờ đồng bộ · ") + pending.title)
+                .setMessage(preview)
+                .setNegativeButton("Đóng", null);
+        if (pending.failed) dialog.setPositiveButton("Thử lại", (d, w) -> {
+            ConversationSave.retry(requireContext(), pending);
+            observeSaves();
+        });
+        androidx.appcompat.app.AlertDialog shown = dialog.show();
+        TextView draft = shown.findViewById(android.R.id.message);
+        if (draft != null) draft.setTextIsSelectable(true);
+    }
+
     private void saveConversation() {
+        if (pendingSave != null) {
+            showPendingSave(pendingSave);
+            return;
+        }
         if (messages.isEmpty()) {
             Snackbar.make(b.getRoot(), "Chưa có nội dung hội thoại để lưu", Snackbar.LENGTH_SHORT).show();
             return;
         }
-        AuthGate.require(this, "Đăng nhập để lưu hội thoại vào Nhật ký (ví dụ lời dặn của bác sĩ) và xem lại trên "
-                + "mọi thiết bị. Phiên dịch vẫn dùng bình thường khi chưa đăng nhập.", () -> {
+        AuthGate.require(this, "Đăng nhập để lưu hội thoại vào Nhật ký và xem lại trên những thiết bị khác.", () -> {
+            if (b == null) return;
+            observeSaves();
+            if (pendingSave != null) {
+                showPendingSave(pendingSave);
+                return;
+            }
+            String uid = Account.uid();
+            if (uid == null || Account.isDeletionPending(requireContext(), uid)) {
+                toast("Không thể lưu hội thoại khi tài khoản đang được xóa");
+                return;
+            }
             String def = "Hội thoại " + new SimpleDateFormat("HH:mm dd/MM", Locale.getDefault()).format(new Date());
             Dialogs.input(requireContext(), "Lưu hội thoại (" + messages.size() + " câu)", "Tên hội thoại", def,
                     UserRepository.MAX_TITLE, title -> {
-                        UserRepository.get().saveConversation(title, new ArrayList<>(messages));
-                        clearConversation();
-                        if (b != null) Snackbar.make(b.getRoot(), "Đã lưu vào Nhật ký", Snackbar.LENGTH_SHORT).show();
+                        if (b == null || !uid.equals(Account.uid()) || messages.isEmpty()) return;
+                        try {
+                            pendingSave = ConversationSave.start(requireContext(), uid, title, new ArrayList<>(messages));
+                            renderSaveStatus();
+                        } catch (JSONException | android.database.SQLException e) {
+                            toast("Lưu thất bại · Nội dung vẫn còn trong nháp");
+                        }
                     });
         });
     }

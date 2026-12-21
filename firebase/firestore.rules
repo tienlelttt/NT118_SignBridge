@@ -21,9 +21,20 @@ service cloud.firestore {
       return s is string && s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
 
+    function deleting(uid) {
+      return exists(/databases/$(database)/documents/accountDeletions/$(uid));
+    }
+
+    // Retain only a per-UID gate so clients with an existing token cannot recreate the deleted data.
+    match /accountDeletions/{uid} {
+      allow get: if signedIn(uid);
+      allow create, update: if signedIn(uid)
+        && onlyKeys(['requested']) && request.resource.data.requested == true;
+    }
+
     match /users/{uid} {
       allow read, delete: if signedIn(uid);
-      allow create, update: if signedIn(uid)
+      allow create, update: if signedIn(uid) && !deleting(uid)
         && onlyKeys(['goal', 'practicePasses', 'perfectQuizzes', 'quizBest'])
         && (!('goal' in request.resource.data) || request.resource.data.goal in [5, 10, 20])
         && (!('practicePasses' in request.resource.data) || intIn(request.resource.data.practicePasses, 0, 1000000))
@@ -32,7 +43,7 @@ service cloud.firestore {
 
       match /conversations/{cid} {
         allow read, delete: if signedIn(uid);
-        allow create: if signedIn(uid)
+        allow create: if signedIn(uid) && !deleting(uid)
           && onlyKeys(['title', 'createdAt', 'messages', 'summary'])
           && request.resource.data.title is string
           && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 80
@@ -41,14 +52,14 @@ service cloud.firestore {
           && request.resource.data.messages.size() > 0 && request.resource.data.messages.size() <= 300
           && request.resource.data.summary == null;
         // Chỉ được cập nhật bản tóm tắt; nội dung hội thoại đã lưu là bất biến
-        allow update: if signedIn(uid)
+        allow update: if signedIn(uid) && !deleting(uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['summary'])
           && request.resource.data.summary is string && request.resource.data.summary.size() <= 2000;
       }
 
       match /daily/{day} {
         allow read, delete: if signedIn(uid);
-        allow create, update: if signedIn(uid) && isDay(day)
+        allow create, update: if signedIn(uid) && !deleting(uid) && isDay(day)
           && onlyKeys(['day', 'points', 'goal'])
           && request.resource.data.day == day
           && (!('points' in request.resource.data) || intIn(request.resource.data.points, 0, 10000))
@@ -57,11 +68,11 @@ service cloud.firestore {
 
       match /signs/{code} {
         allow read, delete: if signedIn(uid);
-        allow create, update: if signedIn(uid) && code.size() <= 80
+        allow create, update: if signedIn(uid) && !deleting(uid) && code.size() <= 80
           && onlyKeys(['box', 'due', 'seen', 'best'])
           && intIn(request.resource.data.box, 1, 5)
           && isDay(request.resource.data.due)
-          && (!('seen' in request.resource.data) || intIn(request.resource.data.seen, 0, 1000000))
+          && intIn(request.resource.data.seen, 0, 1000000)
           && (!('best' in request.resource.data) || intIn(request.resource.data.best, 0, 100));
       }
     }

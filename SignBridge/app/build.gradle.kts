@@ -75,6 +75,9 @@ dependencies {
     implementation("androidx.preference:preference:1.2.1")
     implementation("androidx.work:work-runtime:2.10.5")
     implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     val camerax = "1.4.2"
     implementation("androidx.camera:camera-core:$camerax")
@@ -82,8 +85,8 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$camerax")
     implementation("androidx.camera:camera-view:$camerax")
 
-    // Cùng phiên bản với gói Python dùng để trích landmark khi huấn luyện (ml/vsl), đã căn lề 16 KB
-    implementation("com.google.mediapipe:tasks-vision:0.10.26.1")
+    // Bản này cung cấp thư viện native cho cả điện thoại ARM và giả lập x86_64.
+    implementation("com.google.mediapipe:tasks-vision:0.10.35")
     implementation("com.google.ai.edge.litert:litert:1.4.0") // TensorFlow Lite đổi tên thành LiteRT, API giữ nguyên
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
