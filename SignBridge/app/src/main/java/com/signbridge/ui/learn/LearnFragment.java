@@ -1,12 +1,21 @@
 package com.signbridge.ui.learn;
 
+import android.app.Dialog;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.MediaController;
+import android.widget.Toast;
+import android.widget.VideoView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,9 +28,11 @@ import com.google.android.material.chip.Chip;
 import com.signbridge.R;
 import com.google.android.material.color.MaterialColors;
 import com.signbridge.data.Account;
+import com.signbridge.data.Cloud;
 import com.signbridge.data.Course;
 import com.signbridge.data.DbHelper;
 import com.signbridge.data.Learning;
+import com.signbridge.data.Lecture;
 import com.signbridge.data.SignEntry;
 import com.signbridge.data.SignMatcher;
 import com.signbridge.data.Topics;
@@ -42,8 +53,8 @@ import java.util.Map;
 
 /**
  * Tab Học: thẻ tiến độ (chạm → chuỗi ngày, mục tiêu, nhắc học, huy hiệu), ôn tập (không có gì đến hạn
- * thì làm quiz), luyện camera, dạy ký hiệu mới (nút +). Hai chế độ: Lộ trình (bài học theo cấp độ, Course) và
- * Từ điển (tra theo chủ đề, tìm có/không dấu, yêu thích).
+ * thì làm quiz), luyện camera, dạy ký hiệu mới (nút +). Ba chế độ: Lộ trình (bài học theo cấp độ, Course),
+ * Từ điển (tra theo chủ đề, tìm có/không dấu, yêu thích) và Bài giảng (video do quản trị viên đăng).
  */
 public class LearnFragment extends Fragment {
     private static final String ALL = "Tất cả", FAV = "★ Yêu thích";
@@ -55,7 +66,10 @@ public class LearnFragment extends Fragment {
     private String topic = ALL;
     private final Adapter adapter = new Adapter();
     private final CourseAdapter courseAdapter = new CourseAdapter();
-    private boolean courseMode = true;
+    private final LectureAdapter lectureAdapter = new LectureAdapter();
+    /** Id nút đang chọn trong modeGroup. */
+    private int mode = R.id.btnModeCourse;
+    private Dialog player;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
@@ -95,21 +109,89 @@ public class LearnFragment extends Fragment {
         b.cardProgress.setOnClickListener(v -> Motion.openFrom(v, new Intent(requireContext(), ProgressActivity.class)));
         b.btnTeach.setOnClickListener(v -> startActivity(new Intent(requireContext(), TeachSignActivity.class)));
         b.modeGroup.addOnButtonCheckedListener((g, id, checked) -> {
-            if (checked) setMode(id == R.id.btnModeCourse);
+            if (checked) setMode(id);
         });
-        setMode(courseMode);
+        setMode(mode);
     }
 
-    private void setMode(boolean course) {
-        courseMode = course;
-        b.searchBox.setVisibility(course ? View.GONE : View.VISIBLE);
-        b.chipScroll.setVisibility(course ? View.GONE : View.VISIBLE);
-        if (b.recycler.getAdapter() != (course ? courseAdapter : adapter))
-            b.recycler.setAdapter(course ? courseAdapter : adapter);
-        if (course) {
-            b.tvEmpty.setVisibility(View.GONE);
-            courseAdapter.rebuild();
-        } else filter();
+    private void setMode(int id) {
+        mode = id;
+        boolean dictionary = id == R.id.btnModeDict;
+        b.searchBox.setVisibility(dictionary ? View.VISIBLE : View.GONE);
+        b.chipScroll.setVisibility(dictionary ? View.VISIBLE : View.GONE);
+        RecyclerView.Adapter<?> wanted = dictionary ? adapter : id == R.id.btnModeCourse ? courseAdapter : lectureAdapter;
+        if (b.recycler.getAdapter() != wanted) b.recycler.setAdapter(wanted);
+        showEmpty(null, null);
+        if (dictionary) filter();
+        else if (id == R.id.btnModeCourse) courseAdapter.rebuild();
+        else loadLectures();
+    }
+
+    /** text = null thì ẩn; retry != null thì chạm vào chữ để thử lại. */
+    private void showEmpty(@Nullable String text, @Nullable Runnable retry) {
+        b.tvEmpty.setVisibility(text == null ? View.GONE : View.VISIBLE);
+        b.tvEmpty.setText(text);
+        b.tvEmpty.setOnClickListener(retry == null ? null : v -> retry.run());
+        b.tvEmpty.setClickable(retry != null);
+    }
+
+    /** Đọc lại mỗi lần mở để thấy bài vừa đăng; mất mạng thì Firestore trả bản đã đệm. */
+    private void loadLectures() {
+        if (!Cloud.available()) {
+            showEmpty("Bản cài này chưa kết nối máy chủ nên chưa có bài giảng", null);
+            return;
+        }
+        if (lectureAdapter.items.isEmpty()) showEmpty("Đang tải bài giảng…", null);
+        Lecture.published().addOnCompleteListener(task -> {
+            if (b == null || mode != R.id.btnModeLecture) return;
+            if (task.isSuccessful()) {
+                lectureAdapter.show(task.getResult());
+                showEmpty(task.getResult().isEmpty() ? "Chưa có bài giảng nào" : null, null);
+            } else {
+                lectureAdapter.show(Collections.emptyList());
+                showEmpty("Không tải được bài giảng. Kiểm tra mạng rồi chạm vào đây để thử lại.", this::loadLectures);
+            }
+        });
+    }
+
+    private void play(Lecture lecture) {
+        Uri uri = Uri.parse(lecture.videoUrl);
+        if (!lecture.isVideoFile()) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(requireContext(), "Máy không có ứng dụng mở được link này", Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
+        Context c = requireContext();
+        Dialog dialog = new Dialog(c, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        FrameLayout box = new FrameLayout(c);
+        VideoView video = new VideoView(c);
+        box.addView(video, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
+        dialog.setContentView(box);
+        MediaController controls = new MediaController(c);
+        controls.setAnchorView(box);
+        video.setMediaController(controls);
+        video.setContentDescription("Video bài giảng " + lecture.title);
+        video.setOnPreparedListener(mp -> video.start());
+        video.setOnErrorListener((mp, what, extra) -> {
+            Toast.makeText(c, "Không phát được video. Hãy kiểm tra kết nối mạng rồi thử lại.", Toast.LENGTH_LONG).show();
+            dialog.dismiss();
+            return true;
+        });
+        video.setVideoURI(uri);
+        player = dialog;
+        dialog.show();
+    }
+
+    private static String lessonLabel(String lessonId) {
+        for (Course.Level lv : Course.LEVELS) {
+            if (lv.testId().equals(lessonId)) return "Kiểm tra cấp " + lv.number;
+            for (Course.Lesson l : lv.lessons) if (l.id.equals(lessonId)) return "Bài " + l.id + " · " + l.title;
+        }
+        return "Bài học thêm";
     }
 
     /** onStart chứ không phải onResume: onResume chỉ tới sau khi hiệu ứng đổi tab chạy xong, chữ sẽ hiện trễ. */
@@ -122,6 +204,7 @@ public class LearnFragment extends Fragment {
         b.cardLogin.setVisibility(Account.isSignedIn() ? View.GONE : View.VISIBLE);
         renderStats(LearnTracker.cached());
         courseAdapter.rebuild();
+        if (mode == R.id.btnModeLecture) loadLectures();
         LearnTracker.refresh().addOnSuccessListener(p -> {
             if (b == null) return;
             renderStats(p);
@@ -132,6 +215,8 @@ public class LearnFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (player != null) player.dismiss();
+        player = null;
         b = null;
     }
 
@@ -180,7 +265,7 @@ public class LearnFragment extends Fragment {
     }
 
     private void filter() {
-        if (b == null || courseMode) return;
+        if (b == null || mode != R.id.btnModeDict) return;
         String q = b.etSearch.getText() == null ? "" : SignMatcher.fold(b.etSearch.getText().toString().trim());
         shown.clear();
         boolean mixed = topic.equals(ALL) || topic.equals(FAV); // nhiều chủ đề: chèn tiêu đề nhóm
@@ -268,6 +353,49 @@ public class LearnFragment extends Fragment {
         @Override
         public int getItemCount() {
             return shown.size();
+        }
+    }
+
+    private class LectureAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        final List<Lecture> items = new ArrayList<>();
+
+        void show(List<Lecture> lectures) {
+            items.clear();
+            items.addAll(lectures);
+            notifyDataSetChanged();
+        }
+
+        @NonNull
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+            return new RecyclerView.ViewHolder(
+                    ItemLessonBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false).getRoot()) {};
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder h, int pos) {
+            Lecture l = items.get(pos);
+            ItemLessonBinding v = ItemLessonBinding.bind(h.itemView);
+            v.tvTitle.setText(l.title);
+            v.tvGoal.setText(l.description);
+            v.tvGoal.setVisibility(l.description.isEmpty() ? View.GONE : View.VISIBLE);
+            String status = lessonLabel(l.lessonId) + (l.isVideoFile() ? "" : " · mở ngoài app");
+            v.tvStatus.setText(status);
+            v.tvStatus.setTextColor(MaterialColors.getColor(v.tvStatus, androidx.appcompat.R.attr.colorPrimary));
+            int fg = MaterialColors.getColor(v.badge, com.google.android.material.R.attr.colorOnPrimaryContainer);
+            v.badge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    MaterialColors.getColor(v.badge, com.google.android.material.R.attr.colorPrimaryContainer)));
+            v.tvBadge.setVisibility(View.GONE);
+            v.ivBadge.setVisibility(View.VISIBLE);
+            v.ivBadge.setImageResource(R.drawable.ic_videocam);
+            v.ivBadge.setImageTintList(android.content.res.ColorStateList.valueOf(fg));
+            v.card.setContentDescription("Xem video " + l.title + ". " + l.description + ". " + status);
+            v.card.setOnClickListener(x -> play(l));
+        }
+
+        @Override
+        public int getItemCount() {
+            return items.size();
         }
     }
 
