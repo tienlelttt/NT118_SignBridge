@@ -14,12 +14,20 @@ public class VslSegmenter {
     static final long END_MISSING_MS = 250;
     /** Ngưỡng "đứng yên": dịch chuyển cổ tay mỗi khung, tính theo chiều cao ảnh. */
     static final float STILL_EPS = 0.006f;
+    /**
+     * Tay để yên trong khung (đặt trên bàn, một tay cầm máy) không phải ký hiệu: chỉ bắt đầu ghi khi cổ tay/đầu ngón
+     * dịch quá MOVE_START so với khung cũ nhất trong PRE_ROLL khung gần nhất. Dữ liệu huấn luyện bắt đầu lúc tay
+     * xuất hiện và chuyển động, nên đoạn đứng yên phía trước làm mô hình nhận sai.
+     */
+    static final float MOVE_START = 0.04f;
+    static final int PRE_ROLL = 6;
+    private static final int[] WRISTS = {0, 21}, MOTION_POINTS = {0, 4, 8, 12, 21, 25, 29, 33};
 
     private final List<float[][]> buf = new ArrayList<>();
     private int missing, still, active;
     private long lastHandAtMs;
     private float[][] prev;
-    private boolean tooShort;
+    private boolean tooShort, moving;
 
     /** @return chuỗi khung của một ký hiệu vừa hoàn tất (đã cắt khung trống), hoặc null */
     @Nullable
@@ -32,10 +40,20 @@ public class VslSegmenter {
             missing = 0;
             lastHandAtMs = timestampMs;
             active++;
-            still = prev != null && moved(prev, row) < STILL_EPS ? still + 1 : 0;
+            still = prev != null && moved(prev, row, WRISTS) < STILL_EPS ? still + 1 : 0;
             prev = row;
+            if (!moving) {
+                while (buf.size() > PRE_ROLL) if (VslLandmarks.hasHand(buf.remove(0))) active--;
+                float[][] first = null;
+                for (float[][] f : buf) if (VslLandmarks.hasHand(f)) { first = f; break; }
+                moving = first != row && moved(first, row, MOTION_POINTS) >= MOVE_START;
+            }
         } else {
             missing++;
+        }
+        if (!moving) { // chưa ra dấu: tay rời khung thì bỏ lượt, không báo lỗi, không phân loại
+            if (missing >= 2 && timestampMs - lastHandAtMs >= END_MISSING_MS) reset();
+            return null;
         }
         // Dựa vào thời gian camera thay vì chờ thêm nhiều khung ở thiết bị có FPS thấp.
         // Hai khung trống liên tiếp giúp bỏ qua một lần dò hụt tay.
@@ -56,9 +74,9 @@ public class VslSegmenter {
         return tooShort;
     }
 
-    /** Đang có ký hiệu dở dang (để giao diện hiện "đang ghi"). */
+    /** Đang có ký hiệu dở dang (để giao diện hiện "đang ghi"); tay để yên trong khung không tính. */
     public boolean inProgress() {
-        return active > 0;
+        return moving;
     }
 
     public float progress() {
@@ -69,12 +87,12 @@ public class VslSegmenter {
         buf.clear();
         missing = still = active = 0;
         prev = null;
-        tooShort = false;
+        tooShort = moving = false;
     }
 
-    private static float moved(float[][] a, float[][] b) {
+    private static float moved(float[][] a, float[][] b, int[] points) {
         float m = 0;
-        for (int w : new int[]{0, 21}) {
+        for (int w : points) {
             if (Float.isNaN(a[w][0]) || Float.isNaN(b[w][0])) continue;
             m = Math.max(m, Math.abs(a[w][0] - b[w][0]) + Math.abs(a[w][1] - b[w][1]));
         }
