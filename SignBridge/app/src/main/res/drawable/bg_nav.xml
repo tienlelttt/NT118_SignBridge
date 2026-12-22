@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Khung thanh tab nổi: cho đường viền bo + bóng; phần kính mờ do GlassView vẽ bên trong -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="?attr/colorSurface" />
+    <corners android:radius="28dp" />
+</shape>
