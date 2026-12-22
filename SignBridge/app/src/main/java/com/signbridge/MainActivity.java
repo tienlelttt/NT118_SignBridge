@@ -113,12 +113,18 @@ public class MainActivity extends AppCompatActivity {
         handleIntent(intent);
     }
 
-    /** Lối tắt trên màn hình chính (giữ biểu tượng app) và thông báo nhắc học. */
+    /** Lối tắt trên màn hình chính (giữ biểu tượng app) và các thông báo. */
     private void handleIntent(Intent i) {
         if (i == null) return;
         if (ACTION_EMERGENCY.equals(i.getAction())) startActivity(EmergencyActivity.intent(this, false));
         else if (ACTION_TRANSLATE.equals(i.getAction())) b.bottomNav.setSelectedItemId(R.id.nav_translate);
         else if ("learn".equals(i.getStringExtra(EXTRA_TAB))) b.bottomNav.setSelectedItemId(R.id.nav_learn);
+        else if ("lecture".equals(i.getStringExtra(EXTRA_TAB))) {
+            b.bottomNav.setSelectedItemId(R.id.nav_learn);
+            getSupportFragmentManager().executePendingTransactions();
+            Fragment f = getSupportFragmentManager().findFragmentById(R.id.container);
+            if (f instanceof LearnFragment) ((LearnFragment) f).showLectures();
+        }
     }
 
     private boolean needsUnlock() {

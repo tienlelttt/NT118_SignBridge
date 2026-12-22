@@ -95,6 +95,7 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-functions")
+    implementation("com.google.firebase:firebase-messaging") // thông báo video mới, bản cập nhật
     implementation("com.google.firebase:firebase-appcheck-playintegrity")
     // Crashlytics bắt buộc có plugin Gradle (build ID): chỉ thêm khi đã có cấu hình Firebase thật
     if (hasFirebaseConfig) implementation("com.google.firebase:firebase-crashlytics")

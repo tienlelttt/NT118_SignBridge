@@ -1,5 +1,6 @@
 package com.signbridge.ui.learn;
 
+import android.Manifest;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -17,6 +18,8 @@ import android.widget.MediaController;
 import android.widget.Toast;
 import android.widget.VideoView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -32,6 +35,7 @@ import com.signbridge.data.Cloud;
 import com.signbridge.data.Course;
 import com.signbridge.data.DbHelper;
 import com.signbridge.data.Learning;
+import com.signbridge.News;
 import com.signbridge.data.Lecture;
 import com.signbridge.data.SignEntry;
 import com.signbridge.data.SignMatcher;
@@ -70,6 +74,8 @@ public class LearnFragment extends Fragment {
     /** Id nút đang chọn trong modeGroup. */
     private int mode = R.id.btnModeCourse;
     private Dialog player;
+    private final ActivityResultLauncher<String> notifPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {});
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
@@ -108,10 +114,21 @@ public class LearnFragment extends Fragment {
         b.btnPractice.setOnClickListener(v -> startPractice());
         b.cardProgress.setOnClickListener(v -> Motion.openFrom(v, new Intent(requireContext(), ProgressActivity.class)));
         b.btnTeach.setOnClickListener(v -> startActivity(new Intent(requireContext(), TeachSignActivity.class)));
+        b.modeGroup.check(mode);
         b.modeGroup.addOnButtonCheckedListener((g, id, checked) -> {
-            if (checked) setMode(id);
+            if (!checked) return;
+            setMode(id);
+            // Hỏi đúng lúc người dùng quan tâm tới bài giảng, và chỉ hỏi một lần
+            if (id == R.id.btnModeLecture && News.shouldAskPermission(requireContext()))
+                notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
         });
         setMode(mode);
+    }
+
+    /** Mở thẳng Bài giảng (từ thông báo video mới); gọi được cả khi giao diện chưa dựng xong. */
+    public void showLectures() {
+        mode = R.id.btnModeLecture;
+        if (b != null) b.modeGroup.check(mode);
     }
 
     private void setMode(int id) {

@@ -22,6 +22,8 @@ public class SignBridgeApp extends Application {
         Cloud.init(this);
         Reminders.createChannel(this);
         Reminders.schedule(this);
+        News.createChannel(this);
+        News.sync(News.enabled(this));
         // Màn đầu tiên là camera: khởi tạo CameraX và nạp mô hình song song với lúc dựng giao diện.
         ProcessCameraProvider.getInstance(this);
         new Thread(() -> {

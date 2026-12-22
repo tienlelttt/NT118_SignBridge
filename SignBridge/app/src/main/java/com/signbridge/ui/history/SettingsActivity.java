@@ -1,10 +1,13 @@
 package com.signbridge.ui.history;
 
+import android.Manifest;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.biometric.BiometricManager;
 import androidx.preference.EditTextPreference;
@@ -15,6 +18,7 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.signbridge.BuildConfig;
+import com.signbridge.News;
 import com.signbridge.R;
 import com.signbridge.SignBridgeApp;
 import com.signbridge.ai.GeminiClient;
@@ -35,6 +39,12 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     public static class Prefs extends PreferenceFragmentCompat {
+        private final ActivityResultLauncher<String> notifPermission =
+                registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                    if (!granted) Toast.makeText(requireContext(),
+                            "Hãy cho phép SignBridge gửi thông báo trong Cài đặt của điện thoại", Toast.LENGTH_LONG).show();
+                });
+
         private void setupContribution() {
             com.signbridge.data.DbHelper db = com.signbridge.data.DbHelper.get(requireContext());
             Preference export = findPreference("export_contrib"), clear = findPreference("clear_contrib");
@@ -156,6 +166,14 @@ public class SettingsActivity extends AppCompatActivity {
                             Toast.LENGTH_LONG).show();
                     return false;
                 }
+                return true;
+            });
+
+            SwitchPreferenceCompat news = findPreference(News.PREF);
+            if (news != null) news.setOnPreferenceChangeListener((p, v) -> {
+                News.sync((Boolean) v);
+                if ((Boolean) v && News.permissionMissing(requireContext()))
+                    notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
                 return true;
             });
 
