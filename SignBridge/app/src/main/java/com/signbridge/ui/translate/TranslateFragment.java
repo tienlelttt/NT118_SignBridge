@@ -239,6 +239,16 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                     Snackbar.LENGTH_INDEFINITE).setAction("Cài đặt", v -> Speaker.openTtsSettings(requireContext())).show();
     }
 
+    /** Rời app thì tắt micro: nghe liên tục không được chạy ngầm. */
+    @Override
+    public void onStop() {
+        super.onStop();
+        if (captioning || speech.isListening()) {
+            stopCaptions();
+            speech.stop();
+        }
+    }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
