@@ -23,5 +23,11 @@ keystore.properties
 *.keystore
 SignBridge/ml/vsl/out/
 firebase/functions/node_modules/
-firebase/*.log
+firebase/**/*.log
 firebase/.firebase/
+
+# Website admin: thư viện và khóa service account (toàn quyền project, KHÔNG commit)
+firebase/admin/node_modules/
+*firebase-adminsdk*.json
+*serviceAccount*.json
+*service-account*.json
