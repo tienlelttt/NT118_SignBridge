@@ -1,7 +1,9 @@
 package com.signbridge.ui;
 
 import android.content.Context;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
@@ -19,8 +21,24 @@ public final class Dialogs {
 
     private Dialogs() {}
 
+    /** Gõ lại là lỗi cũ biến mất: không để ô đã sửa đúng vẫn đỏ. */
+    public static void clearErrorOnType(TextInputLayout til) {
+        til.getEditText().addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (til.isErrorEnabled()) til.setErrorEnabled(false); // thu luôn khoảng trống của dòng lỗi
+            }
+        });
+    }
+
     public static void input(Context c, String title, String hint, String initial, int maxLen, OnText cb) {
-        TextInputLayout til = new TextInputLayout(c, null, com.google.android.material.R.attr.textInputOutlinedStyle);
+        TextInputLayout til = new TextInputLayout(c, null, com.google.android.material.R.attr.textInputStyle);
         til.setHint(hint);
         til.setCounterEnabled(true);
         til.setCounterMaxLength(maxLen);
@@ -31,6 +49,7 @@ public final class Dialogs {
         et.setSelectAllOnFocus(true);
         et.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(maxLen)});
         til.addView(et);
+        clearErrorOnType(til);
         int pad = (int) (20 * c.getResources().getDisplayMetrics().density);
         FrameLayout box = new FrameLayout(c);
         box.setPadding(pad, pad / 2, pad, 0);
