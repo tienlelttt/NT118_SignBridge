@@ -20,7 +20,8 @@ import java.util.Map;
 
 /**
  * Dữ liệu của người dùng đã đăng nhập trên Firestore (có bộ nhớ đệm offline: ghi khi mất mạng sẽ tự đồng bộ sau).
- * Cấu trúc: users/{uid} (hồ sơ, mục tiêu, bộ đếm) · conversations/{id} · daily/{yyyy-MM-dd} · signs/{mã ký hiệu}.
+ * Cấu trúc: users/{uid} (hồ sơ, mục tiêu, bộ đếm) · conversations/{id} · daily/{yyyy-MM-dd} · signs/{mã ký hiệu}
+ * · lessons/{mã bài, vd. 1-2 hoặc 1-test} (điểm % cao nhất).
  * Ràng buộc dữ liệu được kiểm tra lại ở firebase/firestore.rules.
  */
 public final class UserRepository {
@@ -121,6 +122,8 @@ public final class UserRepository {
         public int goal = Learning.DEFAULT_GOAL, practicePasses, perfectQuizzes, quizBest = -1;
         public final Map<LocalDate, Integer> points = new HashMap<>(), goals = new HashMap<>();
         public final Map<String, SignProgress> signs = new HashMap<>();
+        /** Điểm % cao nhất của từng bài / bài kiểm tra cấp trong lộ trình (Course). */
+        public final Map<String, Integer> lessons = new HashMap<>();
 
         public Learning.Streak streak(LocalDate today) {
             return Learning.streak(points, goals, goal, today);
@@ -163,7 +166,8 @@ public final class UserRepository {
         Task<com.google.firebase.firestore.QuerySnapshot> daily = col("daily")
                 .whereGreaterThanOrEqualTo("day", LocalDate.now().minusDays(400).toString()).get();
         Task<com.google.firebase.firestore.QuerySnapshot> signs = col("signs").get();
-        return Tasks.whenAllComplete(profile, daily, signs).continueWith(x -> {
+        Task<com.google.firebase.firestore.QuerySnapshot> lessons = col("lessons").get();
+        return Tasks.whenAllComplete(profile, daily, signs, lessons).continueWith(x -> {
             Progress p = new Progress();
             if (profile.isSuccessful() && profile.getResult().exists()) {
                 DocumentSnapshot d = profile.getResult();
@@ -185,6 +189,8 @@ public final class UserRepository {
                 s.due = d.getString("due");
                 p.signs.put(d.getId(), s);
             }
+            if (lessons.isSuccessful()) for (DocumentSnapshot d : lessons.getResult())
+                p.lessons.put(d.getId(), intOf(d.getLong("best"), 0));
             if (!profile.isSuccessful() && !daily.isSuccessful()) throw profile.getException();
             return p;
         });
@@ -234,6 +240,13 @@ public final class UserRepository {
         d.put("due", LocalDate.now().plusDays(1).toString());
         d.put("seen", 1);
         col("signs").document(docId(code)).set(d);
+    }
+
+    /** Lưu điểm % cao nhất của một bài (gọi khi điểm mới cao hơn). */
+    public void setLessonBest(String lessonId, int percent) {
+        Map<String, Object> d = new HashMap<>();
+        d.put("best", Math.max(0, Math.min(100, percent)));
+        col("lessons").document(lessonId).set(d);
     }
 
     public void incrementCounter(String field) {
