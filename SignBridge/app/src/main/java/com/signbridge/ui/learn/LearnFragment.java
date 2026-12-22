@@ -31,6 +31,7 @@ import com.signbridge.databinding.ItemLessonBinding;
 import com.signbridge.databinding.ItemLevelBinding;
 import com.signbridge.databinding.ItemSignBinding;
 import com.signbridge.ui.Chips;
+import com.signbridge.ui.Motion;
 import com.signbridge.ui.account.LoginActivity;
 
 import java.time.LocalDate;
@@ -40,7 +41,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Tab Từ điển & Học: thẻ tiến độ (chạm → chuỗi ngày, mục tiêu, nhắc học, huy hiệu), ôn tập (không có gì đến hạn
+ * Tab Học: thẻ tiến độ (chạm → chuỗi ngày, mục tiêu, nhắc học, huy hiệu), ôn tập (không có gì đến hạn
  * thì làm quiz), luyện camera, dạy ký hiệu mới (nút +). Hai chế độ: Lộ trình (bài học theo cấp độ, Course) và
  * Từ điển (tra theo chủ đề, tìm có/không dấu, yêu thích).
  */
@@ -67,7 +68,7 @@ public class LearnFragment extends Fragment {
         db = DbHelper.get(requireContext());
         b.recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         b.recycler.setAdapter(courseAdapter);
-        com.signbridge.ui.Motion.listEnter(b.recycler);
+        Motion.listEnter(b.recycler);
         List<String> chips = new ArrayList<>();
         chips.add(ALL);
         chips.add(FAV);
@@ -91,7 +92,7 @@ public class LearnFragment extends Fragment {
         b.btnLogin.setOnClickListener(v -> startActivity(LoginActivity.intent(requireContext())));
         b.btnReview.setOnClickListener(v -> startReview());
         b.btnPractice.setOnClickListener(v -> startPractice());
-        b.cardProgress.setOnClickListener(v -> startActivity(new Intent(requireContext(), ProgressActivity.class)));
+        b.cardProgress.setOnClickListener(v -> Motion.openFrom(v, new Intent(requireContext(), ProgressActivity.class)));
         b.btnTeach.setOnClickListener(v -> startActivity(new Intent(requireContext(), TeachSignActivity.class)));
         b.modeGroup.addOnButtonCheckedListener((g, id, checked) -> {
             if (checked) setMode(id == R.id.btnModeCourse);
@@ -111,9 +112,10 @@ public class LearnFragment extends Fragment {
         } else filter();
     }
 
+    /** onStart chứ không phải onResume: onResume chỉ tới sau khi hiệu ứng đổi tab chạy xong, chữ sẽ hiện trễ. */
     @Override
-    public void onResume() {
-        super.onResume();
+    public void onStart() {
+        super.onStart();
         all = db.getAllSigns();
         all.sort(DictionaryOrder.comparator());
         filter();
@@ -140,8 +142,8 @@ public class LearnFragment extends Fragment {
         int pts = p != null ? p.todayPoints(today) : 0;
         Learning.Streak s = p != null ? p.streak(today) : new Learning.Streak();
         int mastered = p != null ? p.mastered() : 0;
-        b.tvStatStreak.setText(String.valueOf(s.current));
-        b.tvStatToday.setText("Hôm nay " + pts + "/" + goal + " điểm · " + mastered + " ký hiệu đã thuộc");
+        b.tvStatStreak.setText(s.current > 0 ? "Chuỗi " + s.current + " ngày" : "Bắt đầu chuỗi ngày học");
+        b.tvStatToday.setText("Hôm nay " + pts + "/" + goal + " điểm · đã thuộc " + mastered);
         b.cardProgress.setContentDescription("Tiến độ học: chuỗi " + s.current + " ngày, hôm nay " + pts + " trên "
                 + goal + " điểm, " + mastered + " ký hiệu đã thuộc. Chạm để xem mục tiêu, nhắc học và huy hiệu.");
         b.goalBar.setProgressCompat(Math.min(100, pts * 100 / Math.max(1, goal)), true);
@@ -260,7 +262,7 @@ public class LearnFragment extends Fragment {
                 if (topic.equals(FAV)) filter();
                 else notifyItemChanged(h.getBindingAdapterPosition());
             });
-            h.v.card.setOnClickListener(v -> startActivity(SignDetailActivity.intent(requireContext(), e.id)));
+            h.v.card.setOnClickListener(v -> Motion.openFrom(v, SignDetailActivity.intent(requireContext(), e.id)));
         }
 
         @Override
@@ -334,9 +336,10 @@ public class LearnFragment extends Fragment {
                         : done ? "Hoàn thành" + (pct != null ? " · " + pct + "%" : "")
                         : isNext ? "Học tiếp · " + l.codes.size() + " ký hiệu"
                         : l.codes.size() + " ký hiệu" + (pct != null ? " · lần trước " + pct + "%" : "");
-                v.card.setOnClickListener(x -> startActivity(l.alphabet
-                        ? com.signbridge.ui.translate.AlphabetActivity.intent(requireContext())
-                        : LessonActivity.intent(requireContext(), l.id)));
+                v.card.setOnClickListener(x -> {
+                    if (l.alphabet) startActivity(com.signbridge.ui.translate.AlphabetActivity.intent(requireContext()));
+                    else Motion.openFrom(x, LessonActivity.intent(requireContext(), l.id));
+                });
             } else {
                 String id = (String) o;
                 Course.Level lv = Course.level(id);

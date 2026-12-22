@@ -19,8 +19,7 @@
             android:id="@+id/thumbBg"
             android:layout_width="60dp"
             android:layout_height="60dp"
-            app:cardCornerRadius="16dp"
-            app:strokeWidth="0dp">
+            app:cardCornerRadius="16dp">
 
             <com.signbridge.widget.SignAnimationView
                 android:id="@+id/thumb"
