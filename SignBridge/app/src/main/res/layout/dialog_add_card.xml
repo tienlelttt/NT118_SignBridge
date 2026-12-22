@@ -9,12 +9,13 @@
     android:paddingEnd="24dp">
 
     <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilText"
         style="@style/Widget.SB.TextField"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="Nội dung câu"
         app:counterEnabled="true"
-        app:counterMaxLength="120">
+        app:counterMaxLength="200">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etText"
@@ -29,7 +30,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:hint="Biểu tượng (emoji, không bắt buộc)">
+        android:hint="Emoji (không bắt buộc)">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etEmoji"
