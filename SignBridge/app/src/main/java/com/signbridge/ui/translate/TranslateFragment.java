@@ -122,6 +122,8 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private final FingerspellingComposer spelling = new FingerspellingComposer();
     private List<FingerspellingClassifier.Candidate> spellingCandidates = new ArrayList<>();
     private FingerspellingClassifier.Result spellingResult;
+    /** Nội dung ô đánh vần ngay sau khi tự điền chữ đoán; khác đi (đã thêm chữ, dấu, từ) thì không sửa chữ đó nữa. */
+    private String spellingGuessText;
     private int spellingDialogs;
     private boolean alphabetOffered;
     private boolean askedCamera;
@@ -516,11 +518,27 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
             b.tvDetect.setText(R.string.spelling_unknown);
         } else if (result.automatic) acceptSpellingLetter(result.top.get(0).letter);
         else {
-            spellingCandidates = new ArrayList<>(result.top);
-            spellingResult = result;
-            b.tvDetect.setText(R.string.spelling_choose);
+            // Tự điền chữ khả dĩ nhất để đánh vần liền mạch; chỉ khi sai mới phải chạm chữ đúng (lượt đó được học).
+            String guess = result.top.get(0).letter, before = spelling.text();
+            acceptSpellingLetter(guess);
+            if (!spelling.text().equals(before)) {
+                spellingGuessText = spelling.text();
+                spellingCandidates = new ArrayList<>(result.top.subList(1, result.top.size()));
+                spellingResult = result;
+            }
         }
         renderWords();
+    }
+
+    /** Thay chữ vừa tự điền bằng chữ người dùng chọn ({@code letter} null = bỏ chữ đó). */
+    private void fixSpellingGuess(@Nullable String letter, FingerspellingClassifier.Result source) {
+        boolean current = spelling.text().equals(spellingGuessText);
+        spellingCandidates.clear();
+        spellingGuessText = null;
+        if (!current) { renderWords(); return; }
+        spelling.backspace();
+        if (letter != null) acceptSpellingLetter(letter, source);
+        else { updateSpellingDraft(); renderWords(); }
     }
 
     private SignEntry entryFor(String label, boolean custom) {
@@ -573,11 +591,11 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         b.chipSuggest.removeAllViews();
         if (spellingMode) {
             b.tvWordsHint.setText(R.string.spelling_empty);
-            b.tvSuggestLabel.setText(spellingCandidates.isEmpty() ? R.string.spelling_ready : R.string.spelling_choose);
+            b.tvSuggestLabel.setText(spellingCandidates.isEmpty() ? R.string.spelling_ready : R.string.spelling_fix);
             FingerspellingClassifier.Result source = spellingResult;
             for (FingerspellingClassifier.Candidate candidate : spellingCandidates) {
                 Chip chip = Chips.suggestion(b.chipSuggest, candidate.letter.toUpperCase(Locale.ROOT));
-                chip.setOnClickListener(v -> acceptSpellingLetter(candidate.letter, source));
+                chip.setOnClickListener(v -> fixSpellingGuess(candidate.letter, source));
                 b.chipSuggest.addView(chip);
             }
             if (!spellingCandidates.isEmpty()) {
@@ -589,14 +607,12 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                         letters[i] = String.valueOf(FingerspellingClassifier.ALPHABET.charAt(i)).toUpperCase(Locale.ROOT);
                     showSpellingDialog(new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.spelling_other_title)
                             .setItems(letters, (d, index) -> {
-                                acceptSpellingLetter(String.valueOf(FingerspellingClassifier.ALPHABET.charAt(index)), source);
+                                fixSpellingGuess(String.valueOf(FingerspellingClassifier.ALPHABET.charAt(index)), source);
                             }));
                 });
                 b.chipSuggest.addView(other);
                 Chip skip = Chips.suggestion(b.chipSuggest, getString(R.string.spelling_skip));
-                skip.setOnClickListener(v -> {
-                    spellingCandidates.clear(); if (session != null) session.continueSpelling(); renderWords();
-                });
+                skip.setOnClickListener(v -> fixSpellingGuess(null, source));
                 b.chipSuggest.addView(skip);
             }
             return;
