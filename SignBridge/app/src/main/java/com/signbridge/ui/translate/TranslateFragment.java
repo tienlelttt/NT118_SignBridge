@@ -58,6 +58,7 @@ import com.signbridge.ui.AppSettings;
 import com.signbridge.ui.Chips;
 import com.signbridge.ui.Dialogs;
 import com.signbridge.ui.OnboardingActivity;
+import com.signbridge.ui.States;
 import com.signbridge.ui.account.AuthGate;
 import com.signbridge.ui.history.SettingsActivity;
 import com.signbridge.widget.SignAnimationView;
@@ -131,8 +132,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private final ActivityResultLauncher<String> cameraPermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) startCamera();
-                else if (b != null) b.tvDetect.setText(deniedForever(Manifest.permission.CAMERA)
-                        ? "Cần quyền camera – chạm để mở Cài đặt" : "Cần quyền camera – chạm để cấp");
+                else renderCameraState();
             });
     private final ActivityResultLauncher<String> micPermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
@@ -199,11 +199,6 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
             renderWords();
         });
         b.btnDone.setOnClickListener(v -> finalizeSentence());
-        b.detectBadge.setOnClickListener(v -> {
-            if (hasPermission(Manifest.permission.CAMERA)) return;
-            if (deniedForever(Manifest.permission.CAMERA)) AppSettings.open(requireContext());
-            else cameraPermission.launch(Manifest.permission.CAMERA);
-        });
         b.cardAnim.setOnClickListener(v -> b.signAnim.restart());
         b.signAnim.setListener(new SignAnimationView.Listener() {
             @Override
@@ -231,6 +226,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         super.onResume();
         observeSaves();
         updateAiChip();
+        renderCameraState();
         if (hasPermission(Manifest.permission.CAMERA)) startCamera(); // cả khi vừa bật quyền trong Cài đặt rồi quay lại
         else if (!askedCamera && !OnboardingActivity.needed(requireContext())) { // hỏi sau màn hướng dẫn, một lần mỗi lần mở
             askedCamera = true;
@@ -272,8 +268,25 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         return !shouldShowRequestPermissionRationale(permission);
     }
 
+    /** Chưa có quyền camera: nói rõ và cho nút bật, thay vì khung đen với dòng "Ra dấu trước camera". */
+    private void renderCameraState() {
+        if (b == null) return;
+        boolean on = hasPermission(Manifest.permission.CAMERA);
+        b.cardCamera.setCardBackgroundColor(on ? ContextCompat.getColor(requireContext(), R.color.camera_bg)
+                : com.google.android.material.color.MaterialColors.getColor(b.cardCamera, com.google.android.material.R.attr.colorSurfaceContainerHigh));
+        b.cameraOff.setVisibility(on ? View.GONE : View.VISIBLE);
+        b.detectBadge.setVisibility(on ? View.VISIBLE : View.GONE);
+        b.btnFlip.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (!on) States.action(b.cameraState, R.drawable.ic_videocam, "Cần quyền camera để nhận diện ký hiệu.\nHình ảnh chỉ xử lý trên máy.",
+                "Bật camera", () -> {
+                    if (deniedForever(Manifest.permission.CAMERA)) AppSettings.open(requireContext());
+                    else cameraPermission.launch(Manifest.permission.CAMERA);
+                });
+    }
+
     private void startCamera() {
         if (session != null || b == null) return;
+        renderCameraState();
         session = new SignSession(requireContext(), getViewLifecycleOwner(), b.previewView, 3, this);
         session.setSpellingMode(spellingMode);
         b.tvDetect.setText("Ra dấu trước camera");
@@ -312,7 +325,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         candidates.clear(); spellingCandidates.clear();
         b.spellingPanel.setVisibility(enabled ? View.VISIBLE : View.GONE);
         LinearLayout.LayoutParams size = (LinearLayout.LayoutParams) b.cardHearing.getLayoutParams();
-        size.weight = enabled ? .35f : .85f;
+        size.weight = enabled ? .55f : .85f;
         b.cardHearing.setLayoutParams(size);
         b.btnBackspace.setContentDescription(enabled ? getString(R.string.spelling_backspace) : "Xóa từ cuối");
         if (enabled) {
@@ -441,13 +454,12 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private void applyMode() {
         boolean split = prefs.getBoolean("split_mode", true);
         b.cardHearing.setRotation(split ? 180f : 0f);
-        b.tvHearingLabel.setText(split ? "NGƯỜI NGHE (PHÍA ĐỐI DIỆN) · LỜI NGƯỜI KHIẾM THÍNH"
-                : "NGƯỜI NGHE · LỜI NGƯỜI KHIẾM THÍNH");
     }
 
     private void updateAiChip() {
         boolean ready = ai.isReady();
-        b.chipAi.setText(ready ? "AI trực tuyến" : "Offline");
+        b.chipAi.setText(ready ? "AI" : "Offline");
+        b.chipAi.setContentDescription(ready ? "AI trực tuyến, mở Cài đặt" : "Đang chạy offline, mở Cài đặt");
         b.chipAi.setChipIconResource(ready ? R.drawable.ic_cloud_done : R.drawable.ic_cloud_off);
         b.chipAi.setChipIconTint(ContextCompat.getColorStateList(requireContext(),
                 ready ? R.color.sb_secondary : R.color.sb_on_surface_variant));
@@ -887,7 +899,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                 || messages.get(0).id == draft.get(0).id)) return;
         messages.clear();
         messages.addAll(draft);
-        b.tvForHearing.setText("Lời của người khiếm thính sẽ hiện ở đây bằng chữ lớn và được đọc to.");
+        b.tvForHearing.setText(R.string.translate_hearing_hint);
         b.tvForDeaf.setVisibility(View.GONE);
         b.cardAnim.setVisibility(View.GONE);
         restoreLastLines();
@@ -954,7 +966,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
 
     private void newConversation() {
         if (messages.isEmpty() && words.isEmpty() && spelling.text().isEmpty()) return;
-        new MaterialAlertDialogBuilder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_SB_Dialog_Danger)
                 .setTitle("Bắt đầu hội thoại mới?")
                 .setMessage(Account.isSignedIn() ? "Nội dung chưa lưu sẽ bị xóa." : "Nội dung hiện tại sẽ bị xóa (chưa đăng nhập nên không lưu được).")
                 .setNegativeButton("Hủy", null)
@@ -970,7 +982,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         if (session != null) { session.resetSegment(); session.continueSpelling(); }
         db.clearDraft();
         if (b == null) return;
-        b.tvForHearing.setText("Lời của người khiếm thính sẽ hiện ở đây bằng chữ lớn và được đọc to.");
+        b.tvForHearing.setText(R.string.translate_hearing_hint);
         b.tvForDeaf.setVisibility(View.GONE);
         b.cardAnim.setVisibility(View.GONE);
         b.tvSpeechStatus.setText("Nhấn micro và nói tiếng Việt");
