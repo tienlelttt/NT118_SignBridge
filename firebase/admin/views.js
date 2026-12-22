@@ -72,13 +72,13 @@ nav a[aria-current]{background:var(--container);color:var(--on-container)}
 main{display:flex;flex-direction:column;gap:1.25rem;min-width:0}
 h1{font-size:1.75rem;line-height:1.3;letter-spacing:-.01em}
 h2{font-size:1.1rem;line-height:1.4}
-.hero{color:#fff;border-radius:20px;padding:1.5rem;display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:space-between;align-items:flex-end;
+.hero{color:#fff;border-radius:20px;padding:1.5rem;display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:space-between;align-items:center;
 background:radial-gradient(20rem 12rem at 100% 0,rgba(255,255,255,.18),transparent 70%),linear-gradient(135deg,#1E40AF,#2563EB 55%,#0A6FB8)}
-.hero dl{display:flex;flex-wrap:wrap;gap:.75rem}
-.hero dl div{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:.6rem 1.1rem;min-width:7.5rem}
+.hero dl{flex:1 1 30rem;max-width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+.hero dl div{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:.6rem 1.1rem}
 dt{font-size:.82rem}
 dd{font-size:2rem;font-weight:600;line-height:1.25}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1rem}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}.tiles.four{grid-template-columns:repeat(4,1fr)}
 .tiles .card{display:grid;grid-template-columns:auto 1fr;gap:0 .9rem;align-items:center;align-content:center;padding:1rem}
 .tiles .chip{grid-row:span 3;width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
 .tiles dt{color:var(--muted)}
@@ -105,7 +105,6 @@ details{margin-top:.75rem;font-size:.85rem}summary{cursor:pointer;color:var(--on
 .track{height:10px;border-radius:4px;background:var(--container);margin-top:.25rem}
 .track i{display:block;height:100%;border-radius:4px;background:var(--primary)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.5rem}
-.tiles.six{grid-template-columns:repeat(3,1fr)}
 .tabs{display:flex;flex-direction:row;gap:.25rem;background:var(--glass);border-radius:14px;padding:.25rem}
 .tabs a{padding:.4rem 1rem;border-radius:11px;text-decoration:none;color:var(--muted);font-weight:500}
 .tabs a[aria-current]{background:var(--primary);color:#fff}
@@ -113,9 +112,9 @@ details{margin-top:.75rem;font-size:.85rem}summary{cursor:pointer;color:var(--on
 table{border-collapse:collapse;width:100%}
 th{text-align:left;font-size:.78rem;font-weight:600;color:var(--muted);padding:.55rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:.7rem .6rem;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
-tbody tr:last-child td{border-bottom:0}.date{white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}.date{overflow-wrap:normal}
 tbody tr:hover{background:rgba(230,238,253,.5)}
-.who{display:flex;align-items:center;gap:.7rem;min-width:13rem;line-height:1.4}
+.who{display:flex;align-items:center;gap:.7rem;min-width:14rem;line-height:1.4}
 .who small{display:block;font-size:.75rem}
 .avatar{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:600}
 .pill{display:inline-block;border-radius:999px;padding:.15rem .65rem;font-size:.78rem;font-weight:500;white-space:nowrap}
@@ -139,16 +138,21 @@ linear-gradient(-45deg,transparent 50%,var(--muted) 50%) right .85rem center/6px
 .form{display:grid;gap:.9rem;margin-top:.9rem}
 .error{background:#FDE8E8;color:#9B1C1C;border-radius:12px;padding:.6rem .8rem}
 .center{min-height:100vh;display:grid;place-items:center;padding:1.25rem}.center .dialog{margin:0}
-.login{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:56rem;padding:0;overflow:hidden;box-shadow:0 20px 60px rgba(30,58,117,.16)}
-.login .side{color:#fff;padding:2.5rem;display:flex;flex-direction:column;gap:1rem;justify-content:center;
-background:radial-gradient(22rem 16rem at 100% 0,rgba(255,255,255,.2),transparent 70%),linear-gradient(150deg,#1E40AF,#2563EB 55%,#0A6FB8)}
-.login .logo{width:72px;height:72px}.login .side b{font-size:1.75rem;line-height:1.3}
-.login .main{padding:2.5rem;display:flex;flex-direction:column;gap:.5rem;justify-content:center}
-.login .form{gap:1.1rem}.login input,.login .btn{padding:.8rem 1rem;font-size:1rem}.login .env{margin-top:1rem;text-align:center}
+.login{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:58rem;padding:.75rem;border-radius:28px;background:#fff;box-shadow:0 24px 64px rgba(30,58,117,.14)}
+.login .side{color:#fff;border-radius:20px;padding:1.75rem;display:flex;flex-direction:column;justify-content:space-between;gap:1rem;
+background:radial-gradient(18rem 18rem at 50% 46%,rgba(147,197,253,.35),transparent 70%),linear-gradient(160deg,#1E3A8A,#1D4ED8 60%,#0F766E)}
+.login .name{display:flex;align-items:center;gap:.6rem;font-size:1.1rem;font-weight:600}.login .name .logo{width:40px;height:40px}.login .logo rect{fill:rgba(255,255,255,.18)}
+.login .hand{width:min(100%,19rem);margin:0 auto}
+.login .side h2{font-size:1.35rem;line-height:1.4;text-wrap:balance}
+.login .main{padding:2.5rem 3rem;display:flex;flex-direction:column;gap:.35rem;justify-content:center}
+.login .form{gap:1.1rem;margin-top:1.5rem}.login .field{gap:.4rem}
+.login input{padding:.8rem 1rem;background:#fff;border:1px solid #C3CBD8}.login input:focus{border-color:var(--primary)}
+.login .btn{padding:.85rem 1rem;font-size:1rem;margin-top:.4rem}
+.login .env{margin-top:1.5rem;text-align:center}.login .env:not(.real){background:none;padding:0;color:var(--muted)}
 .dialog{max-width:28rem;margin:3rem auto;display:flex;flex-direction:column;gap:.9rem;width:100%}
-@media(max-width:1100px){.charts,.halves{grid-template-columns:1fr}}
-@media(max-width:760px){.tiles.six{grid-template-columns:repeat(2,1fr)}.shell{grid-template-columns:1fr}aside{position:static;height:auto}nav{flex-direction:row;flex-wrap:wrap}.account{margin-top:0}}
-@media(max-width:760px){.login{grid-template-columns:1fr;max-width:28rem}.login .side,.login .main{padding:1.75rem}.login .side{align-items:center;text-align:center;gap:.6rem}}
+@media(max-width:1100px){.tiles.four{grid-template-columns:1fr 1fr}.charts,.halves{grid-template-columns:1fr}}
+@media(max-width:760px){.tiles{grid-template-columns:1fr}.tiles.six{grid-template-columns:1fr 1fr}.shell{grid-template-columns:1fr}aside{position:static;height:auto}nav{flex-direction:row;flex-wrap:wrap}.account{margin-top:0}}
+@media(max-width:760px){.login{grid-template-columns:1fr;max-width:28rem}.login .main{padding:1.75rem 1.25rem 1.25rem}.login .side{padding:1.1rem}.login .hand,.login .side h2{display:none}.hero dl div{padding:.6rem .7rem}}
 `;
 
 const page = (title, body) => `<!DOCTYPE html>
@@ -269,7 +273,7 @@ function overviewPage(ctx, data) {
 <header class="hero"><div><h1>Tổng quan</h1><p>Tình hình người dùng và dữ liệu học của SignBridge</p></div>
 <dl>${stat("Người dùng", users.length)}${stat("Hoạt động 7 ngày", week.active)}${stat("Đang bị khóa", users.filter((u) => u.disabled).length)}</dl></header>
 ${freshness(data, "/?fresh=1")}
-<dl class="tiles">
+<dl class="tiles four">
 ${tile("Hội thoại", data.conversations.length, "chat", "blue")}
 ${tile("Ngày học", data.daily.length, "calendar", "green")}
 ${tile("Ký hiệu đang ôn", data.signs.length, "hand", "purple")}
@@ -388,7 +392,7 @@ function userPage(ctx, user, data, profile, lessonNames) {
 <label class="field">Mật khẩu mới (để trống nếu không đổi)<input name="password" type="password" minlength="6" maxlength="100" autocomplete="new-password"></label>
 <div class="actions"><button class="btn primary">Lưu thay đổi</button></div>
 </form></section>
-<dl class="tiles">
+<dl class="tiles four">
 ${tile("Ngày hoạt động (30 ngày)", recent.filter((d) => days.has(d)).length, "calendar", "green")}
 ${tile("Hội thoại đã lưu", data.conversations.length, "chat", "blue")}
 ${tile("Ký hiệu đang ôn", data.signs.length, "hand", "purple")}
@@ -469,12 +473,23 @@ function logsPage(ctx, logs, emails) {
   return layout(ctx, "Nhật ký", "/logs", `
 ${header("Nhật ký thao tác", "100 thao tác gần nhất của quản trị viên")}
 <section class="card">${table(["Thời gian", "Quản trị viên", "Thao tác", "Đối tượng", "Chi tiết", "Kết quả"], logs.map((l) => `<tr>
-<td class="date">${dateTime(l.at)}</td><td>${esc(l.admin)}</td><td>${esc(l.action)}</td><td>${esc(emails.get(l.target) || l.target || "—")}</td><td>${esc(l.detail || "—")}</td><td>${result(l.ok)}</td></tr>`), "Chưa có thao tác nào.")}</section>`);
+<td class="date">${dateTime(l.at)}</td><td class="date">${esc(l.admin)}</td><td>${esc(l.action)}</td><td>${esc(emails.get(l.target) || l.target || "—")}</td><td>${esc(l.detail || "—")}</td><td>${result(l.ok)}</td></tr>`), "Chưa có thao tác nào.")}</section>`);
 }
 
+// Bàn tay xòe (ký hiệu "Xin chào") vẽ bằng 21 điểm khớp như bộ nhận dạng trong app nhìn thấy.
+const JOINTS = [[100, 226], [70, 207], [46, 180], [29, 154], [16, 131], [72, 130], [65, 93], [61, 68], [58, 45], [98, 122], [98, 81], [98, 53], [98, 27],
+  [123, 128], [129, 91], [132, 66], [135, 43], [145, 143], [157, 116], [164, 97], [170, 78]];
+const BONES = "0 1 2 3 4|0 5 6 7 8|5 9 10 11 12|9 13 14 15 16|13 17 18 19 20|0 17".split("|")
+  .map((line) => `M${line.split(" ").map((n) => JOINTS[n].join(" ")).join("L")}`).join("");
+const HAND = `<svg class="hand" viewBox="0 10 230 230" aria-hidden="true">
+<path d="M${[0, 1, 5, 9, 13, 17].map((n) => JOINTS[n].join(" ")).join("L")}Z" fill="#fff" fill-opacity=".12"/>
+<path d="${BONES}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+${JOINTS.map(([x, y], n) => `<circle cx="${x}" cy="${y}" r="${n && n % 4 === 0 ? 6.5 : 4.5}" fill="${n && n % 4 === 0 ? "#FDE68A" : "#fff"}"/>`).join("")}
+<rect x="138" y="176" width="88" height="34" rx="17" fill="#fff"/><text x="182" y="198" text-anchor="middle" font-size="14" font-weight="600" fill="#1D4ED8">Xin chào</text></svg>`;
+
 const loginPage = (ctx, email = "", error = "") => page("Đăng nhập · SignBridge admin", `<div class="center"><main class="card login">
-<div class="side">${LOGO}<b>SignBridge</b><p>Trang quản trị: người dùng, bài giảng, thống kê và thông báo.</p></div>
-<div class="main"><h1>Đăng nhập</h1><p class="muted">Dùng tài khoản được cấp quyền quản trị</p>
+<div class="side"><div class="name">${LOGO}SignBridge</div>${HAND}<h2>Cầu nối giữa ký hiệu và lời nói</h2></div>
+<div class="main"><h1>Đăng nhập quản trị</h1><p class="muted">Dùng tài khoản đã được cấp quyền</p>
 <form class="form" method="post" action="/login"><input type="hidden" name="token" value="${ctx.token}">
 ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}
 <label class="field">Email<input name="email" type="email" required maxlength="200" autocomplete="username"${email ? "" : " autofocus"} value="${esc(email)}"></label>
