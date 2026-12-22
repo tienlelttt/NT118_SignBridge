@@ -87,6 +87,24 @@ public final class VslLandmarks {
         return !Float.isNaN(row[0][0]) || !Float.isNaN(row[21][0]);
     }
 
+    /**
+     * Mô hình chuẩn hoá mọi toạ độ theo hai vai (vsl_common.Preprocess). Vai ở ngoài ảnh thì Pose chỉ đoán vị trí,
+     * kết quả nhận dạng thành ngẫu nhiên: đoạn ký hiệu phải có vai trong khung ở ít nhất một nửa số khung có tay.
+     */
+    public static boolean shouldersInFrame(List<float[][]> seq) {
+        int hand = 0, body = 0;
+        for (float[][] r : seq) {
+            if (!hasHand(r)) continue;
+            hand++;
+            if (inFrame(r[47]) && inFrame(r[48])) body++;
+        }
+        return hand > 0 && body * 2 >= hand;
+    }
+
+    private static boolean inFrame(float[] p) {
+        return p[0] >= 0f && p[1] >= 0f && p[1] <= 0.98f; // NaN cũng trả về false
+    }
+
     /** Bỏ các khung đầu/cuối không thấy bàn tay nào. */
     public static List<float[][]> trim(List<float[][]> seq) {
         int a = 0, b = seq.size() - 1;
