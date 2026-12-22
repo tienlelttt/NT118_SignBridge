@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -82,10 +83,12 @@ public class SignDetailActivity extends AppCompatActivity {
         b.btnPractice.setOnClickListener(v -> startActivity(PracticeActivity.intent(this, entry.id)));
         b.btnRealVideo.setOnClickListener(v -> showRealVideo());
         b.videoReal.setOnPreparedListener(mp -> {
+            videoButton(null);
             mp.setLooping(true);
             b.videoReal.start(); // cả khi quay lại màn hình: VideoView tự tải lại video nhưng không tự phát
         });
         b.videoReal.setOnErrorListener((mp, what, extra) -> {
+            videoButton(null);
             b.videoReal.setVisibility(View.GONE);
             Toast.makeText(this, "Không phát được video. Hãy kiểm tra kết nối mạng rồi thử lại.", Toast.LENGTH_LONG).show();
             return true; // đã báo lỗi, không hiện hộp thoại mặc định
@@ -99,9 +102,7 @@ public class SignDetailActivity extends AppCompatActivity {
             pickVideo();
             return;
         }
-        CharSequence label = b.btnRealVideo.getText();
-        b.btnRealVideo.setEnabled(false);
-        b.btnRealVideo.setText("Đang tìm trên QIPEDC…");
+        videoButton("Đang tìm trên QIPEDC…");
         String phrase = entry.phrase;
         new Thread(() -> {
             List<Qipedc.Video> found;
@@ -111,14 +112,13 @@ public class SignDetailActivity extends AppCompatActivity {
                 found = null;
             }
             List<Qipedc.Video> result = found;
-            runOnUiThread(() -> onVideos(result, label));
+            runOnUiThread(() -> onVideos(result));
         }).start();
     }
 
-    private void onVideos(List<Qipedc.Video> found, CharSequence label) {
+    private void onVideos(List<Qipedc.Video> found) {
         if (isDestroyed()) return;
-        b.btnRealVideo.setText(label);
-        b.btnRealVideo.setEnabled(true);
+        videoButton(null);
         if (found == null) {
             // Toast từ Android 12 chỉ hiện 2 dòng: giữ câu ngắn
             Toast.makeText(this, "Không có mạng hoặc QIPEDC không phản hồi. Hãy kiểm tra Internet.", Toast.LENGTH_LONG).show();
@@ -156,7 +156,15 @@ public class SignDetailActivity extends AppCompatActivity {
         }
     }
 
+    /** @param busy việc đang chờ mạng, hoặc null khi xong */
+    private void videoButton(@Nullable String busy) {
+        b.btnRealVideo.setEnabled(busy == null);
+        if (busy == null) b.btnRealVideo.setText(R.string.watch_real_video);
+        else b.btnRealVideo.setText(busy);
+    }
+
     private void play(String id) {
+        videoButton("Đang tải video…");
         b.videoReal.setVisibility(View.VISIBLE);
         b.videoReal.setVideoURI(Uri.parse(Qipedc.videoUrl(id))); // tự phát khi tải xong (OnPreparedListener)
         // khung video nằm sát mép dưới, nút Luyện tập che mất phần tay: cuộn cho thấy trọn khung

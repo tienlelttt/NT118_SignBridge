@@ -26,6 +26,7 @@ import com.signbridge.data.Account;
 import com.signbridge.data.Learning;
 import com.signbridge.data.UserRepository;
 import com.signbridge.databinding.ActivityProgressBinding;
+import com.signbridge.ui.EmojiIcons;
 import com.signbridge.ui.account.LoginActivity;
 
 import java.time.LocalDate;
@@ -120,7 +121,7 @@ public class ProgressActivity extends AppCompatActivity {
         LocalDate today = LocalDate.now();
         Learning.Streak s = p != null ? p.streak(today) : new Learning.Streak();
         int goal = p != null ? p.goal : Learning.DEFAULT_GOAL;
-        b.tvStreak.setText("🔥 " + s.current);
+        b.tvStreak.setText(String.valueOf(s.current));
         b.tvStreakDetail.setText((s.metToday ? "Hôm nay đã đạt mục tiêu ✓" : "Hôm nay còn "
                 + Math.max(0, goal - (p != null ? p.todayPoints(today) : 0)) + " điểm nữa")
                 + "\nKỷ lục: " + s.best + " ngày\nThẻ đóng băng: " + s.freezes + "/" + Learning.MAX_FREEZES
@@ -149,8 +150,8 @@ public class ProgressActivity extends AppCompatActivity {
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding((int) (14 * d), (int) (12 * d), (int) (14 * d), (int) (12 * d));
             TextView emoji = new TextView(this);
-            emoji.setText(badge.emoji);
-            emoji.setTextSize(28);
+            EmojiIcons.show(emoji, badge.emoji, 28, ContextCompat.getColor(this, badge.earned
+                    ? R.color.sb_on_secondary_container : R.color.sb_on_surface_variant));
             emoji.setAlpha(badge.earned ? 1f : 0.35f);
             TextView text = new TextView(this);
             text.setText(badge.title + "\n" + badge.detail + (badge.earned ? " · Đã đạt ✓" : ""));

@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -29,20 +28,24 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="?attr/colorPrimaryContainer"
-                app:strokeWidth="0dp">
+                app:cardCornerRadius="24dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_hero"
                     android:orientation="vertical"
                     android:padding="18dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🤟 SignBridge"
-                        android:textColor="?attr/colorOnPrimaryContainer"
+                        android:text="SignBridge"
+                        app:drawableStartCompat="@drawable/ic_hand"
+                        android:drawablePadding="8dp"
+                        app:drawableTint="@color/white"
+                        android:gravity="center_vertical"
+                        android:textColor="@color/white"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
@@ -51,22 +54,21 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="Đăng nhập để lưu lịch sử hội thoại, chuỗi ngày học và tiến độ ôn tập trên mọi thiết bị. Phiên dịch, câu nhanh và thẻ khẩn cấp luôn dùng được mà không cần tài khoản."
-                        android:textColor="?attr/colorOnPrimaryContainer" />
+                        android:textColor="@color/white" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/modeGroup"
+                style="@style/Widget.SB.Segment"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                app:checkedButton="@+id/btnModeSignIn"
-                app:selectionRequired="true"
-                app:singleSelection="true">
+                app:checkedButton="@+id/btnModeSignIn">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnModeSignIn"
-                    style="?attr/materialButtonOutlinedStyle"
+                    style="@style/Widget.SB.Button.Segment"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -74,12 +76,28 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnModeSignUp"
-                    style="?attr/materialButtonOutlinedStyle"
+                    style="@style/Widget.SB.Button.Segment"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Tạo tài khoản" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <TextView
+                android:id="@+id/tvMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:accessibilityLiveRegion="polite"
+                android:background="@drawable/bg_message_error"
+                android:drawablePadding="10dp"
+                android:gravity="center_vertical"
+                android:lineSpacingExtra="2dp"
+                android:padding="14dp"
+                android:textColor="?attr/colorOnErrorContainer"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_error"
+                app:drawableTint="?attr/colorError" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilName"
@@ -124,8 +142,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:hint="Mật khẩu"
-                app:endIconMode="password_toggle"
-                app:helperText="Tối thiểu 8 ký tự, có cả chữ và số">
+                app:endIconMode="password_toggle">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etPassword"
@@ -136,23 +153,68 @@
                     android:inputType="textPassword" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbTerms"
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardTerms"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Tôi đồng ý với Chính sách quyền riêng tư: dữ liệu hội thoại và tiến độ học được lưu trên máy chủ của SignBridge, chỉ tài khoản của tôi đọc được, và tôi có thể xóa tài khoản bất cứ lúc nào."
-                android:visibility="gone" />
+                android:layout_marginTop="16dp"
+                android:visibility="gone"
+                app:cardCornerRadius="14dp">
 
-            <TextView
-                android:id="@+id/tvPrivacy"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:gravity="center_vertical"
-                android:text="Xem Chính sách quyền riêng tư"
-                android:textColor="?attr/colorPrimary"
-                android:textStyle="bold"
-                android:visibility="gone" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="8dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="4dp">
+
+                    <com.google.android.material.checkbox.MaterialCheckBox
+                        android:id="@+id/cbTerms"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="Tôi đồng ý với Chính sách quyền riêng tư"
+                        android:textAppearance="@style/TextAppearance.SB.TitleSmall" />
+
+                    <!-- Thụt 32dp: thẳng hàng với chữ của ô chọn -->
+                    <TextView
+                        android:id="@+id/tvTermsError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="32dp"
+                        android:layout_marginBottom="6dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:text="Hãy tick vào đây để tạo tài khoản"
+                        android:textColor="?attr/colorError"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="32dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="Hội thoại và tiến độ học được lưu trên máy chủ của SignBridge, chỉ tài khoản của bạn đọc được. Bạn có thể xóa tài khoản bất cứ lúc nào."
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvPrivacy"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="32dp"
+                        android:drawablePadding="2dp"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:text="Đọc chính sách"
+                        android:textAppearance="@style/TextAppearance.SB.LabelLarge"
+                        android:textColor="?attr/colorPrimary"
+                        app:drawableEndCompat="@drawable/ic_chevron_right"
+                        app:drawableTint="?attr/colorPrimary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSubmit"
@@ -160,19 +222,13 @@
                 android:layout_height="56dp"
                 android:layout_marginTop="16dp"
                 android:text="Đăng nhập"
-                android:textSize="16sp" />
-
-            <com.google.android.material.progressindicator.LinearProgressIndicator
-                android:id="@+id/progress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:indeterminate="true"
-                android:visibility="gone" />
+                android:textSize="16sp"
+                app:iconGravity="textStart"
+                app:iconPadding="10dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnForgot"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.SB.Button.Text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"

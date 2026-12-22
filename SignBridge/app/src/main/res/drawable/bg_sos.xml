@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient android:angle="315" android:endColor="@color/sos_end" android:startColor="@color/sos_start" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/bg_hero_shine" />
+</layer-list>

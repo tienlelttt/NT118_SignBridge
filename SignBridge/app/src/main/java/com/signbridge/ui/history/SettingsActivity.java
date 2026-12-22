@@ -70,7 +70,7 @@ public class SettingsActivity extends AppCompatActivity {
                 return true;
             });
             if (clear != null) clear.setOnPreferenceClickListener(p -> {
-                new MaterialAlertDialogBuilder(requireContext())
+                new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_SB_Dialog_Danger)
                         .setTitle("Xóa dữ liệu đóng góp?")
                         .setMessage("Xóa vĩnh viễn " + db.countContributions() + " mẫu trên máy này (file đã gửi đi không bị ảnh hưởng).")
                         .setNegativeButton("Hủy", null)

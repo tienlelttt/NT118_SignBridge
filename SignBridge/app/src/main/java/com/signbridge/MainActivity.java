@@ -2,19 +2,28 @@ package com.signbridge;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModel;
 import androidx.preference.PreferenceManager;
 
+import com.google.android.material.transition.MaterialSharedAxis;
 import com.signbridge.data.DbHelper;
 import com.signbridge.data.Models.Message;
 import com.signbridge.data.SignEntry;
 import com.signbridge.databinding.ActivityMainBinding;
+import com.signbridge.ui.Motion;
 import com.signbridge.ui.OnboardingActivity;
 import com.signbridge.ui.cards.QuickCardsFragment;
 import com.signbridge.ui.history.EmergencyActivity;
@@ -25,7 +34,7 @@ import com.signbridge.ui.translate.TranslateFragment;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Màn hình chính với thanh điều hướng 4 tab: Phiên dịch, Câu nhanh, Từ điển & Học, Nhật ký. */
+/** Màn hình chính với thanh điều hướng 4 tab nổi trên kính mờ: Phiên dịch, Câu nhanh, Học, Nhật ký. */
 public class MainActivity extends AppCompatActivity {
     public static final String ACTION_EMERGENCY = "com.signbridge.EMERGENCY";
     public static final String ACTION_TRANSLATE = "com.signbridge.TRANSLATE";
@@ -33,6 +42,8 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding b;
     /** Đã mở khóa Nhật ký trong lần mở app này (khóa sinh trắc học bật trong Cài đặt). */
     private boolean historyUnlocked;
+    /** Chiều cao đáy màn bị thanh tab nổi che. */
+    private int navSpace;
 
     /**
      * Hội thoại đang diễn ra ở tab Phiên dịch. Nằm trong ViewModel vì fragment bị tạo lại mỗi lần đổi tab, và
@@ -55,6 +66,32 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         b = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        b.navBar.setClipToOutline(true);
+        b.navGlass.setSource(b.container);
+        ViewCompat.setOnApplyWindowInsetsListener(b.root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            int gap = getResources().getDimensionPixelSize(R.dimen.nav_gap);
+            b.container.setPadding(bars.left, bars.top, bars.right, 0);
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) b.navBar.getLayoutParams();
+            lp.bottomMargin = Math.max(bars.bottom, gap);
+            b.navBar.setLayoutParams(lp);
+            navSpace = lp.bottomMargin + lp.height + gap;
+            Fragment f = getSupportFragmentManager().findFragmentById(R.id.container);
+            if (f != null && f.getView() != null) padForNav(f.getView());
+            return WindowInsetsCompat.CONSUMED;
+        });
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(new FragmentManager.FragmentLifecycleCallbacks() {
+            @Override
+            public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull View v, Bundle state) {
+                padForNav(v);
+                b.navGlass.invalidate();
+            }
+
+            @Override
+            public void onFragmentViewDestroyed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                b.navGlass.invalidate();
+            }
+        }, false);
         b.bottomNav.setOnItemSelectedListener(item -> {
             if (item.getItemId() == R.id.nav_history && needsUnlock()) {
                 unlockHistory();
@@ -120,15 +157,30 @@ public class MainActivity extends AppCompatActivity {
         if (!isChangingConfigurations()) historyUnlocked = false; // rời app là khóa lại
     }
 
+    /** Vùng cuộn (hoặc cả tab) gắn tag "navPad" trong layout được chừa đáy để mục cuối không nằm dưới thanh tab. */
+    private void padForNav(View tab) {
+        View v = tab.findViewWithTag("navPad");
+        v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), navSpace);
+    }
+
+    private static int position(Fragment f) {
+        return f instanceof QuickCardsFragment ? 1 : f instanceof LearnFragment ? 2 : f instanceof HistoryFragment ? 3 : 0;
+    }
+
     private void show(int id) {
         Fragment f;
         if (id == R.id.nav_cards) f = new QuickCardsFragment();
         else if (id == R.id.nav_learn) f = new LearnFragment();
         else if (id == R.id.nav_history) f = new HistoryFragment();
         else f = new TranslateFragment();
-        getSupportFragmentManager().beginTransaction()
-                .setCustomAnimations(R.animator.sb_tab_enter, R.animator.sb_tab_exit)
-                .replace(R.id.container, f)
-                .commit();
+        Fragment old = getSupportFragmentManager().findFragmentById(R.id.container);
+        if (old != null && position(f) == position(old)) return; // chạm lại tab đang mở: giữ nguyên, không tạo lại camera
+        // Đổi tab: trượt theo hướng của tab trên thanh + mờ chéo
+        if (old != null && Motion.enabled(this)) {
+            boolean forward = position(f) > position(old);
+            old.setExitTransition(new MaterialSharedAxis(MaterialSharedAxis.X, forward));
+            f.setEnterTransition(new MaterialSharedAxis(MaterialSharedAxis.X, forward));
+        }
+        getSupportFragmentManager().beginTransaction().replace(R.id.container, f).commit();
     }
 }

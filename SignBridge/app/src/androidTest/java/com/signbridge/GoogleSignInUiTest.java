@@ -62,7 +62,7 @@ public class GoogleSignInUiTest {
             device.wait(Until.gone(By.text("Đồng ý và tiếp tục")), WAIT_MS);
             boolean[] usable = new boolean[1];
             s.onActivity(a -> usable[0] = a.findViewById(R.id.btnGoogle).isEnabled()
-                    && a.findViewById(R.id.progress).getVisibility() == View.GONE);
+                    && a.findViewById(R.id.btnSubmit).isEnabled());
             assertTrue("nút Google phải bật lại, không còn vòng chờ", usable[0]);
         }
     }
@@ -74,6 +74,9 @@ public class GoogleSignInUiTest {
             s.onActivity(a -> a.findViewById(R.id.btnGoogle).performClick());
             assertTrue(device.wait(Until.hasObject(By.text("Đồng ý và tiếp tục")), WAIT_MS));
             device.findObject(By.text("Đồng ý và tiếp tục")).click();
+            // Máy chưa có tài khoản Google: app báo trước (kèm lối dùng email) rồi mới mở màn của Google.
+            if (device.wait(Until.hasObject(By.text("Dùng email")), WAIT_MS))
+                device.findObject(By.text("Thêm tài khoản Google")).click();
             // Màn chọn tài khoản/đăng nhập là của Google Play Services, nằm ngoài app: app phải nhường màn hình.
             assertTrue("Phải chuyển sang giao diện Google", device.wait(Until.gone(By.pkg("com.signbridge")), 20000));
         }

@@ -21,6 +21,7 @@ import com.signbridge.databinding.DialogAddCardBinding;
 import com.signbridge.databinding.FragmentQuickCardsBinding;
 import com.signbridge.databinding.ItemQuickCardBinding;
 import com.signbridge.ui.Chips;
+import com.signbridge.ui.EmojiIcons;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -148,7 +149,7 @@ public class QuickCardsFragment extends Fragment {
             int[] col = Topics.colors(q.category);
             int fg = ContextCompat.getColor(requireContext(), col[1]);
             h.v.card.setCardBackgroundColor(ContextCompat.getColor(requireContext(), col[0]));
-            h.v.tvEmoji.setText(q.emoji);
+            EmojiIcons.show(h.v.tvEmoji, q.emoji, 32, fg);
             h.v.tvText.setText(q.text);
             h.v.tvText.setTextColor(fg);
             h.v.tvCategory.setText(q.category);

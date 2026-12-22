@@ -15,6 +15,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseUser;
+import com.signbridge.R;
+import com.signbridge.ui.States;
 import com.signbridge.data.Account;
 import com.signbridge.data.Models.Conversation;
 import com.signbridge.data.UserRepository;
@@ -47,19 +49,20 @@ public class HistoryFragment extends Fragment {
         com.signbridge.ui.Motion.listEnter(b.recycler);
         b.btnEditEmergency.setOnClickListener(v -> startActivity(EmergencyActivity.intent(requireContext(), true)));
         b.btnShowEmergency.setOnClickListener(v -> startActivity(EmergencyActivity.intent(requireContext(), false)));
-        b.cardSettings.setOnClickListener(v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
+        b.btnSettings.setOnClickListener(v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
         b.btnAccount.setOnClickListener(v -> {
             if (Account.isSignedIn()) accountMenu();
             else startActivity(LoginActivity.intent(requireContext()));
         });
     }
 
+    /** onStart chứ không phải onResume: onResume chỉ tới sau khi hiệu ứng đổi tab chạy xong, chữ sẽ hiện trễ. */
     @Override
-    public void onResume() {
-        super.onResume();
+    public void onStart() {
+        super.onStart();
         String summary = EmergencyActivity.summary(requireContext());
         b.tvEmergency.setText(summary.isEmpty()
-                ? "Chưa có thông tin. Nhấn ✎ để thêm họ tên, nhóm máu, dị ứng và người liên hệ khẩn cấp." : summary);
+                ? "Chưa có thông tin. Chạm biểu tượng bút để thêm họ tên, nhóm máu, dị ứng và người liên hệ khẩn cấp." : summary);
         renderAccount();
         load();
     }
@@ -85,17 +88,22 @@ public class HistoryFragment extends Fragment {
         if (!Account.isSignedIn()) {
             items = new ArrayList<>();
             adapter.notifyDataSetChanged();
-            b.emptyState.setVisibility(View.VISIBLE);
-            b.tvEmptyText.setText("Lịch sử hội thoại chỉ được lưu khi bạn đăng nhập.\nPhiên dịch vẫn dùng bình thường khi chưa đăng nhập.");
+            States.message(b.state, R.drawable.ic_chat, "Lịch sử hội thoại chỉ được lưu khi bạn đăng nhập.\nPhiên dịch vẫn dùng bình thường khi chưa đăng nhập.");
             return;
         }
-        b.tvEmptyText.setText("Chưa có hội thoại nào.\nNhấn biểu tượng lưu ở tab Phiên dịch để giữ lại những cuộc trò chuyện quan trọng.");
+        if (items.isEmpty()) States.loading(b.state, "Đang tải hội thoại…");
         UserRepository.get().listConversations().addOnCompleteListener(t -> {
-            if (b == null) return;
-            items = t.isSuccessful() ? t.getResult() : new ArrayList<>();
-            if (!t.isSuccessful()) Toast.makeText(requireContext(), "Không tải được lịch sử", Toast.LENGTH_SHORT).show();
+            if (b == null || !Account.isSignedIn()) return;
+            if (!t.isSuccessful()) {
+                if (items.isEmpty()) States.error(b.state, "Chưa tải được hội thoại đã lưu.\nKiểm tra kết nối mạng rồi thử lại.", this::load);
+                else Toast.makeText(requireContext(), "Không cập nhật được lịch sử", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            items = t.getResult();
             adapter.notifyDataSetChanged();
-            b.emptyState.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+            if (items.isEmpty()) States.message(b.state, R.drawable.ic_chat,
+                    "Chưa có hội thoại nào.\nNhấn biểu tượng lưu ở tab Phiên dịch để giữ lại những cuộc trò chuyện quan trọng.");
+            else b.state.getRoot().setVisibility(View.GONE);
         });
     }
 
@@ -122,7 +130,7 @@ public class HistoryFragment extends Fragment {
     private void confirmDelete() {
         String uid = Account.uid();
         if (uid == null) return;
-        new MaterialAlertDialogBuilder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_SB_Dialog_Danger)
                 .setTitle("Xóa tài khoản?")
                 .setMessage("Hội thoại đã lưu, điểm theo ngày, tiến độ học và tài khoản sẽ bị xóa vĩnh viễn. "
                         + "Nháp đang mở, thẻ khẩn cấp và câu nhanh vẫn lưu trên máy.")

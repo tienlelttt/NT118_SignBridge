@@ -150,7 +150,7 @@ public class PracticeActivity extends AppCompatActivity implements SignSession.L
         }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(pass ? "Hoàn thành \"" + entry.phrase + "\"" : "Chưa đạt \"" + entry.phrase + "\"")
-                .setMessage("Điểm cao nhất: " + finalScore + "/100\n" + (pass ? (finalScore >= 85 ? "Xuất sắc! 🎉" : "Làm tốt lắm! 👍")
+                .setMessage("Điểm cao nhất: " + finalScore + "/100\n" + (pass ? (finalScore >= 85 ? "Xuất sắc!" : "Làm tốt lắm!")
                         : "Xem lại động tác mẫu ở tốc độ 0.5x rồi luyện lại nhé."))
                 .setCancelable(false)
                 .setNegativeButton("Xong", (d, w) -> finish())

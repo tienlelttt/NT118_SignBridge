@@ -115,7 +115,9 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:text="🚑 115"
+                android:text="115"
+                app:icon="@drawable/ic_ambulance"
+                app:iconTint="?attr/colorError"
                 android:textColor="?attr/colorError"
                 android:textSize="15sp"
                 app:strokeColor="?attr/colorError" />
@@ -127,7 +129,9 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:text="🔥 114"
+                android:text="114"
+                app:icon="@drawable/ic_flame"
+                app:iconTint="?attr/colorError"
                 android:textColor="?attr/colorError"
                 android:textSize="15sp"
                 app:strokeColor="?attr/colorError" />
@@ -139,7 +143,9 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:text="🚓 113"
+                android:text="113"
+                app:icon="@drawable/ic_police"
+                app:iconTint="?attr/colorError"
                 android:textColor="?attr/colorError"
                 android:textSize="15sp"
                 app:strokeColor="?attr/colorError" />
