@@ -5,6 +5,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "start": "node server.js",
+    "admin": "node admins.js",
     "test": "node ../functions/node_modules/firebase-tools/lib/bin/firebase.js emulators:exec --project demo-signbridge --only auth,firestore \"node --test test.js\""
   },
   "dependencies": {

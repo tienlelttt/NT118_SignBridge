@@ -2,6 +2,7 @@
 // Giao diện dashboard. Màu, bo góc, chữ Be Vietnam Pro và logo lấy theo app (SignBridge/app/src/main/res).
 // Không có JavaScript phía trình duyệt (CSP chặn hết script).
 const { dayKey, lastActive, activeDays, periodStats, learningStats } = require("./stats");
+const { EXPORTS } = require("./export");
 
 const DAY = 86_400_000;
 const TZ = "Asia/Ho_Chi_Minh";
@@ -26,6 +27,8 @@ const ICONS = {
   chat: "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719",
   calendar: "M8 2v3M16 2v3M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 9h18M9 15l2 2 4-4",
   hand: "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15",
+  bell: "M10.268 21a2 2 0 0 0 3.464 0M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
+  list: "M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01",
   cap: "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5",
 };
 const icon = (name) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
@@ -63,7 +66,8 @@ nav{display:flex;flex-direction:column;gap:.35rem}
 nav a{display:flex;align-items:center;gap:.7rem;padding:.65rem .8rem;border-radius:12px;text-decoration:none;color:var(--muted);font-weight:500}
 nav a:hover{background:#fff}
 nav a[aria-current]{background:var(--container);color:var(--on-container)}
-.env{margin-top:auto;font-size:.8rem;padding:.6rem .8rem;border-radius:12px;background:var(--container);color:var(--on-container)}
+.account{margin-top:auto;display:flex;flex-direction:column;gap:.4rem;align-items:flex-start;overflow-wrap:anywhere}
+.env{font-size:.8rem;padding:.6rem .8rem;border-radius:12px;background:var(--container);color:var(--on-container)}
 .env.real{background:var(--danger);color:#fff;font-weight:600}
 main{display:flex;flex-direction:column;gap:1.25rem;min-width:0}
 h1{font-size:1.75rem;line-height:1.3;letter-spacing:-.01em}
@@ -116,6 +120,8 @@ tbody tr:hover{background:rgba(230,238,253,.5)}
 .avatar{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:600}
 .pill{display:inline-block;border-radius:999px;padding:.15rem .65rem;font-size:.78rem;font-weight:500;white-space:nowrap}
 .actions{display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.actions.start{justify-content:flex-start;margin-top:.75rem}
+td .actions{flex-wrap:nowrap;justify-content:flex-start}td .btn{padding:.45rem .6rem}
 .btn{font:500 .85rem/1.4 BVP,system-ui,sans-serif;border:0;border-radius:12px;padding:.5rem .9rem;cursor:pointer;
 background:var(--container);color:var(--on-container);text-decoration:none;white-space:nowrap;display:inline-block}
 .btn:hover{filter:brightness(.95)}
@@ -126,14 +132,23 @@ background:var(--container);color:var(--on-container);text-decoration:none;white
 input,select,textarea{font:400 .95rem/1.4 BVP,system-ui,sans-serif;color:var(--ink);background:#E8ECF2;border:0;border-radius:12px;
 padding:.6rem .8rem;width:100%;min-width:0}
 input[type=checkbox]{width:auto}
+select{appearance:none;padding-right:2.4rem;background:linear-gradient(45deg,transparent 50%,var(--muted) 50%) right 1.2rem center/6px 6px no-repeat,
+linear-gradient(-45deg,transparent 50%,var(--muted) 50%) right .85rem center/6px 6px no-repeat,#E8ECF2}
 :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.search{display:flex;gap:.5rem;flex-wrap:wrap}.search input{width:18rem;max-width:100%}.search select{width:auto}
+.search{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem}.search input{flex:1 1 14rem}.search select{width:auto}
 .form{display:grid;gap:.9rem;margin-top:.9rem}
-details.add{margin-top:0;font-size:1rem}
 .error{background:#FDE8E8;color:#9B1C1C;border-radius:12px;padding:.6rem .8rem}
+.center{min-height:100vh;display:grid;place-items:center;padding:1.25rem}.center .dialog{margin:0}
+.login{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:56rem;padding:0;overflow:hidden;box-shadow:0 20px 60px rgba(30,58,117,.16)}
+.login .side{color:#fff;padding:2.5rem;display:flex;flex-direction:column;gap:1rem;justify-content:center;
+background:radial-gradient(22rem 16rem at 100% 0,rgba(255,255,255,.2),transparent 70%),linear-gradient(150deg,#1E40AF,#2563EB 55%,#0A6FB8)}
+.login .logo{width:72px;height:72px}.login .side b{font-size:1.75rem;line-height:1.3}
+.login .main{padding:2.5rem;display:flex;flex-direction:column;gap:.5rem;justify-content:center}
+.login .form{gap:1.1rem}.login input,.login .btn{padding:.8rem 1rem;font-size:1rem}.login .env{margin-top:1rem;text-align:center}
 .dialog{max-width:28rem;margin:3rem auto;display:flex;flex-direction:column;gap:.9rem;width:100%}
 @media(max-width:1100px){.charts,.halves{grid-template-columns:1fr}}
-@media(max-width:760px){.tiles.six{grid-template-columns:repeat(2,1fr)}.shell{grid-template-columns:1fr}aside{position:static;height:auto}nav{flex-direction:row;flex-wrap:wrap}.env{margin-top:0}}
+@media(max-width:760px){.tiles.six{grid-template-columns:repeat(2,1fr)}.shell{grid-template-columns:1fr}aside{position:static;height:auto}nav{flex-direction:row;flex-wrap:wrap}.account{margin-top:0}}
+@media(max-width:760px){.login{grid-template-columns:1fr;max-width:28rem}.login .side,.login .main{padding:1.75rem}.login .side{align-items:center;text-align:center;gap:.6rem}}
 `;
 
 const page = (title, body) => `<!DOCTYPE html>
@@ -141,15 +156,19 @@ const page = (title, body) => `<!DOCTYPE html>
 <title>${esc(title)}</title><style>${CSS}</style></head><body>${body}</body></html>`;
 
 const NAV = [["/", "Tổng quan", "grid"], ["/stats", "Thống kê", "bars"], ["/learning", "Học tập", "cap"],
-  ["/lectures", "Bài giảng", "video"], ["/users", "Người dùng", "users"]];
+  ["/lectures", "Bài giảng", "video"], ["/users", "Người dùng", "users"], ["/notify", "Thông báo", "bell"], ["/logs", "Nhật ký", "list"]];
 
-function layout({ project, real }, title, active, content) {
+const environment = ({ project, real }) =>
+  `<p class="env${real ? " real" : ""}">${real ? "PROJECT THẬT – thao tác lên người dùng thật" : "Dữ liệu thử (Emulator)"}<br>${esc(project)}</p>`;
+
+function layout(ctx, title, active, content) {
   const links = NAV.map(([href, label, name]) =>
     `<a href="${href}"${active === href ? ' aria-current="page"' : ""}>${icon(name)}${label}</a>`).join("");
   return page(`${title} · SignBridge admin`, `<div class="shell">
 <aside class="card"><div class="brand">${LOGO}<div><b>SignBridge</b><small>Quản trị</small></div></div>
 <nav aria-label="Trang">${links}</nav>
-<p class="env${real ? " real" : ""}">${real ? "PROJECT THẬT – thao tác lên người dùng thật" : "Dữ liệu thử (Emulator)"}<br>${esc(project)}</p>
+<div class="account"><small>${esc(ctx.admin)}</small>${post(ctx, "/logout", {}, "Đăng xuất", ctx.admin)}</div>
+${environment(ctx)}
 </aside><main>${content}</main></div>`);
 }
 
@@ -180,7 +199,7 @@ const deleteLink = (u) => `<a class="btn soft-danger" href="/delete?uid=${esc(en
 function userTable(ctx, users, withActions, empty = "Chưa có người dùng.") {
   const rows = users.map((u) => {
     const active = lastActive(u);
-    return `<tr><td><div class="who">${avatar(u)}<span><a href="${userLink(u.uid)}">${esc(u.email || "(không có email)")}</a><small>${esc(u.uid)}</small></span></div></td>
+    return `<tr><td><div class="who">${avatar(u)}<span><a href="${userLink(u.uid)}">${esc(u.email || "(không có email)")}</a><small>${esc(u.displayName || u.uid)}</small></span></div></td>
 <td>${providers(u)}</td>
 <td class="date">${dateTime(u.metadata.creationTime)}</td>
 <td class="date">${active ? dateTime(active) : "Chưa đăng nhập"}</td>
@@ -230,14 +249,26 @@ const delta = (now, before) => {
   return `<dd class="delta ${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : "="} so với kỳ trước</dd>`;
 };
 
+/** Giờ đọc số liệu và link đọc lại (server nhớ tạm để đỡ tốn hạn mức). */
+const freshness = (data, href) => `<p class="muted">Số liệu lúc ${dateTime(data.at)} · <a href="${href}">Tải số liệu mới</a></p>`;
+
+/** App không lưu ngày phát hành nên lấy ngày tạo của tài khoản đầu tiên còn tồn tại. */
+function sinceFirst(users) {
+  const [first] = oldest(users);
+  return first ? `Từ tài khoản đầu tiên (${dateTime(first.metadata.creationTime)}) đến nay` : "Chưa có tài khoản nào";
+}
+const oldest = (users) => [...users].sort((a, b) => new Date(a.metadata.creationTime) - new Date(b.metadata.creationTime));
+
 function overviewPage(ctx, data) {
   const { users } = data;
   const week = periodStats(data, 7);
   const month = periodStats(data, 30);
-  const newest = [...users].sort((a, b) => new Date(b.metadata.creationTime) - new Date(a.metadata.creationTime)).slice(0, 5);
+  const all = periodStats(data, "all");
+  const newest = oldest(users).reverse().slice(0, 5);
   return layout(ctx, "Tổng quan", "/", `
 <header class="hero"><div><h1>Tổng quan</h1><p>Tình hình người dùng và dữ liệu học của SignBridge</p></div>
 <dl>${stat("Người dùng", users.length)}${stat("Hoạt động 7 ngày", week.active)}${stat("Đang bị khóa", users.filter((u) => u.disabled).length)}</dl></header>
+${freshness(data, "/?fresh=1")}
 <dl class="tiles">
 ${tile("Hội thoại", data.conversations.length, "chat", "blue")}
 ${tile("Ngày học", data.daily.length, "calendar", "green")}
@@ -245,31 +276,41 @@ ${tile("Ký hiệu đang ôn", data.signs.length, "hand", "purple")}
 ${tile("Bài đã làm", data.lessons.length, "cap", "orange")}
 </dl>
 <div class="charts">${columns("Người hoạt động", '30 ngày gần nhất · <a href="/stats?range=30">xem thống kê</a>', buckets(month, "active"), "người")}${providerChart(users)}</div>
+${columns("Tổng số người dùng từ khi phát hành", `${sinceFirst(users)} · <a href="/stats?range=all">xem thống kê từ đầu</a>`, buckets(all, "total"), "người")}
 <section class="card"><div class="head"><h2>Người dùng mới nhất</h2><a class="btn" href="/users">Xem tất cả</a></div>${userTable(ctx, newest, false)}</section>`);
 }
 
-const RANGE_LABELS = { 7: "7 ngày", 30: "30 ngày", 365: "12 tháng" };
+const exportCard = `<section class="card"><h2>Xuất dữ liệu (CSV)</h2>
+<p class="muted">Toàn bộ số liệu từ khi phát hành, mở được bằng Excel hoặc Google Sheets. Không kèm email và tên, chỉ có mã người dùng (UID).</p>
+<div class="actions start">${Object.entries(EXPORTS).map(([kind, { label }]) => `<a class="btn" href="/export?kind=${kind}">${label}</a>`).join("")}</div></section>`;
+
+const RANGE_LABELS = { 7: "7 ngày", 30: "30 ngày", 365: "12 tháng", all: "Từ khi phát hành" };
 
 function statsPage(ctx, data, range) {
   const s = periodStats(data, range);
+  const all = range === "all";
   const per = s.unit === "day" ? "ngày" : "tháng";
   const tabs = `<nav class="tabs" aria-label="Khoảng thời gian">${Object.entries(RANGE_LABELS).map(([key, label]) =>
-    `<a href="/stats?range=${key}"${+key === range ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
+    `<a href="/stats?range=${key}"${key === range ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
   return layout(ctx, "Thống kê", "/stats", `
-${header("Thống kê sử dụng", `${RANGE_LABELS[range]} gần nhất, so với ${RANGE_LABELS[range]} liền trước`, tabs)}
+${header("Thống kê sử dụng", all ? sinceFirst(data.users) : `${RANGE_LABELS[range]} gần nhất, so với ${RANGE_LABELS[range]} liền trước`, tabs)}
+${freshness(data, `/stats?range=${range}&amp;fresh=1`)}
 <dl class="tiles six">
-${tile("Người hoạt động", s.active, "users", "blue", delta(s.active, s.prevActive))}
-${tile("Đăng ký mới", s.signups, "users", "green", delta(s.signups, s.prevSignups))}
+${tile("Người hoạt động", s.active, "users", "blue", all ? "" : delta(s.active, s.prevActive))}
+${tile(all ? "Tổng tài khoản" : "Đăng ký mới", s.signups, "users", "green", all ? "" : delta(s.signups, s.prevSignups))}
 ${tile("Ngày dùng / người", s.avgDays.toFixed(1), "calendar", "purple")}
 ${tile("Quay lại từ 2 ngày", `${percentOf(s.returning, s.active)}%`, "calendar", "orange")}
 ${tile("Hội thoại đã lưu", s.conversations, "chat", "blue")}
 ${tile("Điểm luyện tập", s.points, "cap", "green")}
 </dl>
+${all ? columns("Tổng số người dùng", "Cộng dồn đến cuối mỗi tháng, chỉ tính tài khoản còn tồn tại", buckets(s, "total"), "người") : ""}
 ${columns(`Người hoạt động theo ${per}`, "Số người khác nhau có dùng app", buckets(s, "active"), "người")}
 <div class="halves">${columns(`Đăng ký mới theo ${per}`, "Tài khoản tạo mới", buckets(s, "signups"), "tài khoản")}
 ${hbars("Tần suất sử dụng", "Mỗi người dùng app bao nhiêu ngày trong kỳ", s.frequency, s.active)}</div>
 ${hbars("Tính năng được dùng", "Tỉ lệ trên số người hoạt động trong kỳ",
     [{ label: "Học và luyện tập", n: s.learners }, { label: "Lưu hội thoại", n: s.talkers }], s.active)}
+${exportCard}
+${all ? `<section class="card"><h2>10 người dùng đầu tiên</h2>${userTable(ctx, oldest(data.users).slice(0, 10), false)}</section>` : ""}
 <p class="muted">Một người được tính là hoạt động trong ngày nếu đăng ký, học, lưu hội thoại hoặc đó là lần mở app gần nhất.
 Dùng app mà không đăng nhập thì không đo được. Ngày cũ có thể thấp hơn thực tế vì chỉ lưu lần mở gần nhất.</p>`);
 }
@@ -284,6 +325,7 @@ function learningPage(ctx, data, lessonNames) {
   const lesson = (id) => esc(lessonNames.get(id) || id);
   return layout(ctx, "Học tập", "/learning", `
 ${header("Học tập", "Bài nào khó, ký hiệu nào cần cải thiện (tính từ trước đến nay)")}
+${freshness(data, "/learning?fresh=1")}
 <dl class="tiles">
 ${tile("Bài điểm thấp nhất", done.length ? lesson(done[0][0]) : "—", "cap", "red")}
 ${tile("Bài chưa ai làm", ids.filter((id) => !lessons.has(id)).length, "cap", "orange")}
@@ -302,27 +344,28 @@ ${hbars("Ký hiệu được học nhiều nhất", "Tỉ lệ trên tổng số
 }
 
 /** draft: email và tên đang điền khi thêm bị lỗi (không điền lại mật khẩu). */
-function usersPage(ctx, users, { q, status }, draft = {}, error = "") {
+function usersPage(ctx, users, { q, status, add }, draft = {}, error = "") {
   const needle = q.trim().toLowerCase();
-  const found = users.filter((u) => (!needle || nameOf(u).toLowerCase().includes(needle) || u.uid.toLowerCase().includes(needle))
+  const found = users.filter((u) => (!needle || [u.email, u.displayName, u.uid].some((text) => text?.toLowerCase().includes(needle)))
     && (status !== "disabled" || u.disabled) && (status !== "active" || !u.disabled));
   const option = (value, label) => `<option value="${value}"${status === value ? " selected" : ""}>${label}</option>`;
   return layout(ctx, "Người dùng", "/users", `
-${header("Người dùng", `${found.length} / ${users.length} tài khoản trong Firebase Authentication`)}
-<form class="search" method="get" action="/users" role="search">
-<input type="search" name="q" value="${esc(q)}" placeholder="Tìm theo email hoặc UID" aria-label="Tìm theo email hoặc UID">
-<select name="status" aria-label="Trạng thái">${option("", "Mọi trạng thái")}${option("active", "Đang hoạt động")}${option("disabled", "Bị khóa")}</select>
-<button class="btn primary">Tìm</button></form>
-<details class="card add"${error ? " open" : ""}><summary class="btn primary">+ Thêm tài khoản</summary>
+${header("Người dùng", `${found.length} / ${users.length} tài khoản`,
+    add ? "" : '<a class="btn primary" href="/users?add=1">+ Thêm tài khoản</a>')}
+${add ? `<section class="card"><h2>Thêm tài khoản</h2>
 <form class="form" method="post" action="/users/create">
 <input type="hidden" name="token" value="${ctx.token}">
 ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}
-<label class="field">Email<input name="email" type="email" required maxlength="200" value="${esc(draft.email || "")}"></label>
+<label class="field">Email<input name="email" type="email" required autofocus maxlength="200" value="${esc(draft.email || "")}"></label>
 <label class="field">Tên hiển thị (không bắt buộc)<input name="name" maxlength="100" value="${esc(draft.name || "")}"></label>
 <label class="field">Mật khẩu (ít nhất 6 ký tự)<input name="password" type="password" required minlength="6" maxlength="100" autocomplete="new-password"></label>
-<div class="actions"><button class="btn primary">Tạo tài khoản</button></div>
-</form></details>
-<section class="card">${userTable(ctx, found, true, "Không tìm thấy người dùng.")}</section>`);
+<div class="actions"><a class="btn" href="/users">Hủy</a><button class="btn primary">Tạo tài khoản</button></div>
+</form></section>` : ""}
+<section class="card"><form class="search" method="get" action="/users" role="search">
+<input type="search" name="q" value="${esc(q)}" placeholder="Tìm theo email, tên hoặc UID" aria-label="Tìm theo email, tên hoặc UID">
+<select name="status" aria-label="Trạng thái">${option("", "Mọi trạng thái")}${option("active", "Đang hoạt động")}${option("disabled", "Bị khóa")}</select>
+<button class="btn primary">Tìm</button></form>
+${userTable(ctx, found, true, "Không tìm thấy người dùng.")}</section>`);
 }
 
 /** data chỉ chứa dữ liệu của user này. */
@@ -358,7 +401,7 @@ ${tile("Bài đã làm", data.lessons.length, "cap", "orange")}
 }
 
 function confirmPage(ctx, title, active, subject, warning, button, cancel) {
-  return layout(ctx, "Xác nhận xóa", active, `<section class="card dialog"><h1>${title}</h1>
+  return layout(ctx, "Xác nhận", active, `<section class="card dialog"><h1>${title}</h1>
 <p>${subject}</p><p>${warning}</p><div class="actions"><a class="btn" href="${cancel}">Hủy</a>${button}</div></section>`);
 }
 
@@ -379,6 +422,7 @@ function lecturesPage(ctx, lectures, lessonNames, lecture = {}, error = "") {
 <td><a href="${esc(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Xem video</a></td>
 <td>${l.published ? '<span class="pill green">✓ Đã đăng</span>' : '<span class="pill orange">Bản nháp</span>'}</td>
 <td><div class="actions">${post(ctx, "/lectures/publish", { id: l.id, published: l.published ? 0 : 1 }, l.published ? "Ẩn" : "Đăng", l.title)}
+${l.published ? `<a class="btn" href="/notify?lecture=${esc(l.id)}" aria-label="${esc(`Thông báo ${l.title}`)}">Thông báo</a>` : ""}
 <a class="btn" href="/lectures?id=${esc(l.id)}" aria-label="${esc(`Sửa ${l.title}`)}">Sửa</a>
 <a class="btn soft-danger" href="/lectures/delete?id=${esc(l.id)}" aria-label="${esc(`Xóa ${l.title}`)}">Xóa…</a></div></td></tr>`);
   const option = ([id, name]) => `<option value="${esc(id)}"${lecture.lessonId === id ? " selected" : ""}>${esc(id)} · ${esc(name)}</option>`;
@@ -398,9 +442,50 @@ ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}
 <section class="card">${table(["Bài giảng", "Thuộc bài", "Video", "Trạng thái", "Thao tác"], rows, "Chưa có bài giảng nào.")}</section>`);
 }
 
+/** news: giá trị đang điền. */
+function notifyPage(ctx, kinds, news, error = "") {
+  return layout(ctx, "Thông báo", "/notify", `
+${header("Gửi thông báo", "Hiện trên điện thoại của mọi người đã cài app và chưa tắt thông báo")}
+<section class="card"><form class="form" method="post" action="/notify">
+<input type="hidden" name="token" value="${ctx.token}">
+${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}
+<label class="field">Loại<select name="kind">${Object.entries(kinds).map(([id, label]) => `<option value="${id}"${news.kind === id ? " selected" : ""}>${label}</option>`).join("")}</select></label>
+<label class="field">Tiêu đề<input name="title" required maxlength="65" value="${esc(news.title || "")}"></label>
+<label class="field">Nội dung<textarea name="body" rows="3" required maxlength="240">${esc(news.body || "")}</textarea></label>
+<label class="field">Mã phiên bản mới (versionCode, chỉ dùng cho Bản cập nhật)<input name="version" inputmode="numeric" maxlength="9" value="${esc(news.version || "")}"></label>
+<p class="muted">Bấm thông báo Video mới sẽ mở tab Học → Bài giảng. Bấm thông báo Bản cập nhật sẽ mở Google Play; máy đã có phiên bản này trở lên thì không hiện.</p>
+<div class="actions"><button class="btn primary">Xem lại trước khi gửi</button></div>
+</form></section>`);
+}
+
+const confirmNotifyPage = (ctx, kinds, news) => confirmPage(ctx, "Gửi thông báo?", "/notify",
+  `<b>${esc(news.title)}</b><br>${esc(news.body)}<br><small>${kinds[news.kind]}${news.version ? ` · phiên bản ${esc(news.version)}` : ""}</small>`,
+  ctx.real ? "Gửi tới mọi người dùng ngay lập tức và không thu hồi được." : "Đang dùng Emulator: đi hết các bước nhưng không gửi tới điện thoại nào.",
+  post(ctx, "/notify/send", news, "Gửi cho mọi người", news.title, "primary"), "/notify");
+
+/** emails: UID -> email của tài khoản còn tồn tại. */
+function logsPage(ctx, logs, emails) {
+  const result = (ok) => (ok === null ? '<span class="pill orange">Chưa rõ</span>' : ok ? '<span class="pill green">✓ Xong</span>' : '<span class="pill red">✕ Lỗi</span>');
+  return layout(ctx, "Nhật ký", "/logs", `
+${header("Nhật ký thao tác", "100 thao tác gần nhất của quản trị viên")}
+<section class="card">${table(["Thời gian", "Quản trị viên", "Thao tác", "Đối tượng", "Chi tiết", "Kết quả"], logs.map((l) => `<tr>
+<td class="date">${dateTime(l.at)}</td><td>${esc(l.admin)}</td><td>${esc(l.action)}</td><td>${esc(emails.get(l.target) || l.target || "—")}</td><td>${esc(l.detail || "—")}</td><td>${result(l.ok)}</td></tr>`), "Chưa có thao tác nào.")}</section>`);
+}
+
+const loginPage = (ctx, email = "", error = "") => page("Đăng nhập · SignBridge admin", `<div class="center"><main class="card login">
+<div class="side">${LOGO}<b>SignBridge</b><p>Trang quản trị: người dùng, bài giảng, thống kê và thông báo.</p></div>
+<div class="main"><h1>Đăng nhập</h1><p class="muted">Dùng tài khoản được cấp quyền quản trị</p>
+<form class="form" method="post" action="/login"><input type="hidden" name="token" value="${ctx.token}">
+${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}
+<label class="field">Email<input name="email" type="email" required maxlength="200" autocomplete="username"${email ? "" : " autofocus"} value="${esc(email)}"></label>
+<label class="field">Mật khẩu<input name="password" type="password" required maxlength="100" autocomplete="current-password"${email ? " autofocus" : ""}></label>
+<button class="btn primary">Đăng nhập</button></form>
+${environment(ctx)}</div></main></div>`);
+
 const errorPage = (message) => page("Lỗi · SignBridge admin",
-  `<main class="card dialog"><h1>Không thực hiện được</h1><p>${esc(message)}</p><p><a class="btn" href="/">Về trang chính</a></p></main>`);
+  `<div class="center"><main class="card dialog"><h1>Không thực hiện được</h1><p>${esc(message)}</p><p><a class="btn" href="/">Về trang chính</a></p></main></div>`);
 
 module.exports = {
   esc, overviewPage, statsPage, learningPage, usersPage, userPage, lecturesPage, confirmUserPage, confirmLecturePage, errorPage,
+  loginPage, notifyPage, confirmNotifyPage, logsPage,
 };
