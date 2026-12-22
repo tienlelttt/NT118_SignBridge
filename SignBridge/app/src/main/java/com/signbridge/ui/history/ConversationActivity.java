@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.signbridge.R;
+import com.signbridge.ui.States;
 import com.signbridge.ai.GeminiClient;
 import com.signbridge.data.Models.Conversation;
 import com.signbridge.data.Models.Message;
@@ -71,15 +72,24 @@ public class ConversationActivity extends AppCompatActivity {
         b.recycler.setLayoutManager(new LinearLayoutManager(this));
         b.recycler.setAdapter(adapter);
         com.signbridge.ui.Motion.listEnter(b.recycler);
-        b.progress.setVisibility(View.VISIBLE);
+        load();
+    }
+
+    private void load() {
+        States.loading(b.state, "Đang mở hội thoại…");
+        b.btnSummarize.setVisibility(View.GONE); // chưa có nội dung để tóm tắt
         UserRepository.get().getConversation(id).addOnCompleteListener(this, t -> {
-            b.progress.setVisibility(View.GONE);
-            conv = t.isSuccessful() ? t.getResult() : null;
-            if (conv == null) {
-                Toast.makeText(this, "Không mở được hội thoại", Toast.LENGTH_SHORT).show();
-                finish();
+            if (!t.isSuccessful()) {
+                States.error(b.state, "Chưa mở được hội thoại.\nKiểm tra kết nối mạng rồi thử lại.", this::load);
                 return;
             }
+            conv = t.getResult();
+            if (conv == null) {
+                States.message(b.state, R.drawable.ic_chat, "Hội thoại này không còn trong tài khoản của bạn.");
+                return;
+            }
+            b.state.getRoot().setVisibility(View.GONE);
+            b.btnSummarize.setVisibility(View.VISIBLE);
             b.toolbar.setTitle(conv.title);
             messages.addAll(conv.messages);
             adapter.notifyDataSetChanged();
@@ -91,7 +101,7 @@ public class ConversationActivity extends AppCompatActivity {
     }
 
     private void confirmDelete() {
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_SB_Dialog_Danger)
                 .setTitle("Xóa hội thoại này?")
                 .setMessage("Hội thoại sẽ bị xóa vĩnh viễn khỏi tài khoản của bạn.")
                 .setNegativeButton("Hủy", null)
@@ -123,6 +133,7 @@ public class ConversationActivity extends AppCompatActivity {
         }
         b.progress.setVisibility(View.VISIBLE);
         b.btnSummarize.setEnabled(false);
+        b.btnSummarize.setText("Đang tóm tắt…");
         ai.summarize(messages, new GeminiClient.ResultCallback<String>() {
             @Override
             public void onResult(String s) {
@@ -130,7 +141,6 @@ public class ConversationActivity extends AppCompatActivity {
                 UserRepository.get().updateSummary(id, s);
                 conv.summary = s;
                 b.tvSummary.setText(s);
-                b.btnSummarize.setText("Tạo lại");
                 done();
             }
 
@@ -144,6 +154,7 @@ public class ConversationActivity extends AppCompatActivity {
             private void done() {
                 b.progress.setVisibility(View.GONE);
                 b.btnSummarize.setEnabled(true);
+                b.btnSummarize.setText(conv.summary == null ? "Tạo tóm tắt" : "Tạo lại");
             }
         });
     }

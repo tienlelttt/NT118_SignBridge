@@ -2,7 +2,10 @@
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:tag="navPad"
+    android:transitionGroup="true">
 
     <LinearLayout
         android:animateLayoutChanges="true"
@@ -11,39 +14,53 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="4dp"
-            android:text="Nhật ký &amp; Hồ sơ"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall"
-            android:textStyle="bold" />
+            android:gravity="center_vertical">
 
-        <!-- Thẻ thông tin khẩn cấp -->
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:paddingStart="4dp"
+                android:text="Nhật ký &amp; Hồ sơ"
+                android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+            <Button
+                android:id="@+id/btnSettings"
+                style="?attr/materialIconButtonFilledTonalStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Cài đặt"
+                app:icon="@drawable/ic_settings" />
+        </LinearLayout>
+
         <!-- Tài khoản: chỉ cần để lưu lịch sử hội thoại và tiến độ học -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardAccount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            app:cardBackgroundColor="?attr/colorPrimaryContainer"
-            app:strokeWidth="0dp">
+            app:cardCornerRadius="24dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_hero"
                 android:gravity="center_vertical"
-                android:padding="16dp">
+                android:padding="18dp">
 
                 <TextView
                     android:id="@+id/tvAccountAvatar"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:background="@drawable/bg_scrim_pill"
-                    android:backgroundTint="?attr/colorPrimary"
+                    android:background="@drawable/bg_glass_tile"
+                    android:backgroundTint="#33FFFFFF"
                     android:gravity="center"
                     android:text="?"
-                    android:textColor="?attr/colorOnPrimary"
+                    android:textColor="@color/white"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -59,7 +76,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Chưa đăng nhập"
-                        android:textColor="?attr/colorOnPrimaryContainer"
+                        android:textColor="@color/white"
                         android:textSize="17sp"
                         android:textStyle="bold" />
 
@@ -68,11 +85,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Đăng nhập để lưu lịch sử hội thoại và tiến độ học"
-                        android:textColor="?attr/colorOnPrimaryContainer" />
+                        android:textColor="@color/white" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAccount"
+                    style="@style/Widget.SB.Button.OnHero"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
@@ -85,12 +103,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            app:cardBackgroundColor="?attr/colorErrorContainer"
-            app:strokeWidth="0dp">
+            app:cardBackgroundColor="?attr/colorErrorContainer">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_sheen"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -145,58 +163,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Cài đặt -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardSettings"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:padding="16dp">
-
-                <ImageView
-                android:contentDescription="@null"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:src="@drawable/ic_settings"
-                    app:tint="?attr/colorPrimary" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Cài đặt"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvSettingsSub"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Giọng đọc, nhắc học, AI, khóa Nhật ký, giao diện"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <ImageView
-                android:contentDescription="@null"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@drawable/ic_chevron_right"
-                    app:tint="?attr/colorOnSurfaceVariant" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -212,29 +178,8 @@
             android:layout_marginTop="4dp"
             android:nestedScrollingEnabled="false" />
 
-        <LinearLayout
-            android:id="@+id/emptyState"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="32dp">
-
-            <ImageView
-                android:contentDescription="@null"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:src="@drawable/ic_chat"
-                app:tint="?attr/colorOutline" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:id="@+id/tvEmptyText"
-                android:text="Chưa có hội thoại nào.\nNhấn biểu tượng lưu ở tab Phiên dịch để giữ lại những cuộc trò chuyện quan trọng."
-                android:textColor="?attr/colorOnSurfaceVariant" />
-        </LinearLayout>
+        <include
+            android:id="@+id/state"
+            layout="@layout/view_state" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
