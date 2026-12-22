@@ -35,7 +35,7 @@ SignBridge không hiển thị quảng cáo, không chia sẻ hay bán dữ li�
 Ứng dụng phục vụ mọi lứa tuổi học ngôn ngữ ký hiệu. Người dưới 16 tuổi cần có sự đồng ý của cha mẹ/người giám hộ trước khi tạo tài khoản.
 
 7. Nguồn dữ liệu ký hiệu
-Mô hình nhận dạng và hình động ký hiệu được xây dựng từ bộ dữ liệu VieSign-10K (giấy phép CC BY 4.0) dưới dạng toạ độ khung xương, không chứa hình ảnh người ký. Kết quả nhận dạng có thể sai; trong tình huống y tế/khẩn cấp hãy xác nhận lại bằng chữ viết.
+Mô hình nhận dạng và hình động ký hiệu được xây dựng từ bộ dữ liệu VieSign-10K và VSL400 (giấy phép CC BY 4.0) dưới dạng toạ độ khung xương, không chứa hình ảnh người ký. Kết quả nhận dạng có thể sai; trong tình huống y tế/khẩn cấp hãy xác nhận lại bằng chữ viết.
 
 8. Liên hệ
 Nhóm phát triển SignBridge – Trường ĐH Công nghệ Thông tin, ĐHQG TP.HCM. Mọi yêu cầu về dữ liệu cá nhân xin gửi qua mục Liên hệ trên trang Google Play của ứng dụng.
