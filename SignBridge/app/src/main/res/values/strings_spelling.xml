@@ -4,7 +4,7 @@
     <string name="word_sign_unknown">Chưa nhận ra. Nếu bạn ra dấu chữ cái, chọn Đánh vần.</string>
     <string name="spelling_letters_mode">Đánh vần</string>
     <string name="spelling_draft_hint">Chữ đang ghép thành từ</string>
-    <string name="spelling_instruction">Ra trọn ký hiệu một chữ rồi hạ tay khỏi khung để chốt. Chọn đúng chữ trong gợi ý khi cần: app lưu lượt đó trên máy làm mẫu của bạn (xóa trong Mẫu). Bấm Thêm từ để ngăn cách từ.</string>
+    <string name="spelling_instruction">Ra trọn ký hiệu một chữ rồi hạ tay khỏi khung (hoặc bấm Chốt chữ). App tự điền chữ đoán được; sai thì chạm chữ đúng trong gợi ý, app lưu lượt đó trên máy làm mẫu của bạn (xóa trong Mẫu). Bấm Thêm từ để ngăn cách từ.</string>
     <string name="spelling_capture">Chốt chữ</string>
     <string name="spelling_tone">Dấu</string>
     <string name="spelling_word">Thêm từ</string>
@@ -16,7 +16,8 @@
     <string name="spelling_reading">Đang nhận dạng chữ…</string>
     <string name="spelling_choose">Chọn chữ bạn vừa ra dấu</string>
     <string name="spelling_unknown">Chưa nhận ra chữ. Xem Mẫu rồi thử lại.</string>
-    <string name="spelling_skip">Bỏ chữ này</string>
+    <string name="spelling_skip">Xóa chữ này</string>
+    <string name="spelling_fix">Sai chữ? Chạm chữ đúng để sửa, app sẽ nhớ</string>
     <string name="spelling_backspace">Xóa chữ cuối</string>
     <string name="spelling_tone_vowel">Chọn nguyên âm cần thêm dấu</string>
     <string name="spelling_tone_mark">Chọn dấu thanh</string>

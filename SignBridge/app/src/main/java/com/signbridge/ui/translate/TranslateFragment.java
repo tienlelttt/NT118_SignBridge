@@ -105,7 +105,16 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private final Map<String, SignEntry> byCode = new HashMap<>();
     private SignMatcher matcher;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable autoFinalize = this::finalizeSentence;
+    /** Không tự ghép câu khi người dùng còn đang chọn từ vừa ra dấu (kết quả mô hình tới sau lúc hạ tay). */
+    private final Runnable autoFinalize = () -> { if (this.candidates.isEmpty()) finalizeSentence(); };
+    /** Phụ đề liên tục tạm dừng trong lúc đọc to (micro không thu lại giọng đọc), đọc xong thì nghe tiếp. */
+    private final Runnable resumeCaptions = new Runnable() {
+        @Override public void run() {
+            if (b == null || !captioning || speech.isListening()) return;
+            if (Speaker.get(requireContext()).isSpeaking()) handler.postDelayed(this, 300);
+            else speech.start();
+        }
+    };
     private boolean signing, composing, captioning;
     private List<SignEntry> animEntries = new ArrayList<>();
     private List<VslClassifier.Candidate> candidates = new ArrayList<>();
@@ -113,6 +122,8 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private final FingerspellingComposer spelling = new FingerspellingComposer();
     private List<FingerspellingClassifier.Candidate> spellingCandidates = new ArrayList<>();
     private FingerspellingClassifier.Result spellingResult;
+    /** Nội dung ô đánh vần ngay sau khi tự điền chữ đoán; khác đi (đã thêm chữ, dấu, từ) thì không sửa chữ đó nữa. */
+    private String spellingGuessText;
     private int spellingDialogs;
     private boolean alphabetOffered;
     private boolean askedCamera;
@@ -165,13 +176,6 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         b.btnNew.setOnClickListener(v -> newConversation());
         b.chipAi.setOnClickListener(v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
         b.fabMic.setOnClickListener(v -> toggleMic());
-        b.fabMic.setOnLongClickListener(v -> {
-            captioning = !captioning;
-            speech.setContinuous(captioning);
-            toast(captioning ? "Phụ đề liên tục: bật (bấm micro để dừng)" : "Phụ đề liên tục: tắt");
-            if (captioning && !speech.isListening()) toggleMic();
-            return true;
-        });
         b.btnReplay.setOnClickListener(v -> Speaker.get(requireContext()).speak(b.tvForHearing.getText().toString()));
         b.btnTypeHearing.setOnClickListener(v -> Dialogs.input(requireContext(), "Người nghe gõ chữ",
                 "Câu muốn nói với người khiếm thính", "", 300, text -> onHearingText(text, true)));
@@ -235,6 +239,16 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         if (Speaker.get(requireContext()).state() == Speaker.State.NO_VIETNAMESE && b != null)
             Snackbar.make(b.getRoot(), "Máy chưa có giọng đọc tiếng Việt: người nghe sẽ không nghe được lời dịch",
                     Snackbar.LENGTH_INDEFINITE).setAction("Cài đặt", v -> Speaker.openTtsSettings(requireContext())).show();
+    }
+
+    /** Rời app thì tắt micro: nghe liên tục không được chạy ngầm. */
+    @Override
+    public void onStop() {
+        super.onStop();
+        if (captioning || speech.isListening()) {
+            stopCaptions();
+            speech.stop();
+        }
     }
 
     @Override
@@ -465,12 +479,16 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                 handler.removeCallbacks(autoFinalize);
             }
             if (!TextUtils.equals(b.tvDetect.getText(), "Đang ghi ký hiệu…")) b.tvDetect.setText("Đang ghi ký hiệu…");
-        } else if (progress == 0 && !r.hasHand && signing) {
+        } else if (progress == 0 && signing) { // hạ tay hoặc để tay yên trong khung
             signing = false;
             b.tvDetect.setText("Ra dấu trước camera");
-            if (prefs.getBoolean("auto_finalize", true) && !words.isEmpty() && candidates.isEmpty())
-                handler.postDelayed(autoFinalize, AUTO_FINALIZE_MS);
+            scheduleAutoFinalize();
         }
+    }
+
+    private void scheduleAutoFinalize() {
+        handler.removeCallbacks(autoFinalize);
+        if (prefs.getBoolean("auto_finalize", true) && !words.isEmpty()) handler.postDelayed(autoFinalize, AUTO_FINALIZE_MS);
     }
 
     @Override
@@ -500,11 +518,27 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
             b.tvDetect.setText(R.string.spelling_unknown);
         } else if (result.automatic) acceptSpellingLetter(result.top.get(0).letter);
         else {
-            spellingCandidates = new ArrayList<>(result.top);
-            spellingResult = result;
-            b.tvDetect.setText(R.string.spelling_choose);
+            // Tự điền chữ khả dĩ nhất để đánh vần liền mạch; chỉ khi sai mới phải chạm chữ đúng (lượt đó được học).
+            String guess = result.top.get(0).letter, before = spelling.text();
+            acceptSpellingLetter(guess);
+            if (!spelling.text().equals(before)) {
+                spellingGuessText = spelling.text();
+                spellingCandidates = new ArrayList<>(result.top.subList(1, result.top.size()));
+                spellingResult = result;
+            }
         }
         renderWords();
+    }
+
+    /** Thay chữ vừa tự điền bằng chữ người dùng chọn ({@code letter} null = bỏ chữ đó). */
+    private void fixSpellingGuess(@Nullable String letter, FingerspellingClassifier.Result source) {
+        boolean current = spelling.text().equals(spellingGuessText);
+        spellingCandidates.clear();
+        spellingGuessText = null;
+        if (!current) { renderWords(); return; }
+        spelling.backspace();
+        if (letter != null) acceptSpellingLetter(letter, source);
+        else { updateSpellingDraft(); renderWords(); }
     }
 
     private SignEntry entryFor(String label, boolean custom) {
@@ -557,11 +591,11 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         b.chipSuggest.removeAllViews();
         if (spellingMode) {
             b.tvWordsHint.setText(R.string.spelling_empty);
-            b.tvSuggestLabel.setText(spellingCandidates.isEmpty() ? R.string.spelling_ready : R.string.spelling_choose);
+            b.tvSuggestLabel.setText(spellingCandidates.isEmpty() ? R.string.spelling_ready : R.string.spelling_fix);
             FingerspellingClassifier.Result source = spellingResult;
             for (FingerspellingClassifier.Candidate candidate : spellingCandidates) {
                 Chip chip = Chips.suggestion(b.chipSuggest, candidate.letter.toUpperCase(Locale.ROOT));
-                chip.setOnClickListener(v -> acceptSpellingLetter(candidate.letter, source));
+                chip.setOnClickListener(v -> fixSpellingGuess(candidate.letter, source));
                 b.chipSuggest.addView(chip);
             }
             if (!spellingCandidates.isEmpty()) {
@@ -573,14 +607,12 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                         letters[i] = String.valueOf(FingerspellingClassifier.ALPHABET.charAt(i)).toUpperCase(Locale.ROOT);
                     showSpellingDialog(new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.spelling_other_title)
                             .setItems(letters, (d, index) -> {
-                                acceptSpellingLetter(String.valueOf(FingerspellingClassifier.ALPHABET.charAt(index)), source);
+                                fixSpellingGuess(String.valueOf(FingerspellingClassifier.ALPHABET.charAt(index)), source);
                             }));
                 });
                 b.chipSuggest.addView(other);
                 Chip skip = Chips.suggestion(b.chipSuggest, getString(R.string.spelling_skip));
-                skip.setOnClickListener(v -> {
-                    spellingCandidates.clear(); if (session != null) session.continueSpelling(); renderWords();
-                });
+                skip.setOnClickListener(v -> fixSpellingGuess(null, source));
                 b.chipSuggest.addView(skip);
             }
             return;
@@ -591,7 +623,10 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
             for (VslClassifier.Candidate cand : candidates) {
                 SignEntry e = entryFor(cand.label, cand.custom);
                 Chip c = Chips.suggestion(b.chipSuggest, e.phrase + " · " + Math.round(cand.score * 100) + "%");
-                c.setOnClickListener(v -> accept(cand.label, cand.custom));
+                c.setOnClickListener(v -> {
+                    accept(cand.label, cand.custom);
+                    if (!signing) scheduleAutoFinalize();
+                });
                 b.chipSuggest.addView(c);
             }
             Chip none = Chips.suggestion(b.chipSuggest, "Không phải");
@@ -679,8 +714,9 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         addMessage(new Message(true, sentence));
         renderWords();
         if (Speaker.autoSpeak(requireContext())) {
-            if (speech.isListening()) speech.stop(); // không để micro thu lại chính giọng đọc
+            if (speech.isListening() || captioning) speech.stop(); // không để micro thu lại chính giọng đọc
             Speaker.get(requireContext()).speak(sentence);
+            if (captioning) handler.postDelayed(resumeCaptions, 500);
         }
     }
 
@@ -688,19 +724,27 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
 
     private void toggleMic() {
         if (speech.isListening() || captioning) {
-            captioning = false;
-            speech.setContinuous(false);
+            stopCaptions();
             speech.stop();
-            onListening(false);
             return;
         }
         if (hasPermission(Manifest.permission.RECORD_AUDIO)) startListening();
         else micPermission.launch(Manifest.permission.RECORD_AUDIO);
     }
 
+    /** Chạm micro một lần: nghe liên tục, câu nào xong hiện câu đó, tới khi chạm lại để dừng. */
     private void startListening() {
+        captioning = true;
+        speech.setContinuous(true);
         Speaker.get(requireContext()).stop();
         speech.start();
+    }
+
+    private void stopCaptions() {
+        captioning = false;
+        speech.setContinuous(false);
+        handler.removeCallbacks(resumeCaptions);
+        onListening(false);
     }
 
     @Override
@@ -708,7 +752,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         if (b == null) return;
         b.fabMic.setIconResource(listening || captioning ? R.drawable.ic_stop : R.drawable.ic_mic);
         b.fabMic.setContentDescription(listening || captioning ? "Dừng nghe" : "Nói");
-        if (listening) b.tvSpeechStatus.setText(captioning ? "Phụ đề liên tục… nói tiếng Việt" : "Đang nghe… hãy nói tiếng Việt");
+        if (listening) b.tvSpeechStatus.setText("Đang nghe… nói tiếng Việt, chạm micro để dừng");
         else {
             b.fabMic.setScaleX(1f);
             b.fabMic.setScaleY(1f);
@@ -787,8 +831,10 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         b.signAnim.play(list);
     }
 
+    /** SpeechInput đã tự nghe lại sau im lặng/nhiễu; tới đây là lỗi thật nên dừng hẳn để nút micro đúng trạng thái. */
     @Override
     public void onError(String message) {
+        stopCaptions();
         if (b != null) b.tvSpeechStatus.setText(message);
     }
 
