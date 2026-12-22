@@ -70,7 +70,7 @@ public class EmergencyActivity extends AppCompatActivity {
         int gap = (int) (10 * getResources().getDisplayMetrics().density);
         for (int i = 0; i < FIELDS.length; i++) {
             TextInputLayout til = new TextInputLayout(this, null,
-                    com.google.android.material.R.attr.textInputOutlinedStyle);
+                    com.google.android.material.R.attr.textInputStyle);
             til.setHint((String) FIELDS[i][1]);
             TextInputEditText et = new TextInputEditText(til.getContext());
             int flags = (int) FIELDS[i][2];
@@ -78,6 +78,7 @@ public class EmergencyActivity extends AppCompatActivity {
             et.setInputType(numeric ? flags : InputType.TYPE_CLASS_TEXT | flags);
             et.setText(prefs.getString((String) FIELDS[i][0], ""));
             til.addView(et);
+            com.signbridge.ui.Dialogs.clearErrorOnType(til);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = gap;
@@ -102,6 +103,7 @@ public class EmergencyActivity extends AppCompatActivity {
             String v = inputs[i].getText() == null ? "" : inputs[i].getText().toString().trim();
             String err = validateField((String) FIELDS[i][0], v);
             ((TextInputLayout) b.form.getChildAt(i)).setError(err);
+            if (ok && err != null) inputs[i].requestFocus(); // cuộn tới ô sai đầu tiên
             ok &= err == null;
         }
         return ok;

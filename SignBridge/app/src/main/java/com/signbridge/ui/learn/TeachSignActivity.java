@@ -14,11 +14,13 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.signbridge.R;
 import com.signbridge.data.DbHelper;
 import com.signbridge.databinding.ActivityTeachBinding;
 import com.signbridge.ml.HandTracker;
 import com.signbridge.ml.SignSession;
 import com.signbridge.ml.VslClassifier;
+import com.signbridge.ui.AppSettings;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +45,7 @@ public class TeachSignActivity extends AppCompatActivity implements SignSession.
                 if (granted) startCamera();
                 else {
                     Toast.makeText(this, "Cần quyền camera để dạy ký hiệu", Toast.LENGTH_LONG).show();
+                    if (!shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) AppSettings.open(this);
                     finish();
                 }
             });
@@ -54,6 +57,7 @@ public class TeachSignActivity extends AppCompatActivity implements SignSession.
         setContentView(b.getRoot());
         db = DbHelper.get(this);
         b.toolbar.setNavigationOnClickListener(v -> finish());
+        com.signbridge.ui.Dialogs.clearErrorOnType(b.tilPhrase);
         b.btnFlip.setOnClickListener(v -> {
             if (session != null) session.switchCamera();
         });
@@ -143,7 +147,7 @@ public class TeachSignActivity extends AppCompatActivity implements SignSession.
             c.setText(p);
             c.setCloseIconVisible(true);
             c.setCloseIconContentDescription("Xóa ký hiệu " + p);
-            c.setOnCloseIconClickListener(v -> new MaterialAlertDialogBuilder(this)
+            c.setOnCloseIconClickListener(v -> new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_SB_Dialog_Danger)
                     .setTitle("Xóa ký hiệu \"" + p + "\"?")
                     .setMessage("App sẽ không nhận ra ký hiệu tự dạy này nữa.")
                     .setNegativeButton("Hủy", null)
