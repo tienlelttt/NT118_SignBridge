@@ -14,6 +14,7 @@ const RANGES = {
   7: { length: 7, unit: "day", bins: [[1, "1 ngày"], [3, "2–3 ngày"], [5, "4–5 ngày"], [7, "6–7 ngày"]] },
   30: { length: 30, unit: "day", bins: [[1, "1 ngày"], [3, "2–3 ngày"], [7, "4–7 ngày"], [15, "8–15 ngày"], [31, "16–30 ngày"]] },
   365: { length: 12, unit: "month", bins: [[1, "1 ngày"], [7, "2–7 ngày"], [30, "8–30 ngày"], [100, "31–100 ngày"], [366, "Trên 100 ngày"]] },
+  all: { unit: "month", bins: [[1, "1 ngày"], [7, "2–7 ngày"], [30, "8–30 ngày"], [100, "31–100 ngày"], [Infinity, "Trên 100 ngày"]] },
 };
 
 /** uid -> các ngày người đó có dùng app: đăng ký, lần mở gần nhất, ngày học, ngày lưu hội thoại. */
@@ -29,11 +30,19 @@ function activeDays({ users, daily, conversations }) {
   return days;
 }
 
-/** Số liệu 7 ngày, 30 ngày (cột theo ngày) hoặc 12 tháng (cột theo tháng), kèm kỳ liền trước để so sánh. */
+/** Số tháng từ hoạt động đầu tiên đến tháng last (tính cả hai đầu). */
+function monthsSinceStart(perUserDays, last) {
+  const first = [...perUserDays.values()].flatMap((days) => [...days]).reduce((a, b) => (a < b ? a : b), last).slice(0, 7);
+  return (+last.slice(0, 4) - +first.slice(0, 4)) * 12 + +last.slice(5) - +first.slice(5) + 1;
+}
+
+/** Số liệu 7 ngày, 30 ngày (cột theo ngày), 12 tháng hoặc từ khi phát hành (cột theo tháng), kèm kỳ liền trước để so sánh. */
 function periodStats(data, range, now = Date.now()) {
-  const { length, unit, bins } = RANGES[range];
+  const { unit, bins } = RANGES[range];
+  const userDays = activeDays(data);
   const [shift, size] = unit === "day" ? [shiftDay, 10] : [shiftMonth, 7];
   const last = dayKey(now).slice(0, size);
+  const length = RANGES[range].length ?? monthsSinceStart(userDays, last);
   const keys = Array.from({ length }, (_, i) => shift(last, i - length + 1));
   const current = new Set(keys);
   const previous = new Set(keys.map((k) => shift(k, -length)));
@@ -42,7 +51,7 @@ function periodStats(data, range, now = Date.now()) {
 
   const perUser = [];
   let prevActive = 0;
-  for (const [uid, days] of activeDays(data)) {
+  for (const [uid, days] of userDays) {
     let inPeriod = 0, before = false;
     for (const day of days) {
       const key = day.slice(0, size);
@@ -56,8 +65,8 @@ function periodStats(data, range, now = Date.now()) {
   }
 
   let prevSignups = 0;
-  for (const u of data.users) {
-    const key = dayKey(u.metadata.creationTime).slice(0, size);
+  const created = data.users.map((u) => dayKey(u.metadata.creationTime).slice(0, size));
+  for (const key of created) {
     if (current.has(key)) signups.set(key, signups.get(key) + 1);
     else if (previous.has(key)) prevSignups++;
   }
@@ -67,7 +76,7 @@ function periodStats(data, range, now = Date.now()) {
   const talked = data.conversations.filter((c) => c.createdAt && inPeriod(dayKey(c.createdAt)));
   return {
     unit,
-    buckets: keys.map((key) => ({ key, active: active.get(key).size, signups: signups.get(key) })),
+    buckets: keys.map((key) => ({ key, active: active.get(key).size, signups: signups.get(key), total: created.filter((c) => c <= key).length })),
     active: perUser.length,
     prevActive,
     signups: sum([...signups.values()]),

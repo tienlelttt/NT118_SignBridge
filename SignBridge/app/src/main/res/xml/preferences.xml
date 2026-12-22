@@ -90,6 +90,15 @@
             app:title="Xóa dữ liệu đóng góp" />
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="Thông báo" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="news_on"
+            app:summary="Báo khi có bài giảng mới hoặc bản SignBridge mới"
+            app:title="Video mới và bản cập nhật" />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="Bảo mật" app:iconSpaceReserved="false">
         <SwitchPreferenceCompat
             app:defaultValue="false"
