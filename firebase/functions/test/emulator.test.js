@@ -42,6 +42,10 @@ test("rules: chỉ chủ sở hữu đọc/ghi, dữ liệu sai cấu trúc bị
   await assertFails(setDoc(doc(alice, `${account}/daily/hack`), { day: "hack", points: 1 }));
   await assertSucceeds(setDoc(doc(alice, `${account}/signs/bác_sĩ`), { box: 2, due: "2026-11-20", seen: 1, best: 80 }));
   await assertFails(setDoc(doc(alice, `${account}/signs/x`), { box: 9, due: "2026-11-20" }));
+  await assertSucceeds(setDoc(doc(alice, `${account}/lessons/1-2`), { best: 90 }));
+  await assertSucceeds(setDoc(doc(alice, `${account}/lessons/2-test`), { best: 80 }));
+  await assertFails(setDoc(doc(alice, `${account}/lessons/1-2`), { best: 101 }));
+  await assertFails(setDoc(doc(alice, `${account}/lessons/hack`), { best: 50 }));
   await assertFails(setDoc(doc(alice, `${account}`), { goal: 10, isAdmin: true }));
   await assertFails(getDoc(doc(alice, `rateLimits/u:${uid}`)));
 });
@@ -60,6 +64,7 @@ test("rules: dừng ghi mới khi xóa tài khoản và cho phép xóa tiếp", 
   await assertFails(setDoc(doc(db, `${account}/conversations/new`), conv()));
   await assertFails(setDoc(doc(db, `${account}/daily/2026-11-18`), { day: "2026-11-18", points: 5 }));
   await assertFails(setDoc(doc(db, `${account}/signs/x`), { box: 2, due: "2026-11-20", seen: 1, best: 80 }));
+  await assertFails(setDoc(doc(db, `${account}/lessons/1-1`), { best: 80 }));
   await assertSucceeds(deleteDoc(conversation));
   await assertSucceeds(deleteDoc(conversation));
   await assertSucceeds(deleteDoc(root));
