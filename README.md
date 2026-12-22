@@ -119,8 +119,8 @@ Kết quả đánh giá trên người ký không có trong tập huấn luyện
 
 | Tập từ | Top-1 | Top-3 |
 |---|---:|---:|
-| 447 từ đã kiểm định | 58,2% | 72,8% |
-| 195 từ giao tiếp cốt lõi | 62,2% | 76,4% |
+| 447 từ đã kiểm định | 62,0% | 78,5% |
+| 195 từ giao tiếp cốt lõi | 62,7% | 82,2% |
 
 Với ký hiệu tự dạy, ứng dụng lưu embedding của 5 lần ra dấu và so khớp theo độ tương đồng, nên không cần huấn luyện lại.
 
@@ -268,6 +268,7 @@ SignBridge là đồ án phi thương mại, phục vụ học tập, nghiên c�
 |---|---|---|
 | VieSign-10K, Cap Pham Dinh Thang, Zenodo 2026 (video gốc từ YouTube và Từ điển Ngôn ngữ Ký hiệu QIPEDC) | Huấn luyện, đánh giá mô hình và dựng hình động ký hiệu | CC BY 4.0 |
 | Multi-VSL, Dinh et al., "Sign Language Recognition: A Large-Scale Multi-View Dataset and Comprehensive Evaluation", WACV 2025 | Học chuyển giao khi huấn luyện | Chỉ dùng phi thương mại |
+| VSL400, Zenodo DOI 10.5281/zenodo.17943574 (bản sao Kaggle `nguyenanfms/vsl-vietnamese-sign-language-v2`) | Thêm 2.348 video của 170 từ trùng VieSign (7 người ký) vào tập huấn luyện | CC BY 4.0 |
 
 Ứng dụng chỉ đóng gói trọng số mô hình và tọa độ khung xương, không chứa video hay hình ảnh người ký.
 

@@ -29,7 +29,7 @@
 |---|---|
 | L-01 | Nhận dạng camera chỉ kiểm thử được trên điện thoại ARM; máy ảo x86 dùng được các chức năng còn lại. |
 | L-02 | Bản release cần `google-services.json` của project Firebase thật; thiếu tệp này thì đăng nhập, Nhật ký và AI không hoạt động (phiên dịch vẫn chạy). Trên gói Spark miễn phí chỉ deploy được Auth và Firestore; `aiTask` và `deleteAccount` cần gói Blaze, nên AI trực tuyến chỉ thử được trên Firebase Emulator hoặc bằng khóa cá nhân ở bản debug. |
-| L-03 | Số liệu độ chính xác hiện tại (447 từ: top-1 58,2%, top-3 72,8%; 195 từ cốt lõi: top-1 62,2%, top-3 76,4%) đo trên người ký lạ của VieSign-10K; sẽ được cập nhật sau khi huấn luyện lại với VSL400. |
+| L-03 | Số liệu độ chính xác hiện tại (447 từ: top-1 62,0%, top-3 78,5%; 195 từ cốt lõi: top-1 62,7%, top-3 82,2%) đo trên người ký lạ của VieSign-10K, sau khi huấn luyện thêm VSL400. |
 | L-04 | Dữ liệu huấn luyện dùng VieSign-10K và VSL400 (CC BY 4.0) cùng Multi-VSL (chỉ phi thương mại); mọi tài liệu phát hành cần ghi công nguồn dữ liệu. |
 
 ---

@@ -26,8 +26,8 @@ Pipeline Python hỗ trợ trích landmark, đánh giá tách người ký, few-
 
 | Tập từ | Top-1 | Top-3 | Nguồn |
 |---|---:|---:|---|
-| 447 từ kiểm định | 58,2% | 72,8% | Kết quả mô hình ghép từ snapshot nguồn, test người ký lạ VieSign |
-| 195 từ cốt lõi | 62,2% | 76,4% | Cùng báo cáo nguồn |
+| 447 từ kiểm định | 62,0% | 78,5% | Ghép 3 mô hình huấn luyện thêm VSL400, test người ký lạ VieSign |
+| 195 từ cốt lõi | 62,7% | 82,2% | Cùng báo cáo |
 
 Không dùng số liệu 99,9% trên dữ liệu tổng hợp của bản minh họa cũ làm kết quả VSL. Không coi kết quả fixture TFLite là độ chính xác camera thực tế. Biên bản kiểm tra tự động và thời gian chạy thực ở docs/test/KIEM_TRA_TICH_HOP.md. Kiểm thử điện thoại thật, micro nhiều điều kiện mạng và hiệu năng còn chờ.
 
@@ -51,6 +51,6 @@ Trang phụ trách phiên dịch, giọng nói, camera, câu nhanh/khẩn cấp 
 
 ## 9. Nguồn dữ liệu và cài đặt
 
-VieSign-10K được ghi công theo CC BY 4.0 trong tài liệu ML và README. Các adapter Multi-VSL/ASL và kế hoạch VSL400 không chứng minh các dữ liệu đó đã được dùng trong một lần huấn luyện mới. App đóng gói trọng số và tọa độ, không đóng gói video người ký. Dự án phục vụ học tập, phi thương mại.
+VieSign-10K được ghi công theo CC BY 4.0 trong tài liệu ML và README. VSL400 (CC BY 4.0) được dùng thêm khi huấn luyện bản hiện tại: 2.348 video của 170 từ trùng VieSign; tập test người ký lạ VieSign giữ nguyên. App đóng gói trọng số và tọa độ, không đóng gói video người ký. Dự án phục vụ học tập, phi thương mại.
 
 Mở SignBridge/ bằng Android Studio; giữ JDK 21 tại C:\Users\Admin\.jdks\jdk-21.0.13.1+2 cho Gradle. Cài emulator Pixel_9_Pro_API_36 bằng --abi arm64-v8a; đo hiệu năng trên điện thoại thật. Thiếu google-services.json thì dùng chức năng offline hoặc Firebase Emulator; xin cấu hình thật từ thành viên backend và không commit file này.
