@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="nav_height">68dp</dimen>
+    <!-- Khoảng hở phía trên và dưới thanh tab nổi -->
+    <dimen name="nav_gap">8dp</dimen>
+</resources>

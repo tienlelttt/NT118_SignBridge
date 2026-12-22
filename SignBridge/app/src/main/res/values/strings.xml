@@ -14,5 +14,12 @@
     <string name="google_sign_in_no_credential">Không tìm thấy Tài khoản Google khả dụng. Hãy kiểm tra tài khoản trên thiết bị rồi thử lại.</string>
     <string name="google_sign_in_provider_error">Hãy kiểm tra Dịch vụ Google Play trên thiết bị rồi thử lại.</string>
     <string name="google_sign_in_existing_account">Email này đã có tài khoản SignBridge. Hãy đăng nhập bằng phương thức bạn đã dùng khi tạo tài khoản.</string>
+    <string name="google_sign_in_not_added">Chưa đăng nhập được bằng Google. Bạn có thể thử lại hoặc dùng email và mật khẩu.</string>
+    <string name="google_no_account_title">Máy chưa có tài khoản Google</string>
+    <string name="google_no_account_message">Bạn có thể đăng nhập SignBridge bằng email và mật khẩu.\n\nNếu muốn dùng Google, màn hình của Google sẽ mở ra để thêm tài khoản vào máy. Để quay lại SignBridge từ màn đó, hãy vuốt từ mép màn hình hoặc nhấn phím Quay lại.</string>
+    <string name="google_no_account_add">Thêm tài khoản Google</string>
+    <string name="google_no_account_email">Dùng email</string>
     <string name="google_sign_in_network_error">Không kết nối được. Hãy kiểm tra mạng rồi thử lại.</string>
+    <string name="translate_hearing_hint">Lời dịch sẽ hiện ở đây bằng chữ lớn</string>
+    <string name="watch_real_video">Xem video người thật (QIPEDC)</string>
 </resources>

@@ -50,10 +50,35 @@
     <color name="google_btn_fg">#1F1F1F</color>
     <color name="google_btn_stroke">#747775</color>
 
+    <!-- Nền chuyển sắc (bg_aurora) và chất kính. Quầng *_end cùng màu nhưng trong suốt để không bị xám ở mép. -->
+    <color name="aurora_top">#EAF2FF</color>
+    <color name="aurora_bottom">#F3F6FC</color>
+    <color name="aurora_a">#B3BFDBFE</color>
+    <color name="aurora_a_end">#00BFDBFE</color>
+    <color name="aurora_b">#99C4EDF5</color>
+    <color name="aurora_b_end">#00C4EDF5</color>
+    <color name="aurora_c">#80DAD9FD</color>
+    <color name="aurora_c_end">#00DAD9FD</color>
+    <color name="glass">#B3FFFFFF</color>
+    <color name="glass_stroke">#E6FFFFFF</color>
+    <color name="glass_tile">#8CFFFFFF</color>
+    <color name="glass_sheen">#80FFFFFF</color>
+    <color name="glass_nav">#B8F7FAFF</color>
+    <color name="nav_scrim">#C0F3F6FC</color>
+    <color name="nav_scrim_end">#00F3F6FC</color>
+    <color name="hero_start">#1E40AF</color>
+    <color name="hero_mid">#2563EB</color>
+    <color name="hero_end">#0A6FB8</color>
+    <color name="sos_start">#DC2626</color>
+    <color name="sos_end">#B4234A</color>
+
     <color name="hand_bone">#3B82F6</color>
     <color name="hand_joint">#38BDF8</color>
     <color name="hand_palm">#663B82F6</color>
     <color name="avatar">#C9D0DB</color>
     <color name="camera_bg">#000000</color>
+    <color name="hero_track">#1A3A9A</color>
+    <color name="camera_button">#73101828</color>
+    <color name="on_hero_button">#1D4ED8</color>
     <color name="white">#FFFFFF</color>
 </resources>

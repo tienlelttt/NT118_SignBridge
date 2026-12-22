@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Hệ thiết kế SignBridge trên Material 3: xanh dương dịu, nền xám xanh nhạt, thẻ trắng phẳng không viền,
-  chữ Be Vietnam Pro, nút bo 12dp (nút phụ "tinted": nền xanh nhạt chữ xanh), thanh tab có viên chỉ báo mềm.
-  Chuyển động: chuyển màn trượt + mờ, đổi tab mờ dần, nhấn thì thu nhẹ, danh sách hiện so le.
+  Hệ thiết kế SignBridge trên Material 3: xanh dương dịu, nền chuyển sắc (bg_aurora), thẻ kính trong viền sáng,
+  mỗi tab một thẻ nổi bật chuyển sắc xanh (bg_hero), thanh tab kính mờ nổi (GlassView),
+  chữ Be Vietnam Pro, nút bo 12dp (nút phụ "tinted": nền xanh nhạt chữ xanh).
+  Chuyển động: chuyển màn trượt + mờ, màn chi tiết bung ra từ thẻ, đổi tab trượt theo hướng, nhấn thì thu nhẹ.
   Mọi màn hình dùng token ở đây, không đặt màu/cỡ chữ cứng trong layout.
 -->
 <resources>
@@ -37,8 +38,9 @@
         <item name="colorSurfaceContainer">@color/sb_container</item>
         <item name="colorSurfaceContainerHigh">@color/sb_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/sb_container_highest</item>
-        <item name="android:statusBarColor">@color/sb_surface</item>
-        <item name="android:navigationBarColor">@color/sb_container</item>
+        <item name="android:windowBackground">@drawable/bg_aurora</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">@bool/light_bars</item>
 
         <item name="shapeAppearanceCornerSmall">@style/Shape.SB.Small</item>
@@ -200,14 +202,17 @@
     </style>
 
     <style name="Widget.SB.Card" parent="Widget.Material3.CardView.Filled">
-        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLowest</item>
-        <item name="cardCornerRadius">16dp</item>
+        <item name="cardBackgroundColor">@color/glass</item>
+        <item name="cardCornerRadius">20dp</item>
         <item name="cardElevation">0dp</item>
-        <item name="strokeWidth">0dp</item>
+        <item name="strokeColor">@color/glass_stroke</item>
+        <item name="strokeWidth">1dp</item>
         <item name="android:stateListAnimator">@animator/sb_press</item>
     </style>
 
     <style name="Widget.SB.Button" parent="Widget.Material3.Button">
+        <!-- Biểu tượng đứng cạnh chữ, không dạt ra mép ở nút rộng hết màn -->
+        <item name="iconGravity">textStart</item>
         <item name="shapeAppearance">@style/Shape.SB.Button</item>
         <item name="android:textAppearance">@style/TextAppearance.SB.Button</item>
         <item name="android:stateListAnimator">@animator/sb_press</item>
@@ -218,6 +223,8 @@
 
     <!-- Nút phụ: nền xám nhạt, chữ xanh. Trong nhóm chọn (segmented) nút đang chọn nền xanh chữ trắng. -->
     <style name="Widget.SB.Button.Tinted" parent="Widget.Material3.Button.TonalButton">
+        <!-- Biểu tượng đứng cạnh chữ, không dạt ra mép ở nút rộng hết màn -->
+        <item name="iconGravity">textStart</item>
         <item name="shapeAppearance">@style/Shape.SB.Button</item>
         <item name="android:textAppearance">@style/TextAppearance.SB.Button</item>
         <item name="backgroundTint">@color/sb_tinted_bg</item>
@@ -227,6 +234,41 @@
         <item name="android:stateListAnimator">@animator/sb_press</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
+    </style>
+
+    <!-- Nút trong nhóm chọn, nằm trên rãnh kính bg_segment -->
+    <style name="Widget.SB.Button.Segment" parent="Widget.SB.Button.Tinted">
+        <item name="backgroundTint">@color/sb_segment_bg</item>
+    </style>
+
+    <style name="Widget.SB.Segment" parent="Widget.Material3.MaterialButtonToggleGroup">
+        <item name="android:background">@drawable/bg_segment</item>
+        <item name="innerCornerSize">12dp</item>
+        <item name="selectionRequired">true</item>
+        <item name="singleSelection">true</item>
+    </style>
+
+    <!-- Nút trên thẻ bg_hero: chính = trắng chữ xanh, phụ = kính trắng mờ chữ trắng -->
+    <style name="Widget.SB.Button.OnHero" parent="Widget.SB.Button">
+        <item name="backgroundTint">@color/white</item>
+        <item name="android:textColor">@color/on_hero_button</item>
+        <item name="iconTint">@color/on_hero_button</item>
+        <item name="rippleColor">#332563EB</item>
+    </style>
+
+    <style name="Widget.SB.Button.OnHero.Glass">
+        <item name="backgroundTint">#26FFFFFF</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="iconTint">@color/white</item>
+        <item name="strokeColor">#40FFFFFF</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">#40FFFFFF</item>
+    </style>
+
+    <style name="Widget.SB.IconButton.OnHero" parent="Widget.SB.IconButton.Tinted">
+        <item name="backgroundTint">#26FFFFFF</item>
+        <item name="iconTint">@color/white</item>
+        <item name="rippleColor">#40FFFFFF</item>
     </style>
 
     <!-- Nút biểu tượng 48dp (24 + 12·2). Phải đặt lại lề vì style nút mặc định (16dp) được áp bên dưới mọi style nút. -->
@@ -272,7 +314,7 @@
 
     <!-- Ô nhập kiểu iOS: nền xám bo góc, không viền, không gạch chân -->
     <style name="Widget.SB.TextField" parent="Widget.Material3.TextInputLayout.FilledBox">
-        <item name="boxBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="boxBackgroundColor">@color/sb_field_bg</item>
         <item name="boxStrokeWidth">0dp</item>
         <!-- Viền dưới 2dp màu chính khi đang nhập: chỉ báo tiêu điểm rõ ràng -->
         <item name="boxStrokeWidthFocused">2dp</item>
@@ -283,9 +325,14 @@
         <item name="boxCornerRadiusBottomEnd">12dp</item>
     </style>
 
-    <!-- Thanh tab: nền phẳng, mục đang chọn có viên chỉ báo xanh nhạt (Material tự giãn viên này khi đổi tab) -->
+    <!-- Thanh tab: trong suốt, nằm trên GlassView; mục đang chọn có viên chỉ báo xanh nhạt (Material tự giãn khi đổi tab) -->
     <style name="Widget.SB.BottomNav" parent="Widget.Material3.BottomNavigationView">
-        <item name="backgroundTint">?attr/colorSurfaceContainer</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="paddingBottomSystemWindowInsets">false</item>
+        <item name="itemPaddingTop">8dp</item>
+        <item name="itemPaddingBottom">8dp</item>
+        <item name="android:minHeight">0dp</item>
         <item name="itemIconTint">@color/sb_nav_item</item>
         <item name="itemTextColor">@color/sb_nav_item</item>
         <item name="itemActiveIndicatorStyle">@style/Widget.SB.NavIndicator</item>
@@ -310,9 +357,34 @@
     <style name="ThemeOverlay.SB.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="alertDialogStyle">@style/Widget.SB.Dialog</item>
         <item name="materialAlertDialogTitleTextStyle">@style/Widget.SB.Dialog.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/Widget.SB.Dialog.Body</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.SB.Button</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.SB.Button.Tinted</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.SB.Button.Text</item>
         <item name="colorSurface">@color/sb_container_lowest</item>
         <!-- Không phủ sắc xanh theo độ nổi: hộp thoại giữ đúng màu thẻ -->
         <item name="elevationOverlayEnabled">false</item>
+    </style>
+
+    <!-- Xác nhận xóa: nút chính màu đỏ -->
+    <style name="ThemeOverlay.SB.Dialog.Danger">
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.SB.Button.Danger</item>
+    </style>
+
+    <style name="Widget.SB.Button.Danger">
+        <item name="backgroundTint">?attr/colorError</item>
+        <item name="android:textColor">?attr/colorOnError</item>
+    </style>
+
+    <style name="Widget.SB.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="shapeAppearance">@style/Shape.SB.Button</item>
+        <item name="android:textAppearance">@style/TextAppearance.SB.Button</item>
+    </style>
+
+    <style name="Widget.SB.Dialog.Body" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textAppearance">@style/TextAppearance.SB.BodyMedium</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:lineSpacingExtra">3dp</item>
     </style>
 
     <style name="Widget.SB.Dialog" parent="MaterialAlertDialog.Material3">

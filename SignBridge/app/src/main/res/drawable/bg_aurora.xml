@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nền mọi màn (windowBackground): chuyển sắc xanh nhạt với ba quầng màu, để thẻ kính phía trên có chiều sâu -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient android:angle="270" android:endColor="@color/aurora_bottom" android:startColor="@color/aurora_top" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient android:centerX="0.05" android:centerY="0.02" android:endColor="@color/aurora_a_end"
+                android:gradientRadius="95%" android:startColor="@color/aurora_a" android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient android:centerX="1.05" android:centerY="0.38" android:endColor="@color/aurora_b_end"
+                android:gradientRadius="85%" android:startColor="@color/aurora_b" android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient android:centerX="0" android:centerY="0.85" android:endColor="@color/aurora_c_end"
+                android:gradientRadius="90%" android:startColor="@color/aurora_c" android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

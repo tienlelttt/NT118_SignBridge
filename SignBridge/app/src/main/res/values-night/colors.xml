@@ -45,6 +45,27 @@
     <color name="google_btn_fg">#E3E3E3</color>
     <color name="google_btn_stroke">#8E918F</color>
 
+    <color name="aurora_top">#101626</color>
+    <color name="aurora_bottom">#0E1117</color>
+    <color name="aurora_a">#8C1C3A7D</color>
+    <color name="aurora_a_end">#001C3A7D</color>
+    <color name="aurora_b">#66104B5C</color>
+    <color name="aurora_b_end">#00104B5C</color>
+    <color name="aurora_c">#66302B66</color>
+    <color name="aurora_c_end">#00302B66</color>
+    <color name="glass">#14FFFFFF</color>
+    <color name="glass_stroke">#1FFFFFFF</color>
+    <color name="glass_tile">#1AFFFFFF</color>
+    <color name="glass_sheen">#14FFFFFF</color>
+    <color name="glass_nav">#B3171C28</color>
+    <color name="nav_scrim">#C00E1117</color>
+    <color name="nav_scrim_end">#000E1117</color>
+    <color name="hero_start">#1E3A8A</color>
+    <color name="hero_mid">#1D4FBF</color>
+    <color name="hero_end">#0B5486</color>
+    <color name="sos_start">#B91C1C</color>
+    <color name="sos_end">#8F1D3F</color>
+
     <color name="hand_bone">#60A5FA</color>
     <color name="hand_joint">#7DD3FC</color>
     <color name="hand_palm">#6660A5FA</color>
