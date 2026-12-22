@@ -7,7 +7,6 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -18,7 +17,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.Chip;
 import com.signbridge.R;
+import com.google.android.material.color.MaterialColors;
 import com.signbridge.data.Account;
+import com.signbridge.data.Course;
 import com.signbridge.data.DbHelper;
 import com.signbridge.data.Learning;
 import com.signbridge.data.SignEntry;
@@ -26,6 +27,8 @@ import com.signbridge.data.SignMatcher;
 import com.signbridge.data.Topics;
 import com.signbridge.data.UserRepository;
 import com.signbridge.databinding.FragmentLearnBinding;
+import com.signbridge.databinding.ItemLessonBinding;
+import com.signbridge.databinding.ItemLevelBinding;
 import com.signbridge.databinding.ItemSignBinding;
 import com.signbridge.ui.Chips;
 import com.signbridge.ui.account.LoginActivity;
@@ -34,19 +37,24 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Tab Từ điển & Học: tiến độ (chuỗi ngày, mục tiêu, đã thuộc), ôn tập ngắt quãng, luyện camera, quiz, thành tích,
- * dạy ký hiệu mới; từ điển VSL tra theo chủ đề, tìm có/không dấu, yêu thích.
+ * Tab Từ điển & Học: thẻ tiến độ (chạm → chuỗi ngày, mục tiêu, nhắc học, huy hiệu), ôn tập (không có gì đến hạn
+ * thì làm quiz), luyện camera, dạy ký hiệu mới (nút +). Hai chế độ: Lộ trình (bài học theo cấp độ, Course) và
+ * Từ điển (tra theo chủ đề, tìm có/không dấu, yêu thích).
  */
 public class LearnFragment extends Fragment {
     private static final String ALL = "Tất cả", FAV = "★ Yêu thích";
     private FragmentLearnBinding b;
     private DbHelper db;
     private List<SignEntry> all = new ArrayList<>();
-    private final List<SignEntry> shown = new ArrayList<>();
+    /** Dòng đang hiện: String = tiêu đề nhóm chủ đề, SignEntry = ký hiệu. */
+    private final List<Object> shown = new ArrayList<>();
     private String topic = ALL;
     private final Adapter adapter = new Adapter();
+    private final CourseAdapter courseAdapter = new CourseAdapter();
+    private boolean courseMode = true;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
@@ -58,7 +66,8 @@ public class LearnFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         db = DbHelper.get(requireContext());
         b.recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
-        b.recycler.setAdapter(adapter);
+        b.recycler.setAdapter(courseAdapter);
+        com.signbridge.ui.Motion.listEnter(b.recycler);
         List<String> chips = new ArrayList<>();
         chips.add(ALL);
         chips.add(FAV);
@@ -80,22 +89,41 @@ public class LearnFragment extends Fragment {
             @Override public void afterTextChanged(Editable s) { filter(); }
         });
         b.btnLogin.setOnClickListener(v -> startActivity(LoginActivity.intent(requireContext())));
-        b.btnQuiz.setOnClickListener(v -> startActivity(QuizActivity.intent(requireContext(), false)));
         b.btnReview.setOnClickListener(v -> startReview());
         b.btnPractice.setOnClickListener(v -> startPractice());
-        b.btnBadges.setOnClickListener(v -> startActivity(new Intent(requireContext(), ProgressActivity.class)));
+        b.cardProgress.setOnClickListener(v -> startActivity(new Intent(requireContext(), ProgressActivity.class)));
         b.btnTeach.setOnClickListener(v -> startActivity(new Intent(requireContext(), TeachSignActivity.class)));
+        b.modeGroup.addOnButtonCheckedListener((g, id, checked) -> {
+            if (checked) setMode(id == R.id.btnModeCourse);
+        });
+        setMode(courseMode);
+    }
+
+    private void setMode(boolean course) {
+        courseMode = course;
+        b.searchBox.setVisibility(course ? View.GONE : View.VISIBLE);
+        b.chipScroll.setVisibility(course ? View.GONE : View.VISIBLE);
+        if (b.recycler.getAdapter() != (course ? courseAdapter : adapter))
+            b.recycler.setAdapter(course ? courseAdapter : adapter);
+        if (course) {
+            b.tvEmpty.setVisibility(View.GONE);
+            courseAdapter.rebuild();
+        } else filter();
     }
 
     @Override
     public void onResume() {
         super.onResume();
         all = db.getAllSigns();
+        all.sort(DictionaryOrder.comparator());
         filter();
         b.cardLogin.setVisibility(Account.isSignedIn() ? View.GONE : View.VISIBLE);
         renderStats(LearnTracker.cached());
+        courseAdapter.rebuild();
         LearnTracker.refresh().addOnSuccessListener(p -> {
-            if (b != null) renderStats(p);
+            if (b == null) return;
+            renderStats(p);
+            courseAdapter.rebuild();
         });
     }
 
@@ -111,20 +139,21 @@ public class LearnFragment extends Fragment {
         int goal = p != null ? p.goal : Learning.DEFAULT_GOAL;
         int pts = p != null ? p.todayPoints(today) : 0;
         Learning.Streak s = p != null ? p.streak(today) : new Learning.Streak();
+        int mastered = p != null ? p.mastered() : 0;
         b.tvStatStreak.setText("🔥 " + s.current);
-        b.tvStatToday.setText(pts + "/" + goal);
-        b.tvStatMastered.setText(String.valueOf(p != null ? p.mastered() : 0));
+        b.tvStatToday.setText("Hôm nay " + pts + "/" + goal + " điểm · " + mastered + " ký hiệu đã thuộc");
+        b.cardProgress.setContentDescription("Tiến độ học: chuỗi " + s.current + " ngày, hôm nay " + pts + " trên "
+                + goal + " điểm, " + mastered + " ký hiệu đã thuộc. Chạm để xem mục tiêu, nhắc học và huy hiệu.");
         b.goalBar.setProgressCompat(Math.min(100, pts * 100 / Math.max(1, goal)), true);
         int due = p != null ? p.due(today).size() : 0;
-        b.btnReview.setText(due > 0 ? "Ôn tập (" + due + ")" : "Ôn tập");
+        b.btnReview.setText(due > 0 ? "Ôn tập (" + due + ")" : "Quiz");
+        b.btnReview.setIconResource(due > 0 ? R.drawable.ic_replay : R.drawable.ic_quiz);
     }
 
     /** Ôn các ký hiệu đến hạn (Leitner); chưa có thì quiz ngẫu nhiên. */
     private void startReview() {
         UserRepository.Progress p = LearnTracker.cached();
         if (p == null || p.due(LocalDate.now()).isEmpty()) {
-            Toast.makeText(requireContext(), Account.isSignedIn() ? "Chưa có ký hiệu đến hạn ôn – làm quiz mới nhé"
-                    : "Đăng nhập để có lịch ôn tập riêng – làm quiz ngẫu nhiên nhé", Toast.LENGTH_SHORT).show();
             startActivity(QuizActivity.intent(requireContext(), false));
             return;
         }
@@ -149,23 +178,37 @@ public class LearnFragment extends Fragment {
     }
 
     private void filter() {
-        if (b == null) return;
+        if (b == null || courseMode) return;
         String q = b.etSearch.getText() == null ? "" : SignMatcher.fold(b.etSearch.getText().toString().trim());
         shown.clear();
+        boolean mixed = topic.equals(ALL) || topic.equals(FAV); // nhiều chủ đề: chèn tiêu đề nhóm
+        Map<String, Integer> counts = new java.util.HashMap<>();
+        List<SignEntry> match = new ArrayList<>();
         for (SignEntry e : all) {
             if (topic.equals(FAV) && !e.favorite) continue;
-            if (!topic.equals(ALL) && !topic.equals(FAV) && !e.topic.equals(topic)) continue;
+            if (!mixed && !e.topic.equals(topic)) continue;
             if (!q.isEmpty() && !SignMatcher.fold(e.phrase + " " + e.keywords).contains(q)) continue;
+            match.add(e);
+            counts.merge(e.topic, 1, Integer::sum);
+        }
+        String group = null;
+        for (SignEntry e : match) {
+            if (mixed && !e.topic.equals(group)) {
+                group = e.topic;
+                shown.add(group + " · " + counts.get(group));
+            }
             shown.add(e);
         }
         adapter.notifyDataSetChanged();
-        b.tvEmpty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
+        b.tvEmpty.setVisibility(match.isEmpty() ? View.VISIBLE : View.GONE);
         b.tvEmpty.setText(topic.equals(FAV) && q.isEmpty() ? "Chưa có ký hiệu yêu thích – nhấn ☆ để lưu"
                 : !topic.equals(ALL) ? "Không có trong chủ đề \"" + topic + "\" – chọn \"Tất cả\" để tìm rộng hơn"
                 : "Không tìm thấy ký hiệu phù hợp – bạn có thể tự dạy ký hiệu mới (nút Dạy)");
     }
 
-    private class Adapter extends RecyclerView.Adapter<Adapter.Holder> {
+    private class Adapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        private static final int HEADER = 0, SIGN = 1;
+
         class Holder extends RecyclerView.ViewHolder {
             final ItemSignBinding v;
 
@@ -175,15 +218,32 @@ public class LearnFragment extends Fragment {
             }
         }
 
+        @Override
+        public int getItemViewType(int pos) {
+            return shown.get(pos) instanceof String ? HEADER : SIGN;
+        }
+
         @NonNull
         @Override
-        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
-            return new Holder(ItemSignBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+            if (type == SIGN) return new Holder(ItemSignBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+            android.widget.TextView t = new android.widget.TextView(parent.getContext());
+            t.setTextAppearance(R.style.TextAppearance_SB_Section);
+            int px = (int) (8 * getResources().getDisplayMetrics().density);
+            t.setPadding(px, px * 2, px, px / 2);
+            androidx.core.view.ViewCompat.setAccessibilityHeading(t, true);
+            t.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            return new RecyclerView.ViewHolder(t) {};
         }
 
         @Override
-        public void onBindViewHolder(@NonNull Holder h, int pos) {
-            SignEntry e = shown.get(pos);
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int pos) {
+            if (!(holder instanceof Holder)) {
+                ((android.widget.TextView) holder.itemView).setText((String) shown.get(pos));
+                return;
+            }
+            Holder h = (Holder) holder;
+            SignEntry e = (SignEntry) shown.get(pos);
             h.v.tvPhrase.setText(e.phrase);
             int best = LearnTracker.best(e.code);
             h.v.tvMeta.setText(e.topic + (best >= 0 ? " · luyện tốt nhất " + best + "/100" : ""));
@@ -206,6 +266,113 @@ public class LearnFragment extends Fragment {
         @Override
         public int getItemCount() {
             return shown.size();
+        }
+    }
+
+    /** Lộ trình: tiêu đề cấp (tiến độ) → các bài → kiểm tra cuối cấp. Bài nên học tiếp được tô nổi. */
+    private class CourseAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        private static final int LEVEL = 0, LESSON = 1, TEST = 2;
+        private final List<Object> rows = new ArrayList<>();
+        private Map<String, Integer> best = Collections.emptyMap();
+        private Course.Lesson next;
+
+        void rebuild() {
+            best = LearnTracker.lessons();
+            next = Course.next(best);
+            rows.clear();
+            for (Course.Level lv : Course.LEVELS) {
+                rows.add(lv);
+                rows.addAll(lv.lessons);
+                rows.add(lv.testId());
+            }
+            notifyDataSetChanged();
+        }
+
+        @Override
+        public int getItemViewType(int pos) {
+            Object o = rows.get(pos);
+            return o instanceof Course.Level ? LEVEL : o instanceof Course.Lesson ? LESSON : TEST;
+        }
+
+        @NonNull
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+            LayoutInflater inf = LayoutInflater.from(parent.getContext());
+            View v = type == LEVEL ? ItemLevelBinding.inflate(inf, parent, false).getRoot()
+                    : ItemLessonBinding.inflate(inf, parent, false).getRoot();
+            return new RecyclerView.ViewHolder(v) {};
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder h, int pos) {
+            Object o = rows.get(pos);
+            if (o instanceof Course.Level) {
+                Course.Level lv = (Course.Level) o;
+                ItemLevelBinding v = ItemLevelBinding.bind(h.itemView);
+                int[] c = Course.count(lv, best);
+                v.tvLevel.setText("Cấp " + lv.number + " · " + lv.name + " (" + lv.band + ")"
+                        + (Course.levelDone(lv, best) ? "  ✓" : ""));
+                v.tvLevelGoal.setText(lv.goal + " · " + c[0] + "/" + c[1] + " bài");
+                v.levelBar.setMax(c[1]);
+                v.levelBar.setProgressCompat(c[0], false);
+                return;
+            }
+            ItemLessonBinding v = ItemLessonBinding.bind(h.itemView);
+            boolean done, isNext;
+            String status;
+            int icon; // 0 = hiện chữ trong huy hiệu tròn
+            if (o instanceof Course.Lesson) {
+                Course.Lesson l = (Course.Lesson) o;
+                done = !l.alphabet && Course.done(l, best);
+                isNext = l == next;
+                Integer pct = best.get(l.id);
+                icon = done ? R.drawable.ic_check : 0;
+                v.tvBadge.setText(l.alphabet ? "A" : l.id.substring(l.id.indexOf('-') + 1));
+                v.tvTitle.setText(l.title);
+                v.tvGoal.setText(l.goal);
+                status = l.alphabet ? "Luyện chữ cái với camera · tùy chọn"
+                        : done ? "Hoàn thành" + (pct != null ? " · " + pct + "%" : "")
+                        : isNext ? "Học tiếp · " + l.codes.size() + " ký hiệu"
+                        : l.codes.size() + " ký hiệu" + (pct != null ? " · lần trước " + pct + "%" : "");
+                v.card.setOnClickListener(x -> startActivity(l.alphabet
+                        ? com.signbridge.ui.translate.AlphabetActivity.intent(requireContext())
+                        : LessonActivity.intent(requireContext(), l.id)));
+            } else {
+                String id = (String) o;
+                Course.Level lv = Course.level(id);
+                Integer pct = best.get(id);
+                done = pct != null && pct >= Course.PASS_PERCENT;
+                isNext = false;
+                icon = done ? R.drawable.ic_check : R.drawable.ic_quiz;
+                v.tvTitle.setText("Kiểm tra cuối cấp " + lv.number);
+                v.tvGoal.setText("Đạt " + Course.PASS_PERCENT + "% là qua cả cấp – đã biết rồi thì làm luôn để học vượt");
+                status = done ? "Đã qua · " + pct + "%" : pct != null ? "Lần trước " + pct + "%" : "Chưa làm";
+                v.card.setOnClickListener(x -> startActivity(QuizActivity.course(requireContext(), id)));
+            }
+            v.tvStatus.setText(status);
+            int bgAttr = done ? com.google.android.material.R.attr.colorSecondaryContainer
+                    : isNext ? androidx.appcompat.R.attr.colorPrimary
+                    : com.google.android.material.R.attr.colorSurfaceContainerHigh;
+            int fgAttr = done ? com.google.android.material.R.attr.colorOnSecondaryContainer
+                    : isNext ? com.google.android.material.R.attr.colorOnPrimary
+                    : com.google.android.material.R.attr.colorOnSurfaceVariant;
+            int fg = MaterialColors.getColor(v.badge, fgAttr);
+            v.badge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(MaterialColors.getColor(v.badge, bgAttr)));
+            v.tvBadge.setTextColor(fg);
+            v.tvBadge.setVisibility(icon == 0 ? View.VISIBLE : View.GONE);
+            v.ivBadge.setVisibility(icon == 0 ? View.GONE : View.VISIBLE);
+            if (icon != 0) {
+                v.ivBadge.setImageResource(icon);
+                v.ivBadge.setImageTintList(android.content.res.ColorStateList.valueOf(fg));
+            }
+            v.tvStatus.setTextColor(MaterialColors.getColor(v.tvStatus, done ? com.google.android.material.R.attr.colorSecondary
+                    : isNext ? androidx.appcompat.R.attr.colorPrimary : com.google.android.material.R.attr.colorOnSurfaceVariant));
+            v.card.setContentDescription(v.tvTitle.getText() + ". " + v.tvGoal.getText() + ". " + status);
+        }
+
+        @Override
+        public int getItemCount() {
+            return rows.size();
         }
     }
 }

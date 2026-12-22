@@ -19,13 +19,28 @@
             android:paddingEnd="16dp"
             app:layout_scrollFlags="scroll|enterAlways|snap">
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="4dp"
-                android:text="Từ điển &amp; Học"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:textStyle="bold" />
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityHeading="true"
+                    android:paddingStart="4dp"
+                    android:text="Từ điển &amp; Học"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+                <Button
+                    android:id="@+id/btnTeach"
+                    style="?attr/materialIconButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Dạy ký hiệu mới"
+                    app:icon="@drawable/ic_add" />
+            </LinearLayout>
 
             <!-- Mời đăng nhập: chỉ hiện khi chưa đăng nhập (lưu tiến độ học cần tài khoản) -->
             <com.google.android.material.card.MaterialCardView
@@ -59,13 +74,14 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Thẻ tiến độ học -->
+            <!-- Tiến độ học: chạm để xem chuỗi ngày, mục tiêu, nhắc học và huy hiệu -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardProgress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                app:cardBackgroundColor="?attr/colorSecondaryContainer"
-                app:strokeWidth="0dp">
+                android:clickable="true"
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -75,178 +91,76 @@
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical">
 
-                        <LinearLayout
+                        <TextView
+                            android:id="@+id/tvStatStreak"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🔥 0"
+                            android:textAppearance="?attr/textAppearanceTitleLarge"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvStatToday"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
                             android:layout_weight="1"
-                            android:orientation="vertical">
+                            android:text="Hôm nay 0/10 điểm · 0 ký hiệu đã thuộc"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
-                            <TextView
-                                android:id="@+id/tvStatStreak"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="🔥 0"
-                                android:textColor="?attr/colorOnSecondaryContainer"
-                                android:textSize="24sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="ngày liên tiếp"
-                                android:textColor="?attr/colorOnSecondaryContainer"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/tvStatToday"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="0/10"
-                                android:textColor="?attr/colorOnSecondaryContainer"
-                                android:textSize="24sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="điểm hôm nay"
-                                android:textColor="?attr/colorOnSecondaryContainer"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/tvStatMastered"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="0"
-                                android:textColor="?attr/colorOnSecondaryContainer"
-                                android:textSize="24sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="ký hiệu đã thuộc"
-                                android:textColor="?attr/colorOnSecondaryContainer"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
 
                     <com.google.android.material.progressindicator.LinearProgressIndicator
                         android:id="@+id/goalBar"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:contentDescription="Tiến độ mục tiêu hôm nay"
                         android:max="100"
-                        app:indicatorColor="?attr/colorSecondary"
-                        app:trackColor="?attr/colorSurfaceContainerLowest"
+                        app:trackColor="?attr/colorSurfaceContainerHigh"
                         app:trackCornerRadius="4dp"
+                        app:trackStopIndicatorSize="0dp"
                         app:trackThickness="8dp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnReview"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:backgroundTint="?attr/colorSecondary"
-                            android:text="Ôn tập"
-                            android:textColor="?attr/colorOnSecondary"
-                            app:icon="@drawable/ic_replay"
-                            app:iconTint="?attr/colorOnSecondary" />
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnPractice"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:paddingStart="8dp"
-                            android:paddingEnd="8dp"
-                            android:text="Luyện camera"
-                            android:textColor="?attr/colorOnSecondaryContainer"
-                            app:icon="@drawable/ic_videocam"
-                            app:iconTint="?attr/colorOnSecondaryContainer"
-                            app:strokeColor="?attr/colorOnSecondaryContainer" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnQuiz"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:paddingStart="8dp"
-                            android:paddingEnd="8dp"
-                            android:text="Quiz"
-                            android:textColor="?attr/colorOnSecondaryContainer"
-                            app:icon="@drawable/ic_quiz"
-                            app:iconTint="?attr/colorOnSecondaryContainer"
-                            app:strokeColor="?attr/colorOnSecondaryContainer" />
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnBadges"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:paddingStart="8dp"
-                            android:paddingEnd="8dp"
-                            android:text="Thành tích"
-                            android:textColor="?attr/colorOnSecondaryContainer"
-                            app:icon="@drawable/ic_star"
-                            app:iconTint="?attr/colorOnSecondaryContainer"
-                            app:strokeColor="?attr/colorOnSecondaryContainer" />
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnTeach"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:paddingStart="8dp"
-                            android:paddingEnd="8dp"
-                            android:text="Dạy"
-                            android:textColor="?attr/colorOnSecondaryContainer"
-                            app:icon="@drawable/ic_add"
-                            app:iconTint="?attr/colorOnSecondaryContainer"
-                            app:strokeColor="?attr/colorOnSecondaryContainer" />
-                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnReview"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="Ôn tập"
+                    app:icon="@drawable/ic_replay"
+                    app:iconGravity="textStart" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPractice"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="Luyện camera"
+                    app:icon="@drawable/ic_videocam"
+                    app:iconGravity="textStart" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
@@ -255,8 +169,38 @@
             android:orientation="vertical"
             android:paddingTop="12dp">
 
+            <!-- Lộ trình (bài học theo cấp độ) hoặc Từ điển (tra cứu theo chủ đề) -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/modeGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="8dp"
+                app:checkedButton="@+id/btnModeCourse"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnModeCourse"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Lộ trình học" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnModeDict"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Từ điển" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
             <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:id="@+id/searchBox"
+                style="@style/Widget.SB.TextField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
@@ -278,6 +222,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <HorizontalScrollView
+                android:id="@+id/chipScroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:scrollbars="none">

@@ -11,6 +11,7 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
+        app:navigationContentDescription="Đóng"
         app:navigationIcon="@drawable/ic_close"
         app:title="Quiz ký hiệu" />
 
@@ -46,6 +47,7 @@
     </LinearLayout>
 
     <TextView
+        android:id="@+id/tvPrompt"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:paddingStart="16dp"

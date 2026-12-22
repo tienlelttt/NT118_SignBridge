@@ -1,14 +1,24 @@
 package com.signbridge.ui.learn;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.preference.PreferenceManager;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import com.google.android.material.card.MaterialCardView;
 import com.signbridge.R;
@@ -23,10 +33,17 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 
-/** Thành tích: chuỗi ngày học, thẻ đóng băng, mục tiêu ngày, lịch nhiệt 35 ngày, huy hiệu. */
+/** Tiến độ học: chuỗi ngày học, thẻ đóng băng, mục tiêu ngày, nhắc học, lịch nhiệt 35 ngày, huy hiệu. */
 public class ProgressActivity extends AppCompatActivity {
     private ActivityProgressBinding b;
     private boolean binding;
+    private final ActivityResultLauncher<String> notifPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                if (!granted) {
+                    setReminder(false);
+                    Toast.makeText(this, "Cần quyền thông báo để nhắc học", Toast.LENGTH_LONG).show();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +62,49 @@ public class ProgressActivity extends AppCompatActivity {
             LearnTracker.setGoal(goal);
             render(LearnTracker.cached());
         });
+        renderReminder();
+        b.switchReminder.setOnCheckedChangeListener((v, on) -> {
+            if (binding) return;
+            setReminder(on);
+            if (on && Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this,
+                    Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        });
+        b.rowReminderHour.setOnClickListener(v -> pickHour());
+    }
+
+    private void setReminder(boolean on) {
+        PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean("reminder_on", on).apply();
+        Reminders.schedule(this);
+        renderReminder();
+    }
+
+    private void pickHour() {
+        String[] labels = getResources().getStringArray(R.array.reminder_hour_entries);
+        String[] values = getResources().getStringArray(R.array.reminder_hour_values);
+        int current = java.util.Arrays.asList(values).indexOf(String.valueOf(Reminders.hour(this)));
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Giờ nhắc")
+                .setSingleChoiceItems(labels, current, (d, which) -> {
+                    PreferenceManager.getDefaultSharedPreferences(this).edit()
+                            .putString("reminder_hour", values[which]).apply();
+                    Reminders.schedule(this);
+                    renderReminder();
+                    d.dismiss();
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
+    private void renderReminder() {
+        boolean on = Reminders.enabled(this);
+        binding = true;
+        b.switchReminder.setChecked(on);
+        binding = false;
+        b.tvReminderHour.setText(String.format(java.util.Locale.ROOT, "%02d:00", Reminders.hour(this)));
+        b.rowReminderHour.setEnabled(on);
+        b.rowReminderHour.setAlpha(on ? 1f : 0.4f);
     }
 
     @Override
