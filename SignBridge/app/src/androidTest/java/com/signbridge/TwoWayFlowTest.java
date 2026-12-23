@@ -83,6 +83,15 @@ public class TwoWayFlowTest {
                 word.substring(0, 1).toUpperCase(new java.util.Locale("vi")))), WAIT));
     }
 
+    /** Danh sách 29 chữ không được đẩy nút ra khỏi hộp thoại. */
+    @Test
+    public void alphabetPracticeOpensFromLongDialog() {
+        find(By.text("Đánh vần")).click();
+        find(By.desc("Mẫu 29 chữ cái VSL")).click();
+        find(By.text("Luyện bảng chữ cái")).click();
+        find(By.res(PKG, "btnCapture"));
+    }
+
     @Test
     public void savingWithoutAccountAsksToSignIn() {
         find(By.desc("Gõ chữ để đọc to")).click();
