@@ -2,6 +2,7 @@ package com.signbridge.ui.history;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -179,7 +180,16 @@ public class EmergencyActivity extends AppCompatActivity {
     }
 
     private void dial(String number) {
-        startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)));
+        openApp(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)), "Máy này không có ứng dụng gọi điện");
+    }
+
+    /** Máy tính bảng không có SIM thường thiếu app gọi/nhắn tin: báo cho người dùng thay vì văng app. */
+    private void openApp(Intent intent, String missing) {
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, missing, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void showEdit() {
@@ -309,10 +319,10 @@ public class EmergencyActivity extends AppCompatActivity {
         b.btnSms.setText(R.string.emergency_sms);
         String where = best == null ? "" : locationLine(best.getLatitude(), best.getLongitude(), best.getAccuracy(), ageMinutes(best));
         if (best == null) Toast.makeText(this, "Không lấy được vị trí, hãy ghi thêm chỗ bạn đang ở", Toast.LENGTH_LONG).show();
-        startActivity(new Intent(Intent.ACTION_SENDTO,
+        openApp(new Intent(Intent.ACTION_SENDTO,
                 Uri.parse("smsto:" + prefs.getString("em_contact_phone", "").trim()))
                 .putExtra("sms_body", "KHẨN CẤP: Tôi cần giúp đỡ. Tôi là người khiếm thính, không nghe được điện thoại. "
-                        + "Hãy nhắn tin lại hoặc đến chỗ tôi.\n" + where + summary(this, false)));
+                        + "Hãy nhắn tin lại hoặc đến chỗ tôi.\n" + where + summary(this, false)), "Máy này không có ứng dụng nhắn tin");
     }
 
     @Override
