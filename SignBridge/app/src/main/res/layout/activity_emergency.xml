@@ -155,7 +155,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_margin="16dp"
-            android:text="Nhắn tin cho người thân kèm thông tin y tế"
+            android:text="@string/emergency_sms"
             app:icon="@drawable/ic_chat" />
     </LinearLayout>
 

@@ -22,4 +22,5 @@
     <string name="google_sign_in_network_error">Không kết nối được. Hãy kiểm tra mạng rồi thử lại.</string>
     <string name="translate_hearing_hint">Lời dịch sẽ hiện ở đây bằng chữ lớn</string>
     <string name="watch_real_video">Xem video người thật (QIPEDC)</string>
+    <string name="emergency_sms">Nhắn người thân kèm vị trí, thông tin y tế</string>
 </resources>
