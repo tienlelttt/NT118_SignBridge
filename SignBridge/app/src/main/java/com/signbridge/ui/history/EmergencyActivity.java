@@ -18,6 +18,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
@@ -30,6 +31,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.signbridge.R;
 import com.signbridge.databinding.ActivityEmergencyBinding;
+import com.signbridge.databinding.ItemEmergencyRowBinding;
 import com.signbridge.speech.Speaker;
 
 import java.util.List;
@@ -49,10 +51,19 @@ public class EmergencyActivity extends AppCompatActivity {
             {"em_contact_phone", "Số điện thoại người liên hệ", InputType.TYPE_CLASS_PHONE},
             {"em_note", "Ghi chú thêm", InputType.TYPE_TEXT_FLAG_CAP_SENTENCES},
     };
+    private static final int PHONE = 6; // vị trí của em_contact_phone trong FIELDS
 
     private ActivityEmergencyBinding b;
     private SharedPreferences prefs;
     private final TextInputEditText[] inputs = new TextInputEditText[FIELDS.length];
+
+    /** Đang sửa từ thẻ thì Quay lại đưa về thẻ, không thoát màn. */
+    private final OnBackPressedCallback backToView = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            showView();
+        }
+    };
 
     /** Lúc khẩn cấp không chờ lâu hơn mức này; đủ chính xác thì dừng sớm. */
     private static final long LOCATION_WAIT_MS = 8000;
@@ -70,9 +81,14 @@ public class EmergencyActivity extends AppCompatActivity {
 
     /** Tóm tắt nhiều dòng "Nhãn: giá trị" của các trường đã điền. */
     public static String summary(Context c) {
+        return summary(c, true);
+    }
+
+    private static String summary(Context c, boolean withContact) {
         SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(c);
         StringBuilder sb = new StringBuilder();
         for (Object[] f : FIELDS) {
+            if (!withContact && isContact(f)) continue;
             String v = p.getString((String) f[0], "").trim();
             if (v.isEmpty()) continue;
             if (sb.length() > 0) sb.append('\n');
@@ -87,9 +103,11 @@ public class EmergencyActivity extends AppCompatActivity {
         b = ActivityEmergencyBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         prefs = PreferenceManager.getDefaultSharedPreferences(this);
-        b.toolbar.setNavigationOnClickListener(v -> finish());
+        b.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        getOnBackPressedDispatcher().addCallback(this, backToView);
         buildForm();
-        if (getIntent().getBooleanExtra(EXTRA_EDIT, false) || summary(this).isEmpty()) showEdit();
+        // Thẻ trống vẫn mở chế độ xem: lúc khẩn cấp phải thấy ngay nút gọi 115/114/113
+        if (getIntent().getBooleanExtra(EXTRA_EDIT, false)) showEdit();
         else showView();
     }
 
@@ -103,13 +121,13 @@ public class EmergencyActivity extends AppCompatActivity {
             int flags = (int) FIELDS[i][2];
             boolean numeric = flags == InputType.TYPE_CLASS_NUMBER || flags == InputType.TYPE_CLASS_PHONE;
             et.setInputType(numeric ? flags : InputType.TYPE_CLASS_TEXT | flags);
-            et.setText(prefs.getString((String) FIELDS[i][0], ""));
             til.addView(et);
+            if (i == PHONE) til.setHelperText("Số này nhận tin nhắn khẩn cấp và vị trí của bạn");
             com.signbridge.ui.Dialogs.clearErrorOnType(til);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = gap;
-            b.form.addView(til, i, lp);
+            b.form.addView(til, i + 1, lp); // con đầu tiên là lời giải thích
             inputs[i] = et;
         }
         b.btnSave.setOnClickListener(v -> {
@@ -129,7 +147,7 @@ public class EmergencyActivity extends AppCompatActivity {
         for (int i = 0; i < FIELDS.length; i++) {
             String v = inputs[i].getText() == null ? "" : inputs[i].getText().toString().trim();
             String err = validateField((String) FIELDS[i][0], v);
-            ((TextInputLayout) b.form.getChildAt(i)).setError(err);
+            ((TextInputLayout) b.form.getChildAt(i + 1)).setError(err);
             if (ok && err != null) inputs[i].requestFocus(); // cuộn tới ô sai đầu tiên
             ok &= err == null;
         }
@@ -165,32 +183,62 @@ public class EmergencyActivity extends AppCompatActivity {
     }
 
     private void showEdit() {
+        stopLocating(); // đang sửa thì đừng tự nhảy sang tin nhắn
+        for (int i = 0; i < FIELDS.length; i++) inputs[i].setText(prefs.getString((String) FIELDS[i][0], ""));
         b.toolbar.setTitle("Sửa thẻ khẩn cấp");
         b.viewMode.setVisibility(View.GONE);
         b.editMode.setVisibility(View.VISIBLE);
     }
 
+    private void editFromView() {
+        showEdit();
+        backToView.setEnabled(true);
+    }
+
     private void showView() {
+        backToView.setEnabled(false);
         String info = summary(this);
         b.toolbar.setTitle("Thẻ khẩn cấp");
         b.editMode.setVisibility(View.GONE);
         b.viewMode.setVisibility(View.VISIBLE);
-        b.tvInfo.setText(info);
+        b.viewMode.post(() -> b.viewMode.scrollTo(0, 0));
+        b.infoRows.removeAllViews();
+        for (Object[] f : FIELDS) if (!isContact(f)) addRow((String) f[1], prefs.getString((String) f[0], "").trim());
         String phone = prefs.getString("em_contact_phone", "").trim();
-        b.btnCall.setEnabled(!phone.isEmpty());
-        b.btnCall.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null))));
+        String name = prefs.getString("em_contact_name", "").trim();
+        boolean noPhone = phone.isEmpty();
+        addRow("Người thân", name.isEmpty() || noPhone ? name + phone : name + "\n" + phone);
+        b.tvInfo.setVisibility(info.isEmpty() ? View.VISIBLE : View.GONE);
+        b.btnEdit.setText(info.isEmpty() ? "Điền" : "Sửa");
+        b.btnEdit.setOnClickListener(v -> editFromView());
         b.btnSpeakInfo.setOnClickListener(v -> Speaker.get(this).speak(
                 "Tôi là người khiếm thính. " + info.replace('\n', '.')));
         b.btn115.setOnClickListener(v -> dial("115"));
         b.btn114.setOnClickListener(v -> dial("114"));
         b.btn113.setOnClickListener(v -> dial("113"));
-        b.btnSms.setEnabled(!phone.isEmpty());
+        b.contactActions.setVisibility(noPhone ? View.GONE : View.VISIBLE);
+        b.tvSmsHint.setVisibility(info.isEmpty() ? View.GONE : View.VISIBLE);
+        b.tvSmsHint.setText(noPhone ? R.string.emergency_sms_hint_no_phone : R.string.emergency_sms_hint);
+        b.btnCall.setOnClickListener(v -> dial(phone));
+        b.btnSms.setEnabled(true);
+        b.btnSms.setText(R.string.emergency_sms);
         // Mở app nhắn tin với nội dung soạn sẵn: người dùng tự bấm gửi (không cần quyền SMS)
         b.btnSms.setOnClickListener(v -> {
             if (hasLocationPermission()) locateThenSms();
             else locationPermission.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION});
         });
+    }
+
+    private void addRow(String label, String value) {
+        if (value.isEmpty()) return;
+        ItemEmergencyRowBinding row = ItemEmergencyRowBinding.inflate(getLayoutInflater(), b.infoRows, true);
+        row.tvLabel.setText(label);
+        row.tvValue.setText(value);
+    }
+
+    private static boolean isContact(Object[] field) {
+        return ((String) field[0]).startsWith("em_contact_");
     }
 
     private boolean hasLocationPermission() { // người dùng có thể chỉ cho vị trí gần đúng
@@ -207,7 +255,7 @@ public class EmergencyActivity extends AppCompatActivity {
         best = null;
         locating = new CancellationSignal();
         b.btnSms.setEnabled(false);
-        b.btnSms.setText("Đang lấy vị trí…");
+        b.btnSms.setText("Đang định vị…");
         int[] waiting = {0};
         for (String p : providers) {
             if (p.equals(LocationManager.PASSIVE_PROVIDER)) continue;
@@ -263,8 +311,8 @@ public class EmergencyActivity extends AppCompatActivity {
         if (best == null) Toast.makeText(this, "Không lấy được vị trí, hãy ghi thêm chỗ bạn đang ở", Toast.LENGTH_LONG).show();
         startActivity(new Intent(Intent.ACTION_SENDTO,
                 Uri.parse("smsto:" + prefs.getString("em_contact_phone", "").trim()))
-                .putExtra("sms_body", "KHẨN CẤP: Tôi cần giúp đỡ. Tôi là người khiếm thính, không gọi điện được. "
-                        + "Hãy nhắn tin lại hoặc đến chỗ tôi.\n" + where + summary(this)));
+                .putExtra("sms_body", "KHẨN CẤP: Tôi cần giúp đỡ. Tôi là người khiếm thính, không nghe được điện thoại. "
+                        + "Hãy nhắn tin lại hoặc đến chỗ tôi.\n" + where + summary(this, false)));
     }
 
     @Override

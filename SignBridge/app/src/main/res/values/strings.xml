@@ -22,5 +22,9 @@
     <string name="google_sign_in_network_error">Không kết nối được. Hãy kiểm tra mạng rồi thử lại.</string>
     <string name="translate_hearing_hint">Lời dịch sẽ hiện ở đây bằng chữ lớn</string>
     <string name="watch_real_video">Xem video người thật (QIPEDC)</string>
-    <string name="emergency_sms">Nhắn người thân kèm vị trí, thông tin y tế</string>
+    <string name="emergency_sms">Nhắn vị trí</string>
+    <string name="emergency_sms_hint">Mở sẵn tin nhắn kèm link bản đồ chỗ bạn đứng. Bạn tự bấm Gửi.</string>
+    <string name="emergency_sms_hint_no_phone">Thêm số người thân để gọi hoặc nhắn vị trí của bạn khi cần.</string>
+    <string name="emergency_empty">Điền một lần nhóm máu, dị ứng và số người thân. Khi cần, người giúp bạn đọc được ngay và bạn nhắn được vị trí cho người thân.</string>
+    <string name="emergency_form_intro">Điền sẵn từ bây giờ. Lúc khẩn cấp, thông tin này hiện trên thẻ cho người giúp bạn đọc và được đưa vào tin nhắn cho người thân. Ô nào cũng có thể để trống. Chỉ lưu trên máy này.</string>
 </resources>
