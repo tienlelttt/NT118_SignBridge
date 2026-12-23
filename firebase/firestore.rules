@@ -84,6 +84,12 @@ service cloud.firestore {
       }
     }
 
+    // Bài giảng video do quản trị viên đăng qua firebase/admin (Admin SDK); người học chỉ đọc bản đã đăng.
+    match /lectures/{id} {
+      allow read: if resource.data.published == true;
+      allow write: if false;
+    }
+
     // Bộ đếm giới hạn tần suất của Cloud Functions: chỉ máy chủ (Admin SDK) truy cập
     match /rateLimits/{key} {
       allow read, write: if false;

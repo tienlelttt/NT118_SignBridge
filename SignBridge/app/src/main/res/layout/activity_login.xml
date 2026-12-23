@@ -196,7 +196,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="32dp"
                         android:lineSpacingExtra="2dp"
-                        android:text="Hội thoại và tiến độ học được lưu trên máy chủ của SignBridge, chỉ tài khoản của bạn đọc được. Bạn có thể xóa tài khoản bất cứ lúc nào."
+                        android:text="Hội thoại và tiến độ học được lưu trên máy chủ của SignBridge, người dùng khác không đọc được. Bạn có thể xóa tài khoản bất cứ lúc nào."
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="13sp" />
 
