@@ -13,8 +13,9 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.Chip;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.signbridge.R;
+import com.google.android.material.snackbar.Snackbar;
 import com.signbridge.data.DbHelper;
 import com.signbridge.data.Models.QuickCard;
 import com.signbridge.data.Topics;
@@ -99,12 +100,13 @@ public class QuickCardsFragment extends Fragment {
             d.etEmoji.setText(card.emoji);
         }
         com.signbridge.ui.Dialogs.clearErrorOnType(d.tilText);
-        androidx.appcompat.app.AlertDialog dlg = new MaterialAlertDialogBuilder(requireContext())
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(card == null ? "Thêm câu nhanh" : "Sửa câu nhanh")
                 .setView(d.getRoot())
                 .setNegativeButton("Hủy", null)
-                .setPositiveButton(card == null ? "Thêm" : "Lưu", null)
-                .create();
+                .setPositiveButton(card == null ? "Thêm" : "Lưu", null);
+        if (card != null) builder.setNeutralButton("Xóa câu này", (x, w) -> deleteWithUndo(card));
+        androidx.appcompat.app.AlertDialog dlg = builder.create();
         dlg.setOnShowListener(x -> dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String text = d.etText.getText() == null ? "" : d.etText.getText().toString().trim();
             if (text.isEmpty() || text.length() > 200) {
@@ -120,6 +122,19 @@ public class QuickCardsFragment extends Fragment {
             reload();
         }));
         dlg.show();
+        if (card != null) dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL)
+                .setTextColor(MaterialColors.getColor(b.getRoot(), androidx.appcompat.R.attr.colorError));
+    }
+
+    /** Xóa ngay, cho hoàn tác thay vì thêm một hộp hỏi lại. */
+    private void deleteWithUndo(QuickCard card) {
+        db.deleteCard(card.id);
+        reload();
+        Snackbar.make(b.getRoot(), "Đã xóa câu nhanh", Snackbar.LENGTH_LONG)
+                .setAction("Hoàn tác", v -> {
+                    db.undoDeleteCard(card);
+                    if (b != null) reload();
+                }).show();
     }
 
     private class Adapter extends RecyclerView.Adapter<Adapter.Holder> {
@@ -151,21 +166,7 @@ public class QuickCardsFragment extends Fragment {
             h.v.tvCategory.setTextColor(fg);
             h.v.card.setOnClickListener(v -> BigTextDialog.show(requireContext(), q.emoji, q.text, col[0], col[1]));
             h.v.card.setOnLongClickListener(v -> {
-                new MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(q.text)
-                        .setItems(new String[]{"Sửa", "Xóa"}, (d, which) -> {
-                            if (which == 0) showCardDialog(q);
-                            else new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_SB_Dialog_Danger)
-                                    .setTitle("Xóa thẻ này?")
-                                    .setMessage(q.isDefault ? "Có thể khôi phục lại bằng nút ↻ ở đầu trang." : q.text)
-                                    .setNegativeButton("Hủy", null)
-                                    .setPositiveButton("Xóa", (d2, w) -> {
-                                        db.deleteCard(q.id);
-                                        reload();
-                                    })
-                                    .show();
-                        })
-                        .show();
+                showCardDialog(q);
                 return true;
             });
         }
