@@ -124,7 +124,7 @@ Kết quả đánh giá trên người ký không có trong tập huấn luyện
 
 Với ký hiệu tự dạy, ứng dụng lưu embedding của 5 lần ra dấu và so khớp theo độ tương đồng, nên không cần huấn luyện lại.
 
-Đánh vần dùng bộ phân loại riêng, so khớp chuỗi chuyển động với mẫu 29 chữ cái bằng DTW. Mẫu được đóng gói trong `fingerspelling_model.bin`. Chỉ số Top-1 và Top-3 ở trên áp dụng cho mô hình từ/cụm từ.
+Đánh vần dùng bộ phân loại riêng: ba mạng Conv1D nhỏ kết hợp so khớp DTW với mẫu 29 chữ cái, đóng gói trong `fingerspelling_model.bin`. Trên 146 đoạn chữ của 6 người ký bị giấu khỏi huấn luyện: Top-1 82%, Top-3 95% (đoạn đã cắt sẵn, chưa đo trên camera điện thoại). Cách huấn luyện: `tools/fingerspelling/SOURCE.txt`.
 
 ## 6. Công nghệ và công cụ sử dụng
 

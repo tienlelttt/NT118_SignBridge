@@ -23,6 +23,20 @@ public class FingerspellingSegmenterTest {
         assertNull(segmenter.feed(frame(false), 1800));
         assertNotNull(segmenter.feed(frame(false), 2200));
     }
+    /** Điện thoại đặt xa: tay hạ xuống vẫn thấy trong khung. */
+    @Test public void loweringTheHandInsideTheFrameEndsTheLetter() {
+        FingerspellingSegmenter segmenter = new FingerspellingSegmenter();
+        int completed = 0;
+        for (int t = 0; t < 6000; t += 100) {
+            float[][] row = frame(true);
+            if (t % 2000 >= 1000) for (int p = 21; p < 42; p++) row[p][1] += .3f; // 1 giây ra chữ, 1 giây để tay thấp
+            List<float[][]> letter = segmenter.feed(row, t);
+            if (letter == null) continue;
+            completed++;
+            for (float[][] hand : letter) assertEquals("chỉ giữ khung đang ra chữ", .3f, hand[0][1], 1e-6f);
+        }
+        assertEquals(3, completed);
+    }
     @Test public void longHoldDoesNotKeepTypingTheSameLetter() {
         FingerspellingSegmenter segmenter = new FingerspellingSegmenter();
         int completed = 0;

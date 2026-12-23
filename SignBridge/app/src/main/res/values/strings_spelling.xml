@@ -9,7 +9,7 @@
     <string name="spelling_word">Thêm từ</string>
     <string name="spelling_guide">Mẫu</string>
     <string name="spelling_choose_guide">Mẫu 29 chữ cái VSL</string>
-    <string name="spelling_guide_source">Quỹ đạo bàn tay từ video QIPEDC. Xem trọn động tác; chữ có dấu mũ hoặc râu có thể gồm nhiều bước. Dùng một bàn tay ra dấu.</string>
+    <string name="spelling_guide_source">Bảng chữ cái Việt Nam (VSL), khác bảng Mỹ (ASL) ở các chữ T, M, N, S, H, P, X. Quỹ đạo bàn tay từ video QIPEDC. Xem trọn động tác; chữ có dấu mũ hoặc râu có thể gồm nhiều bước. Dùng một bàn tay ra dấu.</string>
     <string name="spelling_ready">Ra dấu một chữ rồi hạ tay</string>
     <string name="spelling_recording">Đang ghi chữ… hạ tay khi xong</string>
     <string name="spelling_reading">Đang nhận dạng chữ…</string>

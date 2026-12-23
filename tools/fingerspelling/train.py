@@ -1,61 +1,49 @@
-"""Build a 29-letter VSL temporal template model from the QIPEDC alphabet clips.
+"""Huấn luyện bộ nhận 29 chữ cái ngón tay VSL: mẫu DTW + 3 mạng Conv1D nhỏ, xuất fingerspelling_model.bin cho app.
 
-Input: alphabet_manifest.json (LABEL, VIDEO) and the corresponding MP4 files.
-Use the same hand_landmarker.task as Android. No videos are packaged in the app.
-python train.py --data <directory> --assets SignBridge/app/src/main/assets --output <directory>
+segments.csv: đoạn khung (trong .npy của extract_landmarks.py, stride 2) mà người ký ra đúng một chữ; trống = cả clip.
+python -X utf8 train.py --lm <thư mục .npy> --eval 12 --report 12.json   # giấu hẳn người ký 12 rồi đo trên họ
+python -X utf8 train.py --lm <thư mục .npy> --export <repo>/SignBridge/app/src
 """
 import argparse
+import csv
 import json
+import os
 import struct
 from pathlib import Path
 
-import cv2
-import mediapipe as mp
 import numpy as np
-from mediapipe.tasks.python import BaseOptions, vision
 
 ALPHABET = "aăâbcdđeêghiklmnoôơpqrstuưvxy"
 T, FEATURES = 16, 69
+# Hằng số khớp FingerspellingClassifier.java
+AUTO, REJECT, DTW_WEIGHT = .7, .35, 20.
 
 
-def primary(hands, aspect):
-    if not hands:
-        return None
-    def rank(hand):
-        a = np.array([[p.x * aspect, p.y, p.z * aspect] for p in hand], np.float32)
-        return np.linalg.norm(a[9, :2] - a[0, :2]) * max(.1, 1.5 - a[0, 1])
-    hand = max(hands, key=rank)
-    return np.array([[p.x * aspect, p.y, p.z * aspect] for p in hand], np.float32)
+def primary(row):
+    """Như FingerspellingFeatures.primary: bàn tay to và cao nhất trong khung."""
+    best, best_rank = None, 1e-5
+    for start in (0, 21):
+        h = row[start:start + 21]
+        if np.isnan(h).any():
+            continue
+        rank = np.linalg.norm(h[9, :2] - h[0, :2]) * max(.1, 1.5 - h[0, 1])
+        if rank >= best_rank:
+            best, best_rank = h, rank
+    return best
 
 
-def extract(path, model_path):
-    options = vision.HandLandmarkerOptions(base_options=BaseOptions(model_asset_path=str(model_path)),
-            running_mode=vision.RunningMode.VIDEO, num_hands=2,
-            min_hand_detection_confidence=.5, min_hand_presence_confidence=.5, min_tracking_confidence=.5)
-    frames = []
-    cap = cv2.VideoCapture(str(path))
-    fps = cap.get(cv2.CAP_PROP_FPS) or 24
-    with vision.HandLandmarker.create_from_options(options) as model:
-        index = 0
-        while True:
-            ok, bgr = cap.read()
-            if not ok:
-                break
-            if index % 2 == 0:
-                h, w = bgr.shape[:2]
-                if max(w, h) > 640:
-                    bgr = cv2.resize(bgr, (int(w * 640 / max(w, h)), int(h * 640 / max(w, h))))
-                rgb = np.ascontiguousarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
-                result = model.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb),
-                                                int(index * 1000 / fps))
-                p = primary(result.hand_landmarks, rgb.shape[1] / rgb.shape[0])
-                if p is not None:
-                    frames.append(p)
-            index += 1
-    cap.release()
-    if len(frames) < 3:
-        raise ValueError(f"Too few detected frames: {path} ({len(frames)})")
-    return np.stack(frames)
+def load(folder):
+    out = []
+    with open(Path(__file__).with_name('segments.csv'), encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            a = np.load(Path(folder) / f"{r['ID_video']}.npy").astype(np.float32)
+            if r['start']:
+                a = a[int(r['start']):int(r['end']) + 1]
+            hands = [h for h in map(primary, a) if h is not None]
+            if len(hands) < 2:
+                raise ValueError(f"Quá ít khung có tay: {r}")
+            out.append((r['label'], r['signer'], np.stack(hands)))
+    return out
 
 
 def describe(raw):
@@ -81,6 +69,12 @@ def describe(raw):
     return np.concatenate([local.reshape(T, 63), motion, velocity], axis=1).astype(np.float32)
 
 
+def mirror(x):
+    x = x.copy()
+    x[..., ::3] *= -1
+    return x
+
+
 def dtw(a, b):
     cost = np.abs(a[:, None] - b[None]).mean(-1)
     d = np.full((T + 1, T + 1), np.inf, np.float32)
@@ -91,67 +85,141 @@ def dtw(a, b):
     return float(d[-1, -1] / T)
 
 
-def distance(a, b):
-    flip = a.copy()
-    flip[:, ::3] *= -1
-    return min(dtw(a, b), dtw(flip, b))
+def rotation(rng):
+    a, b, c = np.deg2rad([rng.normal(0, 12), rng.normal(0, 15), rng.normal(0, 10)])
+    x = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+    y = np.array([[np.cos(b), 0, np.sin(b)], [0, 1, 0], [-np.sin(b), 0, np.cos(b)]])
+    z = np.array([[np.cos(c), -np.sin(c), 0], [np.sin(c), np.cos(c), 0], [0, 0, 1]])
+    return (x @ y @ z).astype(np.float32)
+
+
+def augment(q, rng, pool):
+    """Góc máy, tỉ lệ, tốc độ, nhiễu, tay trái/phải và động tác giơ/hạ tay của người dùng thật."""
+    n = len(q)
+    q = q[rng.integers(0, n // 6 + 1):n - rng.integers(0, n // 6 + 1)]
+    m = int(rng.integers(6, 45))
+    t = np.linspace(0, 1, m) ** np.exp(rng.normal(0, .25)) * (len(q) - 1)
+    a = t.astype(int)
+    b, f = np.minimum(a + 1, len(q) - 1), (t - a)[:, None, None]
+    q = q[a] * (1 - f) + q[b] * f
+    palm = np.linalg.norm(q[:, 9] - q[:, 0], axis=1).mean() + 1e-6
+    w = q[:, :1].copy()
+    local, wrist = (q - w) / palm, (w - w.mean(0)) / palm
+    stretch = np.array([rng.uniform(.88, 1.12), 1, rng.uniform(.5, 1.4)], np.float32)
+    local = (local * stretch) @ rotation(rng).T
+    local = local + rng.normal(0, .025, (1, 21, 3)) + rng.normal(0, .012, local.shape)
+    wrist = wrist * rng.uniform(.6, 1.3)
+    if rng.random() < .6:
+        for first in (True, False):
+            if rng.random() < .25:
+                continue
+            k = int(rng.integers(1, max(2, m // 4) + 1))
+            o = pool[rng.integers(len(pool))]
+            o = o[rng.integers(len(o))]
+            o = (o - o[:1]) / (np.linalg.norm(o[9] - o[0]) + 1e-6)
+            g = np.linspace(0, 1, k + 1)[:-1, None, None]
+            end = 0 if first else -1
+            hand = o * (1 - g) + local[end] * g
+            move = wrist[end] + np.array([rng.normal(0, .5), rng.uniform(.2, 2.5), 0]) * (1 - g)
+            if first:
+                local, wrist = np.concatenate([hand, local]), np.concatenate([move, wrist])
+            else:
+                local, wrist = np.concatenate([local, hand[::-1]]), np.concatenate([wrist, move[::-1]])
+    out = (local + wrist).astype(np.float32) * .15
+    if rng.random() < .5:
+        out[..., 0] *= -1
+    return describe(out)
+
+
+def train(samples, seed, per_letter=480, epochs=24):
+    import tensorflow as tf
+    layers = tf.keras.layers
+    rng = np.random.default_rng(seed)
+    tf.keras.utils.set_random_seed(seed)
+    pool = [q for *_, q in samples]
+    xs, ys = [], []
+    for i, letter in enumerate(ALPHABET):
+        clips = [q for label, _, q in samples if label == letter]
+        for k in range(per_letter):
+            xs.append(augment(clips[k % len(clips)], rng, pool))
+            ys.append(i)
+    x, y = np.stack(xs), np.eye(29, dtype=np.float32)[ys]
+    h = inp = layers.Input((T, FEATURES))
+    h = layers.GaussianNoise(.02)(h)
+    h = layers.Dropout(.25)(layers.Dense(96, activation='relu')(h))
+    h = layers.Dropout(.25)(layers.Conv1D(96, 3, padding='same', activation='relu')(h))
+    h = layers.Conv1D(96, 3, padding='same', activation='relu')(h)
+    h = layers.Concatenate()([layers.GlobalAveragePooling1D()(h), layers.GlobalMaxPooling1D()(h)])
+    model = tf.keras.Model(inp, layers.Dense(29)(layers.Dropout(.4)(h)))
+    rate = tf.keras.optimizers.schedules.CosineDecay(2e-3, epochs * len(x) // 64)
+    model.compile(tf.keras.optimizers.Adam(rate),
+                  tf.keras.losses.CategoricalCrossentropy(from_logits=True, label_smoothing=.1))
+    model.fit(x, y, batch_size=64, epochs=epochs, verbose=0)
+    return model
+
+
+def probabilities(models, x):
+    def soft(z):
+        z = np.exp(z - z.max(-1, keepdims=True))
+        return z / z.sum(-1, keepdims=True)
+    return np.mean([soft(m(v).numpy()) for m in models for v in (x, mirror(x))], axis=0)
+
+
+def fuse(p, templates, x):
+    """Xác suất cuối (chưa có mẫu cá nhân), như FingerspellingClassifier.classify."""
+    out = []
+    for prob, f in zip(p, x):
+        d = np.full(29, np.inf)
+        for label, t in templates:
+            k = ALPHABET.index(label)
+            d[k] = min(d[k], dtw(f, t), dtw(mirror(f), t))
+        s = np.log(prob + 1e-4) - DTW_WEIGHT * d
+        s = np.exp(s - s.max())
+        out.append(s / s.sum())
+    return np.stack(out)
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--data', type=Path, required=True)
-    p.add_argument('--assets', type=Path, required=True)
-    p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--lm', required=True)
+    p.add_argument('--eval', help='người ký bị giấu khỏi huấn luyện')
+    p.add_argument('--report', type=Path)
+    p.add_argument('--export', type=Path, help='thư mục app/src')
     args = p.parse_args()
-    args.output.mkdir(parents=True, exist_ok=True)
-    rows = json.loads((args.data / 'alphabet_manifest.json').read_text(encoding='utf-8'))
-    if set(r['LABEL'] for r in rows) != set(ALPHABET):
-        raise ValueError('Dataset must cover exactly 29 Vietnamese letters')
-    sequences, descriptors = [], []
-    for i, row in enumerate(rows):
-        cache = args.data / (Path(row['VIDEO']).stem + '.npy')
-        if cache.exists():
-            raw = np.load(cache)
-        else:
-            raw = extract(args.data / 'videos' / row['VIDEO'], args.assets / 'hand_landmarker.task')
-            np.save(cache, raw)
-        sequences.append(raw)
-        descriptors.append(describe(raw))
-        print(f"{i + 1}/{len(rows)} {row['LABEL']} {row['VIDEO']}: {len(raw)} frames", flush=True)
-
-    # Leave one VIDEO out only where another clip of the same letter remains.
-    # Single-clip letters have no independent-signer evaluation here.
-    validation = []
-    for i, row in enumerate(rows):
-        if sum(r['LABEL'] == row['LABEL'] for r in rows) < 2:
-            continue
-        best = {}
-        for j, other in enumerate(rows):
-            if i == j:
-                continue
-            v = distance(descriptors[i], descriptors[j])
-            best[other['LABEL']] = min(best.get(other['LABEL'], float('inf')), v)
-        ranked = sorted(best, key=best.get)
-        validation.append({'video': row['VIDEO'], 'label': row['LABEL'], 'predicted': ranked[0],
-                           'distance': best[ranked[0]], 'top3': ranked[:3]})
-    report = {'clips': len(rows), 'letters': len(ALPHABET), 'frames': T, 'features': FEATURES,
-              'protocol': 'leave-one-video-out for letters with >=2 clips; not a 29-letter signer-independent score',
-              'validation': validation,
-              'correct': sum(r['label'] == r['predicted'] for r in validation), 'tested': len(validation),
-              'single_clip_letters': [c for c in ALPHABET if sum(r['LABEL'] == c for r in rows) == 1]}
-    (args.output / 'evaluation.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
-    blob = bytearray(b'FS29') + struct.pack('>iiiii', 1, 29, len(rows), T, FEATURES)
-    # Distances are feature distances, not calibrated probabilities.
-    blob += struct.pack('>fff', .13, .035, .35)
-    for row, features in zip(rows, descriptors):
-        name = row['LABEL'].encode('utf-8')
-        blob += struct.pack('>i', len(name)) + name + features.astype('>f4').tobytes()
-    (args.output / 'fingerspelling_model.bin').write_bytes(blob)
-    fixtures = [{'label': rows[i]['LABEL'], 'raw': sequences[i].round(6).tolist(),
-                 'expected': descriptors[i].round(6).tolist()} for i in [0, 1, 3, 8]]
-    (args.output / 'preprocess_fixture.json').write_text(json.dumps(fixtures, ensure_ascii=False), encoding='utf-8')
-    print(json.dumps({k: v for k, v in report.items() if k != 'validation'}, ensure_ascii=False), flush=True)
+    samples = load(args.lm)
+    kept = [s for s in samples if s[1] != args.eval]
+    if {s[0] for s in kept} != set(ALPHABET):
+        raise ValueError('Dữ liệu train phải đủ 29 chữ')
+    models = [train(kept, seed) for seed in range(3)]
+    templates = [(label, describe(q)) for label, _, q in kept]
+    if args.eval:
+        test = [s for s in samples if s[1] == args.eval]
+        x = np.stack([describe(q) for *_, q in test])
+        q = fuse(probabilities(models, x), templates, x)
+        rows = [{'label': s[0], 'top3': [ALPHABET[k] for k in (-r).argsort()[:3]], 'p': round(float(r.max()), 3)}
+                for s, r in zip(test, q)]
+        args.report.write_text(json.dumps({'signer': args.eval, 'rows': rows}, ensure_ascii=False), encoding='utf-8')
+        print(args.eval, len(rows), sum(r['label'] == r['top3'][0] for r in rows), sum(r['label'] in r['top3'] for r in rows))
+        return
+    blob = bytearray(b'FS29') + struct.pack('>iiiii', 2, 29, len(templates), T, FEATURES)
+    blob += struct.pack('>fff', AUTO, REJECT, DTW_WEIGHT)
+    for label, f in templates:
+        name = label.encode('utf-8')
+        blob += struct.pack('>i', len(name)) + name + f.astype('>f4').tobytes()
+    blob += struct.pack('>i', len(models))
+    for m in models:
+        for w in m.get_weights():  # dense, conv, conv, dense: ma trận rồi bias, theo thứ tự C của Keras
+            blob += w.astype('>f4').tobytes()
+    (args.export / 'main/assets/fingerspelling_model.bin').write_bytes(blob)
+    cases = [s for s in samples if s[1] == '12'][::9]
+    x = np.stack([describe(q.round(6)) for *_, q in cases])
+    fixture = [{'label': s[0], 'raw': s[2].round(6).tolist(), 'net': r.round(6).tolist()}
+               for s, r in zip(cases, probabilities(models, x))]
+    (args.export / 'test/resources/fingerspelling_net_fixture.json').write_text(
+        json.dumps(fixture, ensure_ascii=False), encoding='utf-8')
+    print('Đã xuất', len(blob), 'byte,', len(cases), 'ca kiểm thử')
 
 
 if __name__ == '__main__':
+    os.environ.setdefault('TF_CPP_MIN_LOG_LEVEL', '3')
     main()

@@ -1,41 +1,18 @@
-SignBridge Vietnamese fingerspelling model
+Nguồn: VieSign-10K (Cap Pham Dinh Thang, Zenodo 2026, 10.5281/zenodo.23610105, CC BY 4.0). Video gốc từ
+Từ điển Ngôn ngữ Ký hiệu QIPEDC và chương trình dạy ngôn ngữ ký hiệu trên truyền hình. App chỉ đóng gói toạ độ khớp tay.
 
-This is a separate, offline temporal nearest-template classifier. It does not
-replace the original whole-word VSL model or train on the user's webcam.
+segments.csv: 192 đoạn chữ (45 clip QIPEDC; 147 đoạn của 7 người ký khác, cắt tay từ clip dạy chữ và clip đánh vần
+tên Xuyên, Tiên, Sơn, Sự, Kha, Lễ, Văn, Trà, Anh, Bảo). start/end = chỉ số khung landmark (--stride 2), trống = cả clip.
 
-Source: QIPEDC VSL dictionary video clips, via Kaggle dataset
-https://qipedc.moet.gov.vn/slang2
-https://www.kaggle.com/datasets/aresusayhi/vsl-vietnamese-sign-languages
-Kaggle publisher: aresusayhi. Dataset version observed: 5, 2026-12-07.
-The publisher declares Apache License 2.0. See LICENSE-APACHE-2.0.txt.
-All 46 source filenames, labels, byte sizes and SHA-256 hashes are pinned in
-alphabet_manifest.json. The application packages only derived hand landmarks,
-not the source video/audio. Keep this attribution with the derived model.
+Chạy lại:
+  python -X utf8 SignBridge/ml/vsl/extract_landmarks.py <VieSign10K/video_raw> <lm> --ids tools/fingerspelling/segments.csv
+  python -X utf8 tools/fingerspelling/train.py --lm <lm> --eval 12 --report 12.json     (lặp với 13 14 50 51 52)
+  python -X utf8 tools/fingerspelling/train.py --lm <lm> --export SignBridge/app/src
 
-Reproduce in an isolated Python environment (Python 3.13 used):
-  pip install -r tools/fingerspelling/requirements.txt
-  python tools/fingerspelling/fetch.py --data ._submission/fingerspelling
-  python tools/fingerspelling/train.py --data ._submission/fingerspelling --assets SignBridge/app/src/main/assets --output ._submission/fingerspelling/model
-Copy fingerspelling_model.bin from the output into app/src/main/assets.
-Copy preprocess_fixture.json into app/src/test/resources/fingerspelling_preprocess_fixture.json.
-The same hand_landmarker.task used by Android must be provided to extraction.
-To regenerate the landmarks after changing extraction, use a fresh data directory
-or remove only the named per-video .npy caches in that directory.
+Độ chính xác, giấu hẳn từng người ký khỏi huấn luyện (146 đoạn chữ, 6 người ký):
+  mô hình cũ (46 clip QIPEDC, chỉ DTW): đúng ngay 27%, trong 3 gợi ý 48%
+  mô hình này:                          đúng ngay 82%, trong 3 gợi ý 95%; tự nhận 75% số lượt, đúng 92%
+Đoạn đã cắt sẵn, chưa phải camera điện thoại thật. Chữ còn yếu hoặc quá ít mẫu: k, r, d, đ, x, q, p, m.
 
-Evaluation:
-evaluation.json leaves out an entire source video, for letters having another
-video available. The clips include regional variants and may share a signer or
-even the same performance. This is NOT a signer-independent accuracy estimate
-and NOT evidence of webcam performance for all 29 letters. Letters with only one
-clip cannot be evaluated independently with this source. Reference fixture
-tests establish Python/Java parity and packaging, not real recognition accuracy.
-
-Distance thresholds are conservative heuristics, not calibrated probabilities.
-Low-confidence results require choosing a candidate; unknown gestures can be
-rejected. Complete one letter, then lower the hand out of frame. This boundary
-avoids emitting A while the signer is still performing the modifier for A-breve
-or A-circumflex. A held hand cannot repeatedly append the same letter.
-
-29 alphabet letters include A-breve/A-circumflex/D-stroke/E-circumflex/
-O-circumflex/O-horn/U-horn. The five Vietnamese tone marks are separate; select
-the vowel and tone in the Dấu control. The app does not guess tone placement.
+29 chữ gồm Ă/Â/Đ/Ê/Ô/Ơ/Ư; năm dấu thanh chọn riêng ở nút Dấu. Đây là bảng chữ cái Việt Nam, không phải ASL:
+T, M, N, S, H, P, X ra dấu khác bảng chữ cái Mỹ.
