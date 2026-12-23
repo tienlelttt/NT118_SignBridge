@@ -204,8 +204,8 @@ NT118_SignBrideLocal/
 ### 9.1. Clone repository
 
 ```powershell
-git clone https://github.com/tienlelttt/NT118_SignBrideLocal.git
-cd NT118_SignBrideLocal
+git clone https://github.com/tienlelttt/NT118_SignBridge.git
+cd NT118_SignBridge
 ```
 
 ### 9.2. Build và chạy ứng dụng
@@ -258,6 +258,7 @@ release cùng toàn bộ kiểm thử backend ở mỗi lần push.
 | Gradle báo lỗi phiên bản Java | Android Studio dùng JDK quá mới (ví dụ JDK 25) | Đặt Gradle JDK hoặc `JAVA_HOME` về JDK 17 hay 21 |
 | "Chưa thể đăng nhập" | Bản build không có cấu hình Firebase và Emulator chưa chạy | Chạy Firebase Emulator ([mục 9.3](#93-chạy-backend-trên-máy-tùy-chọn)) hoặc thêm `google-services.json` |
 | "Chưa tải gói nhận dạng tiếng Việt offline" | Mất mạng và máy chưa có gói giọng nói tiếng Việt | Bật mạng hoặc tải gói tiếng Việt trong cài đặt giọng nói của Android |
+| Firebase Emulator hoặc Gradle dừng với "Unable to establish loopback connection" | Tên tài khoản Windows có dấu cách nên thư mục TEMP bị rút gọn thành dạng `TENTK~1`, Java 21 không tạo được socket ở đó | Tạo thư mục có đường dẫn ngắn rồi đặt biến trong cùng cửa sổ PowerShell: `mkdir C:\gtmp -Force; $env:JAVA_TOOL_OPTIONS="-Djdk.net.unixdomain.tmpdir=C:/gtmp"` |
 | AI không phản hồi | Chưa bật hoặc chưa đồng ý dùng AI; gói Spark không chạy Cloud Functions | Bật trong Cài đặt; khi phát triển dùng Firebase Emulator |
 
 ## 12. Dữ liệu và ghi công
