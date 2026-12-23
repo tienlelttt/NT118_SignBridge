@@ -1,6 +1,8 @@
 # MediaPipe Tasks dùng JNI + protobuf lite: giữ nguyên tên lớp để thư viện native tìm được
 -keep class com.google.mediapipe.** { *; }
 -dontwarn com.google.mediapipe.**
+# Flogger (bộ ghi log của MediaPipe) dò tên lớp trên ngăn xếp: bị đổi tên là MediaPipe không khởi động được ở bản release
+-keep class com.google.common.flogger.** { *; }
 -keep class com.google.protobuf.** { *; }
 -dontwarn com.google.protobuf.**
 # LiteRT / TensorFlow Lite (JNI)
