@@ -44,7 +44,8 @@ public class SpeechInput {
         this.context = c.getApplicationContext();
         recognizer = SpeechRecognizer.isRecognitionAvailable(c) ? SpeechRecognizer.createSpeechRecognizer(c) : null;
         if (recognizer != null) recognizer.setRecognitionListener(new RecognitionListener() {
-            @Override public void onReadyForSpeech(Bundle params) { setListening(true); }
+            // start() đã bật trạng thái nghe. Tín hiệu này có thể tới SAU onError (mất mạng, thiếu gói offline): tin nó là treo ở "Đang nghe"
+            @Override public void onReadyForSpeech(Bundle params) {}
             @Override public void onBeginningOfSpeech() {}
             @Override public void onRmsChanged(float rmsdB) { listener.onLevel(rmsdB); }
             @Override public void onBufferReceived(byte[] buffer) {}

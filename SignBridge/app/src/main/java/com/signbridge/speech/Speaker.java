@@ -36,13 +36,12 @@ public class Speaker {
     }
 
     private void onInit(int status) {
-        if (status != TextToSpeech.SUCCESS) {
-            state = State.NO_ENGINE;
-            return;
+        if (status != TextToSpeech.SUCCESS) state = State.NO_ENGINE;
+        else {
+            int r = tts.setLanguage(new Locale("vi", "VN"));
+            state = r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED
+                    ? State.NO_VIETNAMESE : State.READY;
         }
-        int r = tts.setLanguage(new Locale("vi", "VN"));
-        state = r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED
-                ? State.NO_VIETNAMESE : State.READY;
         if (pending != null) {
             String p = pending;
             pending = null;
@@ -78,11 +77,13 @@ public class Speaker {
         }
     }
 
+    /** Kể cả câu đang chờ bộ đọc khởi động, để micro không bật lên thu lại chính giọng đọc. */
     public boolean isSpeaking() {
-        return state == State.READY && tts.isSpeaking();
+        return pending != null || state == State.READY && tts.isSpeaking();
     }
 
     public void stop() {
+        pending = null;
         if (state == State.READY) tts.stop();
     }
 

@@ -81,6 +81,7 @@ import java.util.Map;
  * Hội thoại đang diễn ra được lưu nháp trên máy; lưu vào Nhật ký cần đăng nhập.
  */
 public class TranslateFragment extends Fragment implements SignSession.Listener, SpeechInput.Listener {
+    private static final String MIC_ON = "Đang nghe… nói tiếng Việt, chạm micro để dừng", MIC_OFF = "Nhấn micro và nói tiếng Việt";
     private static final long AUTO_FINALIZE_MS = 3500;
     /**
      * Tự nhận từ khi mô hình chắc chắn: xác suất ≥ AUTO_ACCEPT và hơn ứng viên thứ hai ≥ AUTO_MARGIN.
@@ -110,8 +111,9 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     /** Phụ đề liên tục tạm dừng trong lúc đọc to (micro không thu lại giọng đọc), đọc xong thì nghe tiếp. */
     private final Runnable resumeCaptions = new Runnable() {
         @Override public void run() {
-            if (b == null || !captioning || speech.isListening()) return;
-            if (Speaker.get(requireContext()).isSpeaking()) handler.postDelayed(this, 300);
+            if (b == null || !captioning) return;
+            // Bộ nhận dạng trực tuyến có thể trả câu cuối muộn hơn nửa giây: chờ tiếp, bỏ qua là micro tắt hẳn mà nút vẫn báo đang nghe
+            if (speech.isListening() || Speaker.get(requireContext()).isSpeaking()) handler.postDelayed(this, 300);
             else speech.start();
         }
     };
@@ -175,7 +177,11 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         b.btnNew.setOnClickListener(v -> newConversation());
         b.chipAi.setOnClickListener(v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
         b.fabMic.setOnClickListener(v -> toggleMic());
-        b.btnReplay.setOnClickListener(v -> Speaker.get(requireContext()).speak(b.tvForHearing.getText().toString()));
+        b.btnReplay.setOnClickListener(v -> {
+            CharSequence said = b.tvForHearing.getText();
+            if (TextUtils.equals(said, getText(R.string.translate_hearing_hint))) toast("Chưa có câu nào để đọc lại");
+            else Speaker.get(requireContext()).speak(said.toString());
+        });
         b.btnTypeHearing.setOnClickListener(v -> Dialogs.input(requireContext(), "Người nghe gõ chữ",
                 "Câu muốn nói với người khiếm thính", "", 300, text -> onHearingText(text, true)));
         b.btnTypeDeaf.setOnClickListener(v -> Dialogs.input(requireContext(), "Gõ chữ để đọc to",
@@ -709,8 +715,9 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
 
                 private void finish(String sentence) {
                     composing = false;
+                    if (b == null) return; // đã sang tab khác: giữ nguyên các từ để ghép lại khi quay về
                     for (SignEntry e : sent) words.remove(e);
-                    if (b != null) b.btnDone.setText("Ghép câu & đọc to");
+                    b.btnDone.setText("Ghép câu & đọc to");
                     deliverSentence(sentence);
                 }
             });
@@ -779,8 +786,9 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         if (b == null) return;
         b.fabMic.setIconResource(listening || captioning ? R.drawable.ic_stop : R.drawable.ic_mic);
         b.fabMic.setContentDescription(listening || captioning ? "Dừng nghe" : "Nói");
-        if (listening) b.tvSpeechStatus.setText("Đang nghe… nói tiếng Việt, chạm micro để dừng");
+        if (listening) b.tvSpeechStatus.setText(MIC_ON);
         else {
+            if (!captioning && TextUtils.equals(b.tvSpeechStatus.getText(), MIC_ON)) b.tvSpeechStatus.setText(MIC_OFF);
             b.fabMic.setScaleX(1f);
             b.fabMic.setScaleY(1f);
         }
@@ -990,7 +998,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         if (b == null) return;
         b.tvForHearing.setText(R.string.translate_hearing_hint);
         b.tvForDeaf.setVisibility(View.GONE);
-        b.tvSpeechStatus.setText("Nhấn micro và nói tiếng Việt");
+        b.tvSpeechStatus.setText(MIC_OFF);
         renderWords();
     }
 
