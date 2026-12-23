@@ -97,241 +97,261 @@
             android:text="@string/spelling_letters_mode" />
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
-    <!-- NỬA TRÊN: dành cho người nghe (xoay 180° ở chế độ chia đôi) -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardHearing"
+    <!-- Hai thẻ chia nhau phần còn trống; màn thấp thì giữ chiều cao tối thiểu và cuộn được (TranslateFragment.fitCards) -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/cardsScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="10dp"
-        android:layout_marginEnd="12dp"
-        android:layout_weight="0.85"
-        app:cardCornerRadius="24dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/bg_hero"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="PHÍA NGƯỜI NGHE"
-                android:textAppearance="@style/TextAppearance.SB.Overline"
-                android:textColor="@color/white" />
-
-            <ScrollView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1">
-
-                <TextView
-                    android:id="@+id/tvForHearing"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="8dp"
-                    android:text="@string/translate_hearing_hint"
-                    android:textColor="@color/white"
-                    android:textSize="28sp"
-                    android:textStyle="bold" />
-            </ScrollView>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:id="@+id/tvSpeechStatus"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:maxLines="3"
-                    android:text="Nhấn micro và nói tiếng Việt"
-                    android:textColor="@color/white"
-                    android:textSize="15sp" />
-
-                <Button
-                    android:id="@+id/btnTypeHearing"
-                    style="@style/Widget.SB.IconButton.OnHero"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="4dp"
-                    android:contentDescription="Gõ chữ thay vì nói"
-                    app:icon="@drawable/ic_edit" />
-
-                <Button
-                    android:id="@+id/btnReplay"
-                    style="@style/Widget.SB.IconButton.OnHero"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:contentDescription="Đọc lại"
-                    app:icon="@drawable/ic_volume" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/fabMic"
-                    style="?attr/materialIconButtonFilledStyle"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:contentDescription="Nói"
-                    app:backgroundTint="@color/white"
-                    app:icon="@drawable/ic_mic"
-                    app:iconSize="30dp"
-                    app:iconTint="@color/on_hero_button" />
-            </LinearLayout>
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <!-- NỬA DƯỚI: dành cho người khiếm thính -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardCamera"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="10dp"
-        android:layout_marginEnd="12dp"
-        android:layout_weight="1"
-        app:cardBackgroundColor="@color/camera_bg"
-        app:cardCornerRadius="24dp">
+        android:layout_weight="1">
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
-
-            <androidx.camera.view.PreviewView
-                android:id="@+id/previewView"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-
-            <com.signbridge.widget.HandOverlayView
-                android:id="@+id/overlay"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-
-            <!-- Thay cho khung đen khi chưa được cấp quyền camera -->
-            <FrameLayout
-                android:id="@+id/cameraOff"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="?attr/colorSurfaceContainerHigh"
-                android:visibility="gone">
-
-                <include
-                    android:id="@+id/cameraState"
-                    layout="@layout/view_state"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center" />
-            </FrameLayout>
+            android:layout_height="wrap_content">
 
             <LinearLayout
-                android:id="@+id/detectBadge"
-                android:layout_width="wrap_content"
+                android:id="@+id/cardsColumn"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="top|start"
-                android:layout_margin="10dp"
-                android:background="@drawable/bg_scrim_pill"
-                android:gravity="center_vertical"
-                android:paddingStart="8dp"
-                android:paddingTop="6dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="6dp">
+                android:orientation="vertical">
 
-                <com.google.android.material.progressindicator.CircularProgressIndicator
-                    android:id="@+id/stability"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:max="100"
-                    app:indicatorColor="?attr/colorTertiary"
-                    app:indicatorSize="22dp"
-                    app:trackColor="#40FFFFFF"
-                    app:trackThickness="3dp" />
-
-                <TextView
-                    android:id="@+id/tvDetect"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="Đưa tay vào khung hình"
-                    android:textColor="@color/white"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <Button
-                android:id="@+id/btnFlip"
-                style="?attr/materialIconButtonFilledTonalStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom|end"
-                android:layout_margin="6dp"
-                android:contentDescription="Đổi camera"
-                app:backgroundTint="@color/camera_button"
-                app:icon="@drawable/ic_flip_camera"
-                app:iconTint="@color/white" />
-
-            <!-- Hình động ký hiệu cho lời người nghe -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardAnim"
-                android:layout_width="132dp"
-                android:layout_height="168dp"
-                android:layout_gravity="top|end"
-                android:layout_margin="8dp"
-                android:visibility="gone"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
-                tools:visibility="visible">
-
-                <LinearLayout
+                <!-- NỬA TRÊN: dành cho người nghe (xoay 180° ở chế độ chia đôi) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardHearing"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical">
+                    android:layout_height="0dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="0.85"
+                    app:cardCornerRadius="24dp">
 
-                    <com.signbridge.widget.SignAnimationView
-                        android:id="@+id/signAnim"
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1" />
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_hero"
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-                    <TextView
-                        android:id="@+id/tvAnimWord"
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="PHÍA NGƯỜI NGHE"
+                            android:textAppearance="@style/TextAppearance.SB.Overline"
+                            android:textColor="@color/white" />
+
+                        <androidx.core.widget.NestedScrollView
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1">
+
+                            <TextView
+                                android:id="@+id/tvForHearing"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:paddingTop="8dp"
+                                android:text="@string/translate_hearing_hint"
+                                android:textColor="@color/white"
+                                android:textSize="28sp"
+                                android:textStyle="bold" />
+                        </androidx.core.widget.NestedScrollView>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical">
+
+                            <TextView
+                                android:id="@+id/tvSpeechStatus"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:maxLines="3"
+                                android:text="Nhấn micro và nói tiếng Việt"
+                                android:textColor="@color/white"
+                                android:textSize="15sp" />
+
+                            <Button
+                                android:id="@+id/btnTypeHearing"
+                                style="@style/Widget.SB.IconButton.OnHero"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="4dp"
+                                android:contentDescription="Gõ chữ thay vì nói"
+                                app:icon="@drawable/ic_edit" />
+
+                            <Button
+                                android:id="@+id/btnReplay"
+                                style="@style/Widget.SB.IconButton.OnHero"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="8dp"
+                                android:contentDescription="Đọc lại"
+                                app:icon="@drawable/ic_volume" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/fabMic"
+                                style="?attr/materialIconButtonFilledStyle"
+                                android:layout_width="64dp"
+                                android:layout_height="64dp"
+                                android:contentDescription="Nói"
+                                app:backgroundTint="@color/white"
+                                app:icon="@drawable/ic_mic"
+                                app:iconSize="30dp"
+                                app:iconTint="@color/on_hero_button" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- NỬA DƯỚI: dành cho người khiếm thính -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardCamera"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="1"
+                    app:cardBackgroundColor="@color/camera_bg"
+                    app:cardCornerRadius="24dp">
+
+                    <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="?attr/colorSecondaryContainer"
-                        android:ellipsize="end"
-                        android:gravity="center"
-                        android:maxLines="1"
-                        android:padding="4dp"
-                        android:textColor="?attr/colorOnSecondaryContainer"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                        android:layout_height="match_parent">
 
-            <!-- Phụ đề lời người nghe cho người khiếm thính -->
-            <TextView
-                android:id="@+id/tvForDeaf"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom|start"
-                android:layout_marginStart="10dp"
-                android:layout_marginEnd="60dp"
-                android:layout_marginBottom="10dp"
-                android:background="@drawable/bg_subtitle"
-                android:paddingStart="12dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="8dp"
-                android:textColor="@color/white"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:visibility="gone"
-                tools:text="Bạn đau ở đâu?"
-                tools:visibility="visible" />
+                        <androidx.camera.view.PreviewView
+                            android:id="@+id/previewView"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+
+                        <com.signbridge.widget.HandOverlayView
+                            android:id="@+id/overlay"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+
+                        <!-- Thay cho khung đen khi chưa được cấp quyền camera -->
+                        <FrameLayout
+                            android:id="@+id/cameraOff"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="?attr/colorSurfaceContainerHigh"
+                            android:visibility="gone">
+
+                            <include
+                                android:id="@+id/cameraState"
+                                layout="@layout/view_state"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:id="@+id/detectBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="top|start"
+                            android:layout_margin="10dp"
+                            android:background="@drawable/bg_scrim_pill"
+                            android:gravity="center_vertical"
+                            android:paddingStart="8dp"
+                            android:paddingTop="6dp"
+                            android:paddingEnd="12dp"
+                            android:paddingBottom="6dp">
+
+                            <com.google.android.material.progressindicator.CircularProgressIndicator
+                                android:id="@+id/stability"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:max="100"
+                                app:indicatorColor="?attr/colorTertiary"
+                                app:indicatorSize="22dp"
+                                app:trackColor="#40FFFFFF"
+                                app:trackThickness="3dp" />
+
+                            <TextView
+                                android:id="@+id/tvDetect"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:text="Đưa tay vào khung hình"
+                                android:textColor="@color/white"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <Button
+                            android:id="@+id/btnFlip"
+                            style="?attr/materialIconButtonFilledTonalStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom|end"
+                            android:layout_margin="6dp"
+                            android:contentDescription="Đổi camera"
+                            app:backgroundTint="@color/camera_button"
+                            app:icon="@drawable/ic_flip_camera"
+                            app:iconTint="@color/white" />
+
+                        <!-- Hình động ký hiệu cho lời người nghe -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardAnim"
+                            android:layout_width="132dp"
+                            android:layout_height="168dp"
+                            android:layout_gravity="top|end"
+                            android:layout_margin="8dp"
+                            android:visibility="gone"
+                            app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
+                            tools:visibility="visible">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:orientation="vertical">
+
+                                <com.signbridge.widget.SignAnimationView
+                                    android:id="@+id/signAnim"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="0dp"
+                                    android:layout_weight="1" />
+
+                                <TextView
+                                    android:id="@+id/tvAnimWord"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:background="?attr/colorSecondaryContainer"
+                                    android:ellipsize="end"
+                                    android:gravity="center"
+                                    android:maxLines="1"
+                                    android:padding="4dp"
+                                    android:textColor="?attr/colorOnSecondaryContainer"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- Phụ đề lời người nghe cho người khiếm thính -->
+                        <TextView
+                            android:id="@+id/tvForDeaf"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom|start"
+                            android:layout_marginStart="10dp"
+                            android:layout_marginEnd="60dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="@drawable/bg_subtitle"
+                            android:paddingStart="12dp"
+                            android:paddingTop="8dp"
+                            android:paddingEnd="12dp"
+                            android:paddingBottom="8dp"
+                            android:textColor="@color/white"
+                            android:textSize="20sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"
+                            tools:text="Bạn đau ở đâu?"
+                            tools:visibility="visible" />
+                    </FrameLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
         </FrameLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </androidx.core.widget.NestedScrollView>
 
     <!-- Thanh từ đã nhận diện + gợi ý + thao tác -->
     <LinearLayout
@@ -349,13 +369,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:visibility="gone">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/spelling_instruction"
-                android:textSize="12sp"
-                android:textColor="?attr/colorOnSurfaceVariant" />
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.SB.TextField"

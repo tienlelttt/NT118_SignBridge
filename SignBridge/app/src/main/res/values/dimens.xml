@@ -3,4 +3,5 @@
     <dimen name="nav_height">68dp</dimen>
     <!-- Khoảng hở phía trên và dưới thanh tab nổi -->
     <dimen name="nav_gap">8dp</dimen>
+    <dimen name="translate_cards_min">480dp</dimen>
 </resources>

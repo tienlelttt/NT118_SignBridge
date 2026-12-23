@@ -4,7 +4,6 @@
     <string name="word_sign_unknown">Chưa nhận ra. Nếu bạn ra dấu chữ cái, chọn Đánh vần.</string>
     <string name="spelling_letters_mode">Đánh vần</string>
     <string name="spelling_draft_hint">Chữ đang ghép thành từ</string>
-    <string name="spelling_instruction">Ra trọn ký hiệu một chữ rồi hạ tay khỏi khung (hoặc bấm Chốt chữ). App tự điền chữ đoán được; sai thì chạm chữ đúng trong gợi ý, app lưu lượt đó trên máy làm mẫu của bạn (xóa trong Mẫu). Bấm Thêm từ để ngăn cách từ.</string>
     <string name="spelling_capture">Chốt chữ</string>
     <string name="spelling_tone">Dấu</string>
     <string name="spelling_word">Thêm từ</string>
@@ -22,7 +21,6 @@
     <string name="spelling_tone_vowel">Chọn nguyên âm cần thêm dấu</string>
     <string name="spelling_tone_mark">Chọn dấu thanh</string>
     <string name="spelling_no_vowel">Từ đang ghép chưa có nguyên âm</string>
-    <string name="spelling_empty">Chữ nhận từ camera sẽ ghép trong ô phía trên</string>
     <string name="spelling_clear_personal">Xóa mẫu của tôi (%1$d)</string>
     <string name="spelling_personal_cleared">Đã xóa mẫu chữ cái của bạn trên máy này</string>
     <string name="spelling_other">Chữ khác…</string>

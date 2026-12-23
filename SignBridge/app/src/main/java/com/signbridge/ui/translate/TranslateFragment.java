@@ -164,6 +164,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         restoreLastLines();
         speech = new SpeechInput(requireContext(), this);
 
+        b.cardsScroll.addOnLayoutChangeListener((v, l, t, r, bottom, ol, ot, or, ob) -> v.post(this::fitCards));
         applyMode();
         b.btnMode.setOnClickListener(v -> {
             prefs.edit().putBoolean("split_mode", !prefs.getBoolean("split_mode", true)).apply();
@@ -303,8 +304,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
             public void onTextChanged(CharSequence s, int start, int before, int count) {}
             public void afterTextChanged(Editable value) {
                 spelling.setText(value.toString());
-                b.btnSpellingWord.setEnabled(!spelling.text().trim().isEmpty());
-                b.btnDone.setEnabled((!words.isEmpty() || (spellingMode && !spelling.text().trim().isEmpty())) && !composing);
+                updateActions();
             }
         });
         b.recognitionModeGroup.addOnButtonCheckedListener((group, id, checked) -> {
@@ -357,8 +357,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
             b.etSpelling.setText(spelling.text());
             b.etSpelling.setSelection(b.etSpelling.length());
         }
-        b.btnSpellingWord.setEnabled(!spelling.text().trim().isEmpty());
-        b.btnDone.setEnabled((!words.isEmpty() || (spellingMode && !spelling.text().trim().isEmpty())) && !composing);
+        updateActions();
     }
 
     private void commitSpellingWord() {
@@ -454,6 +453,26 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private void applyMode() {
         boolean split = prefs.getBoolean("split_mode", true);
         b.cardHearing.setRotation(split ? 180f : 0f);
+    }
+
+    /** Hai thẻ lấp đầy chỗ trống, nhưng không thấp hơn mức còn đọc và bấm được (khi đó trang cuộn). */
+    private void fitCards() {
+        if (b == null) return;
+        int height = Math.max(b.cardsScroll.getHeight(), getResources().getDimensionPixelSize(R.dimen.translate_cards_min));
+        ViewGroup.LayoutParams lp = b.cardsColumn.getLayoutParams();
+        if (lp.height == height) return;
+        lp.height = height;
+        b.cardsColumn.setLayoutParams(lp);
+    }
+
+    /** Chỉ hiện nút khi bấm vào có tác dụng, để màn hình bớt rối. */
+    private void updateActions() {
+        boolean draft = spellingMode && !spelling.text().trim().isEmpty(), any = !words.isEmpty() || draft;
+        b.btnSpellingWord.setVisibility(draft ? View.VISIBLE : View.GONE);
+        b.btnSpellingTone.setVisibility(draft ? View.VISIBLE : View.GONE);
+        b.btnBackspace.setVisibility(any ? View.VISIBLE : View.GONE);
+        b.btnClear.setVisibility(any ? View.VISIBLE : View.GONE);
+        b.btnDone.setEnabled(any && !composing);
     }
 
     private void updateAiChip() {
@@ -597,13 +616,13 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
             });
             b.chipWords.addView(c);
         }
-        b.tvWordsHint.setVisibility(words.isEmpty() ? View.VISIBLE : View.GONE);
-        b.btnDone.setEnabled((!words.isEmpty() || (spellingMode && !spelling.text().trim().isEmpty())) && !composing);
+        b.tvWordsHint.setVisibility(words.isEmpty() && !spellingMode ? View.VISIBLE : View.GONE);
+        updateActions();
 
         b.chipSuggest.removeAllViews();
         if (spellingMode) {
-            b.tvWordsHint.setText(R.string.spelling_empty);
-            b.tvSuggestLabel.setText(spellingCandidates.isEmpty() ? R.string.spelling_ready : R.string.spelling_fix);
+            b.tvSuggestLabel.setText(R.string.spelling_fix);
+            b.tvSuggestLabel.setVisibility(spellingCandidates.isEmpty() ? View.GONE : View.VISIBLE);
             FingerspellingClassifier.Result source = spellingResult;
             for (FingerspellingClassifier.Candidate candidate : spellingCandidates) {
                 Chip chip = Chips.suggestion(b.chipSuggest, candidate.letter.toUpperCase(Locale.ROOT));
@@ -629,7 +648,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
             }
             return;
         }
-        b.tvWordsHint.setText("Các ký hiệu nhận diện được sẽ ghép ở đây");
+        b.tvSuggestLabel.setVisibility(View.VISIBLE);
         if (!candidates.isEmpty()) {
             b.tvSuggestLabel.setText("Bạn vừa ra dấu từ nào?");
             for (VslClassifier.Candidate cand : candidates) {
