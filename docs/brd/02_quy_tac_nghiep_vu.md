@@ -77,7 +77,7 @@
 | BR-39 | Năm sinh là số trong khoảng 1900 đến năm hiện tại. | như trên |
 | BR-40 | Nhóm máu thuộc A, B, AB, O, có thể kèm + hoặc -. | như trên |
 | BR-41 | Số điện thoại người liên hệ là số Việt Nam dạng `0xxxxxxxxx` hoặc `+84xxxxxxxxx` (9–10 chữ số sau đầu số), cho phép dấu cách, dấu chấm, gạch ngang. | như trên |
-| BR-42 | Gọi điện dùng `ACTION_DIAL` (người dùng bấm gọi); nhắn tin mở app SMS với nội dung soạn sẵn kèm thông tin thẻ. Nút gọi/nhắn người thân bị vô hiệu khi chưa có số. | `EmergencyActivity.showView` |
+| BR-42 | Gọi điện dùng `ACTION_DIAL` (người dùng bấm gọi); nhắn tin mở app SMS với nội dung soạn sẵn kèm thông tin thẻ và vị trí hiện tại (chờ tối đa 8 giây; không có vị trí vẫn mở). Nút gọi/nhắn người thân bị vô hiệu khi chưa có số. | `EmergencyActivity.showView` |
 | BR-43 | Thẻ khẩn cấp không bao giờ được gửi tới AI hay máy chủ. | Hộp đồng ý AI trong `SettingsActivity` |
 
 ### 2.6. Học tập

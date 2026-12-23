@@ -100,7 +100,7 @@
 | AC-04.2 | Error Case | Khi năm sinh, nhóm máu hoặc số điện thoại sai định dạng, thì trường đó báo lỗi cụ thể và không lưu. |
 | AC-04.3 | Edge Case | Khi tôi để trống mọi trường, thì thẻ mở thẳng chế độ sửa. |
 | AC-04.4 | Edge Case | Khi chưa có số người liên hệ, thì nút gọi và nhắn người thân bị vô hiệu. |
-| AC-04.5 | Happy Case | Khi tôi bấm nhắn tin, thì app SMS mở với nội dung khẩn cấp soạn sẵn; tôi tự bấm gửi. |
+| AC-04.5 | Happy Case | Khi tôi bấm nhắn tin, thì app SMS mở với nội dung khẩn cấp soạn sẵn kèm link vị trí (nếu tôi cho phép); tôi tự bấm gửi. |
 
 #### 3.2.5. US-05: Luyện tập ký hiệu (FR-16, FR-17, FR-19, FR-20)
 

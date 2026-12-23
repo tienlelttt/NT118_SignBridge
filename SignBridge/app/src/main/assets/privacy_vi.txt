@@ -1,10 +1,11 @@
 CHÍNH SÁCH QUYỀN RIÊNG TƯ – SIGNBRIDGE
-Cập nhật: 22/12/2026
+Cập nhật: 23/12/2026
 
 1. Dữ liệu xử lý ngay trên điện thoại (không gửi đi)
 • Hình ảnh camera: chỉ dùng để nhận dạng ký hiệu tay ngay trên máy (MediaPipe + TensorFlow Lite). Ứng dụng không lưu, không ghi hình và không gửi hình ảnh đi đâu.
 • Âm thanh micro: được chuyển thành chữ bởi dịch vụ nhận dạng giọng nói của hệ điều hành Android (có thể dùng máy chủ của Google tùy thiết lập máy). SignBridge không lưu bản ghi âm.
 • Thẻ thông tin khẩn cấp (họ tên, nhóm máu, dị ứng, bệnh nền, người liên hệ): chỉ lưu trên máy này, không đồng bộ lên máy chủ.
+• Vị trí: chỉ lấy khi bạn bấm nhắn tin cho người thân trong thẻ khẩn cấp và đã cho phép. Vị trí được điền vào tin nhắn để bạn tự bấm gửi; SignBridge không lưu và không gửi lên máy chủ.
 • Câu nhanh tự tạo, ký hiệu tự dạy, hội thoại đang diễn ra (bản nháp): chỉ lưu trên máy này.
 • Mẫu đánh vần từ lần bạn xác nhận chữ: chỉ lưu đặc trưng chuyển động trong bộ nhớ riêng của ứng dụng. Có thể xóa trong **Phiên dịch → Đánh vần → Mẫu → Xóa mẫu của tôi**.
 
