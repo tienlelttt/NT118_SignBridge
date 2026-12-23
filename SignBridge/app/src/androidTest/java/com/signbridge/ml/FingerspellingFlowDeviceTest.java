@@ -47,7 +47,7 @@ public class FingerspellingFlowDeviceTest {
         });
     }
 
-    @Test public void predictionsAppendWithoutSpacesAndUncertainLetterNeedsConfirmation() throws Exception {
+    @Test public void predictionsAppendWithoutSpacesAndUncertainLetterCanBeCorrected() throws Exception {
         Instrumentation inst = InstrumentationRegistry.getInstrumentation();
         inst.getUiAutomation().grantRuntimePermission("com.signbridge", Manifest.permission.CAMERA);
         androidx.preference.PreferenceManager.getDefaultSharedPreferences(inst.getTargetContext()).edit()
@@ -65,14 +65,19 @@ public class FingerspellingFlowDeviceTest {
                 for (String letter : new String[]{"t", "ô", "i"}) fragment.onSpellingResult(new FingerspellingClassifier.Result(
                         Arrays.asList(new FingerspellingClassifier.Candidate(letter, .01f)), true, null));
                 assertEquals("tôi", draft.getText().toString());
-                fragment.onSpellingResult(new FingerspellingClassifier.Result(Arrays.asList(
-                        new FingerspellingClassifier.Candidate("đ", .15f), new FingerspellingClassifier.Candidate("d", .16f)), false, null));
-                assertEquals("Low confidence must not append", "tôi", draft.getText().toString());
+                FingerspellingClassifier.Result unsure = new FingerspellingClassifier.Result(Arrays.asList(
+                        new FingerspellingClassifier.Candidate("đ", .15f), new FingerspellingClassifier.Candidate("d", .16f)), false, null);
+                fragment.onSpellingResult(unsure);
+                assertEquals("Best guess must be filled in", "tôiđ", draft.getText().toString());
                 com.google.android.material.chip.ChipGroup suggestions = activity.findViewById(R.id.chipSuggest);
                 suggestions.getChildAt(0).performClick();
-                assertEquals("tôiđ", draft.getText().toString());
+                assertEquals("Tapped letter must replace the guess", "tôid", draft.getText().toString());
+                assertEquals("Suggestions must close after a fix", 0, suggestions.getChildCount());
                 activity.findViewById(R.id.btnBackspace).performClick();
                 assertEquals("tôi", draft.getText().toString());
+                fragment.onSpellingResult(unsure);
+                suggestions.getChildAt(suggestions.getChildCount() - 1).performClick();
+                assertEquals("Skip must remove the guess", "tôi", draft.getText().toString());
                 com.google.android.material.chip.ChipGroup words = activity.findViewById(R.id.chipWords);
                 int before = words.getChildCount();
                 activity.findViewById(R.id.btnSpellingWord).performClick();
