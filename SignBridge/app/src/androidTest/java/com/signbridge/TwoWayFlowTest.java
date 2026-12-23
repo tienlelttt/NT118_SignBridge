@@ -22,7 +22,7 @@ import org.junit.runner.RunWith;
 
 /**
  * Luồng nghiệp vụ hai chiều trên giao diện thật (không cần camera/micro nên chạy được trên emulator):
- * người nghe gõ → phụ đề + hình động VSL; người khiếm thính gõ / chọn từ → chữ lớn cho người nghe;
+ * người nghe gõ → phụ đề; người khiếm thính gõ / chọn từ → chữ lớn cho người nghe;
  * lưu khi chưa đăng nhập → yêu cầu đăng nhập, phiên dịch vẫn dùng được.
  */
 @RunWith(AndroidJUnit4.class)
@@ -59,14 +59,11 @@ public class TwoWayFlowTest {
     }
 
     @Test
-    public void hearingTypesAndDeafSeesSubtitleAndSignAnimation() {
+    public void hearingTypesAndDeafSeesSubtitle() {
         find(By.desc("Gõ chữ thay vì nói")).click();
         typeInDialog("Em đi bác sĩ chưa?");
         assertNotNull("phụ đề cho người khiếm thính", d.wait(Until.findObject(By.res(PKG, "tvForDeaf")
                 .textContains("bác sĩ")), WAIT));
-        UiObject2 word = d.wait(Until.findObject(By.res(PKG, "tvAnimWord")), WAIT);
-        assertNotNull("hình động ký hiệu VSL phải hiện", word);
-        assertTrue(word.getText().length() > 0);
     }
 
     @Test
