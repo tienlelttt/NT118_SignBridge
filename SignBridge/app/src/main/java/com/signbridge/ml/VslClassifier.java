@@ -48,12 +48,20 @@ public class VslClassifier implements Closeable {
         float[] probs;
         String[] labels;
         Map<String, float[]> customSnapshot;
+        final List<float[]> embeddings = new ArrayList<>();
+
+        /** Embedding (trong các cách đặt tay trái/phải) giống nguyên mẫu nhất. */
+        public float[] closest(float[] proto) {
+            float[] best = embeddings.get(0);
+            for (float[] e : embeddings) if (cosine(e, proto) > cosine(best, proto)) best = e;
+            return best;
+        }
 
         /** Điểm 0..1 của một nhãn bất kỳ (lớp của mô hình hoặc ký hiệu tự dạy): dùng chấm điểm luyện tập. */
         public float scoreOf(String label) {
             for (int i = 0; i < labels.length; i++) if (labels[i].equals(label)) return probs[i];
             float[] proto = customSnapshot.get(label);
-            return proto != null ? customScore(cosine(embedding, proto)) : 0f;
+            return proto != null ? customScore(cosine(closest(proto), proto)) : 0f;
         }
     }
 
@@ -108,23 +116,29 @@ public class VslClassifier implements Closeable {
     /** @param segment chuỗi khung của một ký hiệu (đã cắt khung trống) */
     public Result classify(List<float[][]> segment, int topK) {
         long t0 = System.nanoTime();
-        float[][][][] in = {VslLandmarks.resample(segment)};
-        float[][] probs = new float[1][labels.length];
-        float[][] emb = new float[1][EMB];
-        Map<Integer, Object> outs = new HashMap<>();
-        outs.put(probsOut, probs);
-        outs.put(embOut, emb);
-        interpreter.runForMultipleInputsOutputs(new Object[]{in}, outs);
         Result r = new Result();
-        r.embedding = emb[0];
-        r.probs = probs[0];
+        List<List<float[][]>> variants = VslLandmarks.slotVariants(segment);
+        for (int i = 0; i < variants.size(); i++) {
+            float[][] probs = new float[1][labels.length], emb = new float[1][EMB];
+            Map<Integer, Object> outs = new HashMap<>();
+            outs.put(probsOut, probs);
+            outs.put(embOut, emb);
+            interpreter.runForMultipleInputsOutputs(new Object[]{new float[][][][]{VslLandmarks.resample(variants.get(i))}}, outs);
+            r.embeddings.add(emb[0]);
+            // Đoạn gốc bị đổi ô giữa chừng (i = 2) chỉ dùng để so với ký hiệu tự dạy.
+            if (i == 0 || i == 1 && best(probs[0]) > best(r.probs) + SLOT_MARGIN) {
+                r.probs = probs[0];
+                r.embedding = emb[0];
+                r.segment = variants.get(i);
+            }
+        }
         r.labels = labels;
         Map<String, float[]> customNow = custom;
         r.customSnapshot = customNow;
         List<Candidate> all = new ArrayList<>();
-        for (int i = 0; i < labels.length; i++) all.add(new Candidate(labels[i], probs[0][i], verified[i], false));
+        for (int i = 0; i < labels.length; i++) all.add(new Candidate(labels[i], r.probs[i], verified[i], false));
         for (Map.Entry<String, float[]> e : customNow.entrySet()) {
-            float similarity = cosine(emb[0], e.getValue());
+            float similarity = cosine(r.closest(e.getValue()), e.getValue());
             if (similarity >= COS_SUGGEST) {
                 all.add(new Candidate(e.getKey(), customScore(similarity), false, true));
             }
@@ -136,7 +150,6 @@ public class VslClassifier implements Closeable {
             for (Candidate c : r.top) dup |= c.label.equalsIgnoreCase(cand.label);
             if (!dup) r.top.add(cand);
         }
-        r.segment = segment;
         r.inferenceMs = (System.nanoTime() - t0) / 1_000_000;
         return r;
     }
@@ -148,6 +161,16 @@ public class VslClassifier implements Closeable {
      */
     static float customScore(float cos) {
         return Math.max(0f, Math.min(1f, (cos - COS_ZERO) / (COS_AUTO - COS_ZERO) * 0.7f));
+    }
+
+    /** Chỉ đổi sang ô tay còn lại khi chắc hơn hẳn: đo trên 178 ký hiệu một tay của người ký lạ. */
+    private static final float SLOT_MARGIN = .1f;
+
+    /** Xác suất cao nhất trong các lớp đã kiểm định. */
+    private float best(float[] probs) {
+        float m = 0;
+        for (int i = 0; i < probs.length; i++) if (verified[i]) m = Math.max(m, probs[i]);
+        return m;
     }
 
     static final float COS_ZERO = 0.4f, COS_SUGGEST = 0.60f, COS_AUTO = 0.65f;
