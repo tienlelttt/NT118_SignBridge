@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
 
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 
@@ -108,7 +109,8 @@ public class GeminiClient {
 
     private <T> void callCloud(String task, Map<String, Object> data, Parser<T> parser, ResultCallback<T> cb) {
         data.put("task", task);
-        FirebaseFunctions.getInstance(Cloud.REGION).getHttpsCallable("aiTask").call(data)
+        FirebaseFunctions.getInstance(Cloud.REGION).getHttpsCallable("aiTask")
+                .withTimeout(20, TimeUnit.SECONDS).call(data) // mặc định 70 giây: quá lâu khi hai người đang nói chuyện
                 .addOnSuccessListener(r -> {
                     try {
                         cb.onResult(parser.parse(new JSONObject((Map<?, ?>) r.getData()).toString()));
@@ -116,8 +118,14 @@ public class GeminiClient {
                         cb.onError("Phản hồi AI không hợp lệ");
                     }
                 })
-                .addOnFailureListener(e -> cb.onError(e instanceof FirebaseFunctionsException
-                        && e.getMessage() != null ? e.getMessage() : "Không kết nối được máy chủ AI"));
+                .addOnFailureListener(e -> cb.onError(cloudError(e instanceof FirebaseFunctionsException
+                        ? ((FirebaseFunctionsException) e).getCode().name() : null, e.getMessage())));
+    }
+
+    /** Hàm chưa triển khai hoặc quá giờ thì SDK chỉ trả tên mã lỗi ("NOT_FOUND"...): đổi thành câu người dùng hiểu được. */
+    static String cloudError(@Nullable String code, @Nullable String message) {
+        if (code == null || message == null || message.equalsIgnoreCase(code)) return "Chưa kết nối được máy chủ AI";
+        return message;
     }
 
     public boolean isOnline() {
