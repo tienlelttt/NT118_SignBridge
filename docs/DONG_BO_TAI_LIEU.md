@@ -8,7 +8,7 @@
 
 Đủ 106 đường dẫn docs từ nguồn. BRD tách theo chương trong docs/brd/; docs/BRD_SRS.md chuyển thành mục lục dẫn tới bộ chương để giữ liên kết cũ. Bộ StarUML có 67 sơ đồ; 68 ảnh PNG gồm cả ERD Chen được sao chép đúng byte từ nguồn và kiểm tra CRC. Các script, nguồn PlantUML còn dùng và README dựng lại sơ đồ được cập nhật cùng bộ.
 
-Hai nhật ký BAN_GIAO_PHIEN_MOI.md và TIEN_DO_QUA_DEM.md được khôi phục có nhãn lịch sử; những hướng dẫn trong đó phản ánh môi trường cũ. Các dòng ghi công công cụ được bỏ khỏi bản nhập theo quy tắc repo nộp.
+Hai nhật ký phiên làm việc cũ (bàn giao và tiến độ qua đêm) đã được gỡ ngày 23/12/2026 vì hết giá trị sử dụng; nội dung vẫn xem được trong lịch sử Git. Các dòng ghi công công cụ được bỏ khỏi bản nhập theo quy tắc repo nộp.
 
 ## Các tài liệu riêng của repo nộp được giữ
 
