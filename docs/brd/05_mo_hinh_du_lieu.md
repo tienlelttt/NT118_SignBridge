@@ -144,7 +144,7 @@ Nháp thuộc thiết bị. Khi lưu vào Nhật ký, ứng dụng tạo bản c
 
 | Khóa | Kiểu | Mặc định | Ý nghĩa |
 |---|---|---|---|
-| `split_mode` | boolean | true | Chia đôi màn hình Phiên dịch |
+| `split_mode` | boolean | false | Chia đôi màn hình Phiên dịch |
 | `auto_finalize` | boolean | true | Tự ghép câu khi hạ tay |
 | `auto_speak`, `tts_rate`, `tts_pitch` | boolean, string | true, 100, 100 | Giọng đọc |
 | `ai_enabled`, `ai_consent` | boolean | false, false | Bật AI và đã đồng ý điều khoản |

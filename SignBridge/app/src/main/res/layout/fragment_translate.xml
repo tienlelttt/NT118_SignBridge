@@ -114,7 +114,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- NỬA TRÊN: dành cho người nghe (xoay 180° ở chế độ chia đôi) -->
+                <!-- Dành cho người nghe: chia đôi thì ở trên và xoay 180°, cầm tay thì xuống dưới camera (applyMode) -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardHearing"
                     android:layout_width="match_parent"
@@ -202,7 +202,7 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- NỬA DƯỚI: dành cho người khiếm thính -->
+                <!-- Dành cho người khiếm thính -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardCamera"
                     android:layout_width="match_parent"

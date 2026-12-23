@@ -49,7 +49,7 @@ theo cả hai chiều. Phần nhận dạng ký hiệu chạy hoàn toàn trên 
 | Người khiếm thính sang người nghe | Ra dấu VSL trước camera hoặc gõ chữ | MediaPipe theo dõi hai bàn tay và thân trên, tách từng ký hiệu, mô hình chuỗi phân loại rồi ghép thành câu | Chữ cỡ lớn và giọng đọc tiếng Việt |
 | Người nghe sang người khiếm thính | Nói tiếng Việt (một lần hoặc phụ đề liên tục) hoặc gõ chữ | Nhận dạng giọng nói, khớp cụm từ với từ vựng VSL, lược bỏ hư từ và đại từ xưng hô | Phụ đề có tô đậm phần đã có ký hiệu, kèm hình động ký hiệu dựng từ khung xương người ký thật |
 
-Ở chế độ chia đôi màn hình, nửa trên xoay 180° để hai người ngồi đối diện dùng chung một điện thoại đặt trên bàn.
+Mặc định là chế độ cầm tay: camera lớn ở trên, chữ ở dưới. Ở chế độ chia đôi màn hình, nửa trên xoay 180° để hai người ngồi đối diện dùng chung một điện thoại đặt trên bàn.
 
 Một số điểm chính của đồ án:
 

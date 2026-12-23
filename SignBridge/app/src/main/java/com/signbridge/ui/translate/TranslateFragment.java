@@ -167,9 +167,9 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         b.cardsScroll.addOnLayoutChangeListener((v, l, t, r, bottom, ol, ot, or, ob) -> v.post(this::fitCards));
         applyMode();
         b.btnMode.setOnClickListener(v -> {
-            prefs.edit().putBoolean("split_mode", !prefs.getBoolean("split_mode", true)).apply();
+            prefs.edit().putBoolean("split_mode", !splitMode()).apply();
             applyMode();
-            toast(prefs.getBoolean("split_mode", true)
+            toast(splitMode()
                     ? "Chế độ chia đôi: đặt điện thoại nằm giữa hai người" : "Chế độ cầm tay");
         });
         b.btnSave.setOnClickListener(v -> saveConversation());
@@ -324,9 +324,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         signing = false;
         candidates.clear(); spellingCandidates.clear();
         b.spellingPanel.setVisibility(enabled ? View.VISIBLE : View.GONE);
-        LinearLayout.LayoutParams size = (LinearLayout.LayoutParams) b.cardHearing.getLayoutParams();
-        size.weight = enabled ? .55f : .85f;
-        b.cardHearing.setLayoutParams(size);
+        applyMode();
         b.btnBackspace.setContentDescription(enabled ? getString(R.string.spelling_backspace) : "Xóa từ cuối");
         if (enabled) {
             b.cardAnim.setVisibility(View.GONE);
@@ -450,9 +448,23 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         }
     }
 
+    private boolean splitMode() {
+        return prefs.getBoolean("split_mode", false);
+    }
+
+    /** Cầm tay: camera lớn ở trên, chữ ở dưới. Chia đôi: thẻ người nghe ở nửa trên, xoay về phía người đối diện. */
     private void applyMode() {
-        boolean split = prefs.getBoolean("split_mode", true);
+        boolean split = splitMode();
         b.cardHearing.setRotation(split ? 180f : 0f);
+        LinearLayout.LayoutParams size = (LinearLayout.LayoutParams) b.cardHearing.getLayoutParams();
+        size.weight = !split ? .6f : spellingMode ? .55f : .85f;
+        b.tvForHearing.setTextSize(split ? 28 : 22); // thẻ cầm tay thấp hơn: đủ hai dòng, câu dài thì cuộn
+        b.cardHearing.setLayoutParams(size);
+        int at = split ? 0 : b.cardsColumn.getChildCount() - 1;
+        if (b.cardsColumn.indexOfChild(b.cardHearing) != at) { // chỉ dời thẻ chữ, không đụng khung camera đang chạy
+            b.cardsColumn.removeView(b.cardHearing);
+            b.cardsColumn.addView(b.cardHearing, at);
+        }
     }
 
     /** Hai thẻ lấp đầy chỗ trống, nhưng không thấp hơn mức còn đọc và bấm được (khi đó trang cuộn). */
