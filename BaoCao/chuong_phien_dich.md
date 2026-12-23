@@ -6,7 +6,7 @@ Mô hình hiện có 1.173 nhãn, 447 nhãn đã kiểm định. Tự nhận ch�
 
 TranslateFragment giữ dải từ và nháp hội thoại. Người dùng có thể ghép câu, gõ chữ, đọc to bằng TTS hoặc dùng ghép câu offline khi AI tắt/lỗi. Micro được tắt khi phát câu để tránh thu lại giọng đọc.
 
-Chiều ngược lại dùng SpeechRecognizer cho tiếng Việt hoặc văn bản gõ. SignMatcher ưu tiên cụm dài, bỏ những thành phần theo bộ luật hiện có và trả ký hiệu khớp. SignAnimationView dựng hình động từ quỹ đạo khung xương trong vsl_refs.bin. Phụ đề tô đậm phần có ký hiệu; phần chưa có ký hiệu vẫn cần được đọc bằng chữ. Không mô tả đây là dịch đầy đủ mọi từ tiếng Việt.
+Chiều ngược lại dùng SpeechRecognizer cho tiếng Việt hoặc văn bản gõ. SignMatcher ưu tiên cụm dài, bỏ những thành phần theo bộ luật hiện có và trả ký hiệu khớp. Phụ đề tô đậm phần có ký hiệu; phần chưa có ký hiệu vẫn cần được đọc bằng chữ. Không mô tả đây là dịch đầy đủ mọi từ tiếng Việt.
 
 Người dùng có thể dạy một ký hiệu bằng năm mẫu embedding nhất quán. Mẫu không nhất quán bị từ chối; dữ liệu custom lưu trên máy, không cần huấn luyện lại mô hình. Phiên dịch, câu nhanh và thẻ khẩn cấp không yêu cầu đăng nhập.
 

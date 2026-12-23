@@ -15,7 +15,7 @@ SignBridge biến một chiếc điện thoại Android thành cầu nối giao 
 | Mã | Mục tiêu nghiệp vụ | Cách hệ thống đáp ứng |
 |---|---|---|
 | G-01 | Người khiếm thính nói được với người nghe | Nhận dạng ký hiệu VSL qua camera, ghép thành câu, hiển thị chữ lớn và đọc to bằng giọng tiếng Việt |
-| G-02 | Người nghe nói được với người khiếm thính | Nhận dạng giọng nói tiếng Việt thành phụ đề và hình động ký hiệu dựng từ khung xương người ký thật |
+| G-02 | Người nghe nói được với người khiếm thính | Nhận dạng giọng nói tiếng Việt thành phụ đề, tô đậm phần đã có ký hiệu |
 | G-03 | Giữ các luồng phiên dịch chính khi mất mạng | Camera, đánh vần, nhập chữ và khớp ký hiệu chạy trên máy. Nhận giọng nói offline phụ thuộc dịch vụ và gói tiếng Việt của thiết bị. Tóm tắt AI cần mạng |
 | G-04 | Hỗ trợ tình huống khẩn cấp | Thẻ câu nhanh, thẻ y tế khẩn cấp, gọi 113/114/115, nhắn tin người thân |
 | G-05 | Giúp người dùng học VSL | Từ điển, luyện tập có chấm điểm bằng camera, quiz, ôn tập ngắt quãng, chuỗi ngày học |
@@ -29,7 +29,7 @@ SignBridge biến một chiếc điện thoại Android thành cầu nối giao 
 
 | Phân hệ | Chức năng chính | Cần đăng nhập |
 |---|---|---|
-| Phiên dịch | Ký hiệu theo từ/cụm từ hoặc đánh vần 29 chữ cái → chữ/giọng nói; giọng nói/chữ gõ → phụ đề + hình động ký hiệu; chế độ chia đôi màn hình xoay 180°; nháp hội thoại chống mất | Không (lưu vào Nhật ký thì cần) |
+| Phiên dịch | Ký hiệu theo từ/cụm từ hoặc đánh vần 29 chữ cái → chữ/giọng nói; giọng nói/chữ gõ → phụ đề; chế độ chia đôi màn hình xoay 180°; nháp hội thoại chống mất | Không (lưu vào Nhật ký thì cần) |
 | Câu nhanh | Thẻ câu theo nhóm, phóng to và phát loa; thêm/sửa/xóa/khôi phục thẻ; nút SOS mở thẻ khẩn cấp | Không |
 | Từ điển và Học | Từ điển VSL theo chủ đề, tìm không dấu, yêu thích; xem hình động 1x/0.5x; luyện camera chấm điểm; quiz; ôn tập Leitner; mục tiêu ngày, chuỗi ngày học, huy hiệu, nhắc học; dạy ký hiệu riêng | Xem và luyện thì không; lưu tiến độ thì cần |
 | Nhật ký và Hồ sơ | Tài khoản; thẻ y tế khẩn cấp; hội thoại đã lưu, chia sẻ, xóa, tóm tắt AI; cài đặt; khóa Nhật ký bằng sinh trắc học | Lịch sử hội thoại cần |

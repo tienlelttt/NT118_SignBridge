@@ -20,7 +20,7 @@ Các sơ đồ trong mục 3.4 đến 3.5 được vẽ bằng StarUML (file ngu
 
 *Hình 3.2: Sơ đồ Use Case chi tiết phân hệ Phiên dịch*
 
-Phiên dịch ký hiệu sang chữ dùng nhận dạng qua camera. Chọn ứng viên, ghép câu bằng AI, đọc to và đánh vần là các phần mở rộng có điều kiện. Gõ chữ là cách nhập thay thế. Ở chiều lời nói sang ký hiệu, người nghe nói qua micro hoặc gõ chữ. Hệ thống phát hình động khi khớp được ký hiệu; nếu không khớp, chỉ hiển thị phụ đề.
+Phiên dịch ký hiệu sang chữ dùng nhận dạng qua camera. Chọn ứng viên, ghép câu bằng AI, đọc to và đánh vần là các phần mở rộng có điều kiện. Gõ chữ là cách nhập thay thế. Ở chiều lời nói sang chữ, người nghe nói qua micro hoặc gõ chữ. Hệ thống hiển thị phụ đề và tô đậm phần đã có ký hiệu.
 
 ![Sơ đồ Use Case chi tiết phân hệ Câu nhanh và Khẩn cấp](../hinh/brd/02_uc_cau_nhanh.png)
 
@@ -64,19 +64,19 @@ Luồng từ/cụm từ nạp mô hình và ký hiệu tự dạy, rồi xử l�
 
 `TranslateFragment` khởi tạo `SignSession`, đối tượng này nạp `VslClassifier` một lần và dùng lại cho mọi ký hiệu. Trong khung `loop`, mỗi lần hạ tay sinh một lời gọi `classify` và khung `alt` tách hai trường hợp tự nhận và chờ người dùng chọn. Bước ghép câu dùng `GeminiClient` khi AI sẵn sàng, ngược lại xử lý ngay trong `TranslateFragment`; kết quả cuối cùng được ghi vào bảng nháp trước khi hiển thị.
 
-#### 3.5.2. UC02 – Phiên dịch lời nói sang ký hiệu
+#### 3.5.2. UC02 – Phiên dịch lời nói sang chữ
 
-![Sơ đồ hoạt động UC02 – Phiên dịch lời nói sang ký hiệu](../hinh/brd/03_hd_uc02.png)
+![Sơ đồ hoạt động UC02 – Phiên dịch lời nói sang chữ](../hinh/brd/03_hd_uc02.png)
 
-*Hình 3.9: Sơ đồ hoạt động UC02 – Phiên dịch lời nói sang ký hiệu*
+*Hình 3.9: Sơ đồ hoạt động UC02 – Phiên dịch lời nói sang chữ*
 
 Người dùng có hai cách nhập: nói qua dịch vụ nhận dạng giọng nói của Android hoặc gõ chữ; hai nhánh gộp lại ở bước ghi câu vào hội thoại. Nhánh nói có điểm dừng sớm khi nhận dạng thất bại, kèm thông báo cách khắc phục. Việc chọn ký hiệu ưu tiên AI nhưng luôn có bộ khớp offline dự phòng, và khi không khớp ký hiệu nào người khiếm thính vẫn đọc được phụ đề.
 
-![Sơ đồ tuần tự UC02 – Phiên dịch lời nói sang ký hiệu](../hinh/brd/04_sd_uc02.png)
+![Sơ đồ tuần tự UC02 – Phiên dịch lời nói sang chữ](../hinh/brd/04_sd_uc02.png)
 
-*Hình 3.10: Sơ đồ tuần tự UC02 – Phiên dịch lời nói sang ký hiệu*
+*Hình 3.10: Sơ đồ tuần tự UC02 – Phiên dịch lời nói sang chữ*
 
-`SpeechInput` trả kết quả tạm thời qua `onPartial` để phụ đề hiện ngay khi người nghe còn đang nói, rồi trả câu cuối qua `onFinal` hoặc mã lỗi qua `onError`. Sau khi ghi nháp, khung `alt` chọn giữa `GeminiClient.extractSigns` và `SignMatcher.match`. Khi có ký hiệu khớp, `coverage` xác định đoạn được tô đậm trước khi phát hình động. Nếu nhập bằng bàn phím, hệ thống xử lý trực tiếp câu đã gõ.
+`SpeechInput` trả kết quả tạm thời qua `onPartial` để phụ đề hiện ngay khi người nghe còn đang nói, rồi trả câu cuối qua `onFinal` hoặc mã lỗi qua `onError`. Sau khi ghi nháp, khung `alt` chọn giữa `GeminiClient.extractSigns` và `SignMatcher.match`. Khi có ký hiệu khớp, `coverage` xác định đoạn được tô đậm trong phụ đề. Nếu nhập bằng bàn phím, hệ thống xử lý trực tiếp câu đã gõ.
 
 #### 3.5.3. UC03 – Lưu hội thoại
 

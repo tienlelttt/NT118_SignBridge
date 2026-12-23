@@ -14471,7 +14471,7 @@
 											"top": 120.5,
 											"width": 190,
 											"height": 13,
-											"text": "Phiên dịch lời nói sang ký hiệu"
+											"text": "Phiên dịch lời nói sang chữ"
 										},
 										{
 											"_type": "LabelView",
@@ -24046,7 +24046,7 @@
 					"_parent": {
 						"$ref": "AAAAAAGh9HK9fVqSoiA="
 					},
-					"name": "Phiên dịch lời nói sang ký hiệu"
+					"name": "Phiên dịch lời nói sang chữ"
 				},
 				{
 					"_type": "UMLUseCase",
@@ -26164,7 +26164,7 @@
 											"top": 514.5,
 											"width": 190,
 											"height": 13,
-											"text": "Phiên dịch lời nói sang ký hiệu"
+											"text": "Phiên dịch lời nói sang chữ"
 										},
 										{
 											"_type": "LabelView",
@@ -27134,7 +27134,7 @@
 											"top": 624.5,
 											"width": 142,
 											"height": 13,
-											"text": "Phát hình động ký hiệu"
+											"text": "Tô đậm từ có ký hiệu"
 										},
 										{
 											"_type": "LabelView",
@@ -28528,7 +28528,7 @@
 					"_parent": {
 						"$ref": "AAAAAAGh9HK9fVqSoiA="
 					},
-					"name": "Phiên dịch lời nói sang ký hiệu"
+					"name": "Phiên dịch lời nói sang chữ"
 				},
 				{
 					"_type": "UMLUseCase",
@@ -28628,7 +28628,7 @@
 					"_parent": {
 						"$ref": "AAAAAAGh9HK9fVqSoiA="
 					},
-					"name": "Phát hình động ký hiệu",
+					"name": "Tô đậm từ có ký hiệu",
 					"ownedElements": [
 						{
 							"_type": "UMLExtend",
@@ -52239,7 +52239,7 @@
 													"top": 1275,
 													"width": 151,
 													"height": 13,
-													"text": "Phát hình động ký hiệu",
+													"text": "Hiện phụ đề có tô đậm",
 													"wordWrap": true
 												},
 												{
@@ -54920,7 +54920,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGh9HLwS5JvgOc="
 							},
-							"name": "Phát hình động ký hiệu"
+							"name": "Hiện phụ đề có tô đậm"
 						},
 						{
 							"_type": "UMLAction",
@@ -125406,7 +125406,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGiiklFTev9GUo="
 							},
-							"name": "Phiên dịch lời nói sang ký hiệu",
+							"name": "Phiên dịch lời nói sang chữ",
 							"ownedElements": [
 								{
 									"_type": "UMLSequenceDiagram",
@@ -125438,7 +125438,7 @@
 													"top": 15,
 													"width": 176.185546875,
 													"height": 13,
-													"text": "Phiên dịch lời nói sang ký hiệu"
+													"text": "Phiên dịch lời nói sang chữ"
 												},
 												{
 													"_type": "LabelView",
@@ -125524,7 +125524,7 @@
 															"parentStyle": true,
 															"width": 214.45556640625,
 															"height": 13,
-															"text": "(from Phiên dịch lời nói sang ký hiệu)"
+															"text": "(from Phiên dịch lời nói sang chữ)"
 														},
 														{
 															"_type": "LabelView",
@@ -125645,7 +125645,7 @@
 															"parentStyle": true,
 															"width": 214.45556640625,
 															"height": 13,
-															"text": "(from Phiên dịch lời nói sang ký hiệu)"
+															"text": "(from Phiên dịch lời nói sang chữ)"
 														},
 														{
 															"_type": "LabelView",
@@ -125766,7 +125766,7 @@
 															"parentStyle": true,
 															"width": 214.45556640625,
 															"height": 13,
-															"text": "(from Phiên dịch lời nói sang ký hiệu)"
+															"text": "(from Phiên dịch lời nói sang chữ)"
 														},
 														{
 															"_type": "LabelView",
@@ -125887,7 +125887,7 @@
 															"parentStyle": true,
 															"width": 214.45556640625,
 															"height": 13,
-															"text": "(from Phiên dịch lời nói sang ký hiệu)"
+															"text": "(from Phiên dịch lời nói sang chữ)"
 														},
 														{
 															"_type": "LabelView",
@@ -126008,7 +126008,7 @@
 															"parentStyle": true,
 															"width": 214.45556640625,
 															"height": 13,
-															"text": "(from Phiên dịch lời nói sang ký hiệu)"
+															"text": "(from Phiên dịch lời nói sang chữ)"
 														},
 														{
 															"_type": "LabelView",
@@ -126129,7 +126129,7 @@
 															"parentStyle": true,
 															"width": 214.45556640625,
 															"height": 13,
-															"text": "(from Phiên dịch lời nói sang ký hiệu)"
+															"text": "(from Phiên dịch lời nói sang chữ)"
 														},
 														{
 															"_type": "LabelView",
@@ -127739,7 +127739,7 @@
 														"$ref": "AAAAAAGiiklWNe38Pak="
 													},
 													"edgePosition": 1,
-													"text": "14 : Phụ đề và hình động"
+													"text": "14 : Phụ đề có tô đậm"
 												},
 												{
 													"_type": "EdgeLabelView",
@@ -128897,7 +128897,7 @@
 									"_parent": {
 										"$ref": "AAAAAAGiiklFTev+ygg="
 									},
-									"name": "Phụ đề và hình động",
+									"name": "Phụ đề có tô đậm",
 									"source": {
 										"$ref": "AAAAAAGiiklGauw2gB8="
 									},
@@ -205200,7 +205200,7 @@
 											"top": 203,
 											"width": 191,
 											"height": 13,
-											"text": "+playSigns()",
+											"text": "+highlightSigns()",
 											"horizontalAlignment": 0
 										},
 										{
@@ -208821,7 +208821,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGh9HZVlgLHT2E="
 							},
-							"name": "playSigns"
+							"name": "highlightSigns"
 						},
 						{
 							"_type": "UMLOperation",

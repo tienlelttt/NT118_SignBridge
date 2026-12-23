@@ -47,7 +47,7 @@ theo cả hai chiều. Phần nhận dạng ký hiệu chạy hoàn toàn trên 
 | Chiều | Đầu vào | Xử lý | Đầu ra |
 |---|---|---|---|
 | Người khiếm thính sang người nghe | Ra dấu VSL trước camera hoặc gõ chữ | MediaPipe theo dõi hai bàn tay và thân trên, tách từng ký hiệu, mô hình chuỗi phân loại rồi ghép thành câu | Chữ cỡ lớn và giọng đọc tiếng Việt |
-| Người nghe sang người khiếm thính | Nói tiếng Việt (một lần hoặc phụ đề liên tục) hoặc gõ chữ | Nhận dạng giọng nói, khớp cụm từ với từ vựng VSL, lược bỏ hư từ và đại từ xưng hô | Phụ đề có tô đậm phần đã có ký hiệu, kèm hình động ký hiệu dựng từ khung xương người ký thật |
+| Người nghe sang người khiếm thính | Nói tiếng Việt (một lần hoặc phụ đề liên tục) hoặc gõ chữ | Nhận dạng giọng nói, khớp cụm từ với từ vựng VSL, lược bỏ hư từ và đại từ xưng hô | Phụ đề có tô đậm phần đã có ký hiệu |
 
 Mặc định là chế độ cầm tay: camera lớn ở trên, chữ ở dưới. Ở chế độ chia đôi màn hình, nửa trên xoay 180° để hai người ngồi đối diện dùng chung một điện thoại đặt trên bàn.
 
@@ -79,7 +79,7 @@ Một số điểm chính của đồ án:
 
 | Tab | Chức năng | Cần đăng nhập |
 |---|---|---|
-| Phiên dịch | Nhận dạng ký hiệu qua camera: tự nhận từ khi mô hình đủ chắc chắn, đưa tối đa 3 gợi ý khi chưa chắc; đánh vần 29 chữ cái bằng camera; ghép câu và đọc to theo cài đặt; chuyển giọng nói hoặc chữ gõ thành phụ đề và hình động ký hiệu; gợi ý từ theo thói quen; lưu nháp khi ứng dụng bị tắt | Không (lưu vào Nhật ký thì cần) |
+| Phiên dịch | Nhận dạng ký hiệu qua camera: tự nhận từ khi mô hình đủ chắc chắn, đưa tối đa 3 gợi ý khi chưa chắc; đánh vần 29 chữ cái bằng camera; ghép câu và đọc to theo cài đặt; chuyển giọng nói hoặc chữ gõ thành phụ đề; gợi ý từ theo thói quen; lưu nháp khi ứng dụng bị tắt | Không (lưu vào Nhật ký thì cần) |
 | Câu nhanh | Thẻ câu theo nhóm Khẩn cấp, Y tế, Đời sống, Mua sắm, Trường học; phóng to và phát loa; thêm, sửa, xóa, khôi phục thẻ mặc định; nút SOS | Không |
 | Từ điển và Học | Từ điển VSL theo chủ đề, tìm kiếm không dấu, danh sách yêu thích; luyện tập chấm điểm bằng camera; quiz 10 câu; ôn tập ngắt quãng theo hộp Leitner; mục tiêu ngày, chuỗi ngày học, huy hiệu, nhắc học; dạy ký hiệu mới bằng 5 mẫu | Học được ngay; lưu tiến độ cần đăng nhập |
 | Nhật ký và Hồ sơ | Đăng ký, đăng nhập, xóa tài khoản; thẻ y tế khẩn cấp (chỉ lưu trên máy) với nút gọi 115, 114, 113 và nhắn tin người thân; xem, chia sẻ, tóm tắt hội thoại đã lưu; khóa Nhật ký bằng sinh trắc học; cài đặt | Lịch sử hội thoại cần đăng nhập |
@@ -287,7 +287,7 @@ phần của mình. Hai người duyệt chéo mã nguồn của nhau trước k
 | Hạng mục | Công việc |
 |---|---|
 | Phiên dịch ký hiệu sang lời nói | Theo dõi tay và thân bằng MediaPipe, tách ký hiệu (`VslSegmenter`), phân loại (`VslClassifier`), ghép câu; ký thử bộ từ cốt lõi trên máy thật ở nhiều điều kiện ánh sáng để chỉnh ngưỡng tự nhận |
-| Phiên dịch lời nói sang ký hiệu | Nhận dạng giọng nói tiếng Việt, khớp cụm từ với từ vựng VSL (`SignMatcher`), hình động ký hiệu (`SignAnimationView`), xử lý khi mất mạng và từ chưa có trong từ điển |
+| Phiên dịch lời nói sang chữ | Nhận dạng giọng nói tiếng Việt, khớp cụm từ với từ vựng VSL (`SignMatcher`), tô đậm phần đã có ký hiệu trong phụ đề, xử lý khi mất mạng và từ chưa có trong từ điển |
 | Câu nhanh và Khẩn cấp | Thẻ câu theo nhóm, phóng to và phát loa, nút SOS, thẻ y tế khẩn cấp; mã hóa dữ liệu cục bộ là hạng mục còn mở |
 | Dạy ký hiệu mới | Màn hình ghi 5 mẫu, cảnh báo khi mẫu kém, đổi tên và xóa ký hiệu đã dạy |
 | Kiểm thử và bảo mật | Lập kế hoạch kiểm thử chung từ tiêu chí chấp nhận trong đặc tả, rà soát bảo mật, kiểm thử trên thiết bị thật |

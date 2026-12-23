@@ -30,8 +30,8 @@
 | BR-13 | Khớp chữ → ký hiệu offline theo cách tham lam, ưu tiên cụm dài nhất (tối đa 5 từ). | `SignMatcher.MAX_WORDS` |
 | BR-14 | Từ đơn thuộc nhóm hư từ và xưng hô (em, anh, chị, bạn, có, không, của, ...) bị bỏ qua; cụm dài hơn chứa chúng vẫn được khớp (ví dụ "không hiểu"). | `SignMatcher.SKIP_SINGLE` |
 | BR-15 | Các cụm có nghĩa khác khi tách rời (vui lòng, làm ơn, xin mời, phải không, được không, ...) không được khớp phần nào. | `SignMatcher.BLOCK_PHRASES` |
-| BR-16 | Hai ký hiệu giống nhau liền kề chỉ phát một lần. | `SignMatcher.match` |
-| BR-17 | Phần câu đã có ký hiệu được tô đậm và gạch chân trong phụ đề để người khiếm thính biết phần nào cần đọc chữ. | `SignMatcher.coverage`, `TranslateFragment.playSigns` |
+| BR-16 | Hai ký hiệu giống nhau liền kề chỉ lấy một lần. | `SignMatcher.match` |
+| BR-17 | Phần câu đã có ký hiệu được tô đậm và gạch chân trong phụ đề để người khiếm thính biết phần nào cần đọc chữ. | `SignMatcher.coverage`, `TranslateFragment.highlightSigns` |
 | BR-18 | Khi AI sẵn sàng, ký hiệu được trích bằng Gemini nhưng chỉ chấp nhận mã nằm trong từ vựng (tối đa 8); kết quả rỗng hoặc lỗi thì dùng BR-13. | `functions/prompts.js` (`extract`), `TranslateFragment.onHearingText` |
 | BR-19 | Khi đọc to câu, micro đang nghe được tắt để không thu lại chính giọng đọc. | `TranslateFragment.deliverSentence` |
 

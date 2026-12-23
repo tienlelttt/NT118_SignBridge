@@ -18,7 +18,7 @@ def uc_diagram(name, nodes, rels, subject=None):
 
 def uc_overview():
     # Một tác nhân duy nhất (ai cũng dùng được app), đặt giữa hai cột Use Case để các đường nối không cắt nhau
-    left = [("pd", "Phiên dịch ký hiệu sang chữ"), ("pdn", "Phiên dịch lời nói sang ký hiệu"), ("dtcn", "Dùng thẻ câu nhanh"),
+    left = [("pd", "Phiên dịch ký hiệu sang chữ"), ("pdn", "Phiên dịch lời nói sang chữ"), ("dtcn", "Dùng thẻ câu nhanh"),
             ("qltcn", "Quản lý thẻ câu nhanh"), ("qltkc", "Quản lý thẻ khẩn cấp"), ("gtg", "Gọi trợ giúp khẩn cấp"),
             ("tctd", "Tra cứu từ điển"), ("lt", "Luyện tập với camera"), ("quiz", "Làm quiz và ôn tập")]
     right = [("dk", "Đăng ký"), ("dn", "Đăng nhập"), ("dx", "Đăng xuất"), ("xtk", "Xóa tài khoản"), ("luu", "Lưu hội thoại"),
@@ -45,10 +45,10 @@ def uc_details():
         U("chon", "Chọn ứng viên ký hiệu", 210, 60), U("ghep", "Ghép câu bằng AI", 480, 70),
         U("go", "Gõ chữ để đọc to", 210, 300), U("nd", "Nhận dạng ký hiệu qua camera", 620, 180, 240),
         U("doc", "Đọc to câu", 560, 290), U("dv", "Đánh vần chữ cái", 565, 235),
-        U("pdn", "Phiên dịch lời nói sang ký hiệu", 210, 520, 240),
+        U("pdn", "Phiên dịch lời nói sang chữ", 210, 520, 240),
         U("phude", "Phụ đề liên tục", 210, 405), U("trich", "Trích ký hiệu bằng AI", 480, 420),
         U("gonghe", "Gõ chữ trả lời", 210, 640), U("ndgn", "Nhận dạng giọng nói", 620, 520),
-        U("anim", "Phát hình động ký hiệu", 560, 630),
+        U("anim", "Tô đậm từ có ký hiệu", 560, 630),
     ], [("extend", "chon", "pd"), ("extend", "ghep", "pd"), ("extend", "go", "pd"),
         ("include", "pd", "nd"), ("extend", "doc", "pd"), ("extend", "dv", "pd"),
         ("extend", "phude", "pdn"), ("extend", "trich", "pdn"), ("extend", "gonghe", "pdn"),

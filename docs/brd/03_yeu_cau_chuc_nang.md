@@ -14,7 +14,7 @@
 | FR-04 | Gõ chữ để đọc to | Gõ câu để hiển thị và đọc to | Đã có |
 | FR-05 | Nhận dạng giọng nói | Nghe một lần hoặc phụ đề liên tục, hiện chữ ngay khi đang nói | Đã có |
 | FR-06 | Gõ chữ trả lời | Gõ câu tối đa 300 ký tự thay cho nói | Đã có |
-| FR-07 | Chữ → hình động ký hiệu | Phát chuỗi hình động khung xương, tô đậm phần đã có ký hiệu | Đã có; chưa báo riêng từ ngoài từ điển |
+| FR-07 | Tô đậm từ có ký hiệu | Tô đậm phần phụ đề đã có ký hiệu trong từ điển | Đã có; chưa báo riêng từ ngoài từ điển |
 | FR-08 | Chế độ chia đôi màn hình | Xoay nửa trên 180° cho người ngồi đối diện | Đã có |
 | FR-09 | Thanh gợi ý từ | 8 từ dùng nhiều nhất, bổ sung bằng từ mặc định | Đã có |
 | FR-10 | Nháp hội thoại chống mất | Khôi phục nội dung khi mở lại ứng dụng | Đã có |
@@ -60,15 +60,15 @@
 
 #### 3.2.2. US-02: Nghe người nói và xem ký hiệu (FR-05, FR-06, FR-07)
 
-*Là người nghe, tôi muốn nói tiếng Việt để người khiếm thính đọc được phụ đề và xem hình động ký hiệu.*
+*Là người nghe, tôi muốn nói tiếng Việt để người khiếm thính đọc được phụ đề.*
 
 **Bảng 3.3: Acceptance Criteria của US-02**
 
 | Mã | Loại | Given / When / Then |
 |---|---|---|
-| AC-02.1 | Happy Case | Khi tôi nhấn micro và nói, thì chữ hiện dần ngay trong lúc nói; nói xong thì câu được ghi vào hội thoại, máy rung và hình động các ký hiệu khớp được phát. |
+| AC-02.1 | Happy Case | Khi tôi nhấn micro và nói, thì chữ hiện dần ngay trong lúc nói; nói xong thì câu được ghi vào hội thoại, máy rung và phần đã có ký hiệu được tô đậm. |
 | AC-02.2 | Happy Case | Phần câu đã có ký hiệu được tô đậm, gạch chân; phần còn lại giữ chữ thường. |
-| AC-02.3 | Edge Case | Khi câu chỉ gồm hư từ hoặc xưng hô (ví dụ "em ơi"), thì không phát ký hiệu nào và ẩn khung hình động. |
+| AC-02.3 | Edge Case | Khi câu chỉ gồm hư từ hoặc xưng hô (ví dụ "em ơi"), thì phụ đề không tô đậm từ nào. |
 | AC-02.4 | Error Case | Khi mất mạng và máy chưa có gói nhận dạng tiếng Việt offline, thì hiện "Chưa tải gói nhận dạng tiếng Việt offline – hãy bật mạng hoặc tải gói trong Cài đặt". |
 | AC-02.5 | Error Case | Khi không nghe rõ, thì hiện "Không nghe rõ, hãy thử nói lại"; ở chế độ phụ đề liên tục thì tự nghe lại. |
 | AC-02.6 | Edge Case | Khi AI trả về danh sách rỗng hoặc lỗi, thì dùng bộ khớp offline. |
@@ -171,17 +171,17 @@ Mỗi Use Case dưới đây khớp với một hình elip trong sơ đồ Use C
 | Luồng ngoại lệ | 2a. Đoạn có dưới 8 khung có tay: bỏ qua. 4a. Không thỏa BR-05: hiện ứng viên ≥ 8% và chip "Không phải"; người dùng chạm chọn hoặc bỏ. 4b. Không ứng viên nào ≥ 8%: hiện "Chưa nhận ra – hãy ra dấu lại". 7a. AI lỗi hoặc trả rỗng: dùng câu ghép offline. E1. Thiết bị không hỗ trợ hoặc không nạp được mô hình: báo lỗi, người dùng chuyển sang gõ chữ. E2. Từ chối quyền camera: hướng dẫn mở cài đặt ứng dụng. |
 | Hậu điều kiện | Câu mới nằm trong hội thoại hiện tại và bảng `draft_messages`; dải từ đã gửi được làm trống. |
 
-**Bảng 3.10: UC02 – Phiên dịch lời nói sang ký hiệu**
+**Bảng 3.10: UC02 – Phiên dịch lời nói sang chữ**
 
 | Mục | Nội dung |
 |---|---|
 | Mã UC | UC02 |
-| Tên UC | Phiên dịch lời nói sang ký hiệu |
+| Tên UC | Phiên dịch lời nói sang chữ |
 | Actor | Người dùng; Android SpeechRecognizer; Gemini (tùy chọn) |
-| Mô tả | Người dùng nói hoặc gõ tiếng Việt; hệ thống hiển thị phụ đề và phát hình động các ký hiệu tương ứng. |
+| Mô tả | Người dùng nói hoặc gõ tiếng Việt; hệ thống hiển thị phụ đề, tô đậm phần đã có ký hiệu. |
 | Điều kiện tiên quyết | Đã cấp quyền micro (khi nói); máy có dịch vụ nhận dạng giọng nói. |
-| Luồng chính | 1. Người dùng nhấn micro. 2. Hệ thống dừng giọng đọc đang phát và bắt đầu nghe. 3. Kết quả tạm thời hiện ngay ở phần của người khiếm thính. 4. Người dùng nói xong; hệ thống nhận câu cuối, ghi vào hội thoại và rung. 5. Hệ thống trích ký hiệu (AI nếu sẵn sàng, ngược lại `SignMatcher`). 6. Hệ thống tô đậm phần câu có ký hiệu và phát chuỗi hình động. |
-| Luồng ngoại lệ | 1a. Người dùng chọn gõ chữ: nhập tối đa 300 ký tự, tiếp tục từ bước 4. 1b. Chưa có quyền micro: xin quyền. 4a. Không nghe rõ: báo lỗi; ở chế độ phụ đề liên tục thì tự nghe lại. 4b. Lỗi mạng hoặc thiếu gói offline: hướng dẫn tải gói hoặc bật mạng. 5a. AI lỗi hoặc rỗng: dùng `SignMatcher`. 6a. Không khớp ký hiệu nào: chỉ hiện phụ đề. |
+| Luồng chính | 1. Người dùng nhấn micro. 2. Hệ thống dừng giọng đọc đang phát và bắt đầu nghe. 3. Kết quả tạm thời hiện ngay ở phần của người khiếm thính. 4. Người dùng nói xong; hệ thống nhận câu cuối, ghi vào hội thoại và rung. 5. Hệ thống trích ký hiệu (AI nếu sẵn sàng, ngược lại `SignMatcher`). 6. Hệ thống hiển thị phụ đề, tô đậm phần câu có ký hiệu. |
+| Luồng ngoại lệ | 1a. Người dùng chọn gõ chữ: nhập tối đa 300 ký tự, tiếp tục từ bước 4. 1b. Chưa có quyền micro: xin quyền. 4a. Không nghe rõ: báo lỗi; ở chế độ phụ đề liên tục thì tự nghe lại. 4b. Lỗi mạng hoặc thiếu gói offline: hướng dẫn tải gói hoặc bật mạng. 5a. AI lỗi hoặc rỗng: dùng `SignMatcher`. 6a. Không khớp ký hiệu nào: phụ đề không tô đậm. |
 | Hậu điều kiện | Câu của người nghe được ghi vào hội thoại và bảng nháp. |
 
 **Bảng 3.11: UC03 – Lưu hội thoại**
