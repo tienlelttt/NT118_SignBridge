@@ -73,6 +73,17 @@ test("rules: dừng ghi mới khi xóa tài khoản và cho phép xóa tiếp", 
   await assertFails(setDoc(conversation, conv()));
 });
 
+test("rules: bài giảng chỉ đọc được bản đã đăng, client không ghi được", async () => {
+  await env.withSecurityRulesDisabled(async (admin) => {
+    await setDoc(doc(admin.firestore(), "lectures/live"), { published: true });
+    await setDoc(doc(admin.firestore(), "lectures/draft"), { published: false });
+  });
+  const db = env.authenticatedContext("u").firestore();
+  await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), "lectures/live")));
+  await assertFails(getDoc(doc(db, "lectures/draft")));
+  await assertFails(setDoc(doc(db, "lectures/live"), { published: true }));
+});
+
 test("functions: aiTask kiểm tra đầu vào, deleteAccount xóa sạch dữ liệu", async () => {
   const app = client = initializeApp({ projectId: "demo-signbridge", apiKey: "demo" }, "client");
   const auth = getAuth(app);

@@ -190,7 +190,7 @@
             android:orientation="vertical"
             android:paddingTop="12dp">
 
-            <!-- Lộ trình (bài học theo cấp độ) hoặc Từ điển (tra cứu theo chủ đề) -->
+            <!-- Lộ trình (bài học theo cấp độ), Từ điển (tra cứu theo chủ đề) hoặc Bài giảng (video) -->
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/modeGroup"
                 style="@style/Widget.SB.Segment"
@@ -207,7 +207,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Lộ trình học" />
+                    android:text="Lộ trình" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnModeDict"
@@ -216,6 +216,14 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Từ điển" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnModeLecture"
+                    style="@style/Widget.SB.Button.Segment"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Bài giảng" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <com.google.android.material.textfield.TextInputLayout
