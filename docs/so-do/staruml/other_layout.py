@@ -54,7 +54,7 @@ def class_diagrams():
     out.append({"kind": "class", "name": "06_lop_phien_dich", "nodes": [
         ACT("u", "Người dùng", 40, 150),
         C("tf", "TranslateFragment", 200, 60, "boundary", ops=["onSign()", "onFrame()", "toggleMic()", "finalizeSentence()",
-          "deliverSentence()", "onHearingText()", "playSigns()", "saveConversation()", "newConversation()"], w=200),
+          "deliverSentence()", "onHearingText()", "highlightSigns()", "saveConversation()", "newConversation()"], w=200),
         C("ss", "SignSession", 520, 20, "control", ops=["classifier()", "loadCustom()", "reloadCustom()", "switchCamera()", "close()"]),
         C("sm", "SignMatcher", 520, 230, "control", ops=["match()", "coverage()", "fold()"]),
         C("gc", "GeminiClient", 520, 400, "control", ops=["isReady()", "composeSentence()", "extractSigns()"]),

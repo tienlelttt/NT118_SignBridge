@@ -47,9 +47,9 @@ theo cả hai chiều. Phần nhận dạng ký hiệu chạy hoàn toàn trên 
 | Chiều | Đầu vào | Xử lý | Đầu ra |
 |---|---|---|---|
 | Người khiếm thính sang người nghe | Ra dấu VSL trước camera hoặc gõ chữ | MediaPipe theo dõi hai bàn tay và thân trên, tách từng ký hiệu, mô hình chuỗi phân loại rồi ghép thành câu | Chữ cỡ lớn và giọng đọc tiếng Việt |
-| Người nghe sang người khiếm thính | Nói tiếng Việt (một lần hoặc phụ đề liên tục) hoặc gõ chữ | Nhận dạng giọng nói, khớp cụm từ với từ vựng VSL, lược bỏ hư từ và đại từ xưng hô | Phụ đề có tô đậm phần đã có ký hiệu, kèm hình động ký hiệu dựng từ khung xương người ký thật |
+| Người nghe sang người khiếm thính | Nói tiếng Việt (một lần hoặc phụ đề liên tục) hoặc gõ chữ | Nhận dạng giọng nói, khớp cụm từ với từ vựng VSL, lược bỏ hư từ và đại từ xưng hô | Phụ đề có tô đậm phần đã có ký hiệu |
 
-Ở chế độ chia đôi màn hình, nửa trên xoay 180° để hai người ngồi đối diện dùng chung một điện thoại đặt trên bàn.
+Mặc định là chế độ cầm tay: camera lớn ở trên, chữ ở dưới. Ở chế độ chia đôi màn hình, nửa trên xoay 180° để hai người ngồi đối diện dùng chung một điện thoại đặt trên bàn.
 
 Một số điểm chính của đồ án:
 
@@ -79,7 +79,7 @@ Một số điểm chính của đồ án:
 
 | Tab | Chức năng | Cần đăng nhập |
 |---|---|---|
-| Phiên dịch | Nhận dạng ký hiệu qua camera: tự nhận từ khi mô hình đủ chắc chắn, đưa tối đa 3 gợi ý khi chưa chắc; đánh vần 29 chữ cái bằng camera; ghép câu và đọc to theo cài đặt; chuyển giọng nói hoặc chữ gõ thành phụ đề và hình động ký hiệu; gợi ý từ theo thói quen; lưu nháp khi ứng dụng bị tắt | Không (lưu vào Nhật ký thì cần) |
+| Phiên dịch | Nhận dạng ký hiệu qua camera: tự nhận từ khi mô hình đủ chắc chắn, đưa tối đa 3 gợi ý khi chưa chắc; đánh vần 29 chữ cái bằng camera; ghép câu và đọc to theo cài đặt; chuyển giọng nói hoặc chữ gõ thành phụ đề; gợi ý từ theo thói quen; lưu nháp khi ứng dụng bị tắt | Không (lưu vào Nhật ký thì cần) |
 | Câu nhanh | Thẻ câu theo nhóm Khẩn cấp, Y tế, Đời sống, Mua sắm, Trường học; phóng to và phát loa; thêm, sửa, xóa, khôi phục thẻ mặc định; nút SOS | Không |
 | Từ điển và Học | Từ điển VSL theo chủ đề, tìm kiếm không dấu, danh sách yêu thích; luyện tập chấm điểm bằng camera; quiz 10 câu; ôn tập ngắt quãng theo hộp Leitner; mục tiêu ngày, chuỗi ngày học, huy hiệu, nhắc học; dạy ký hiệu mới bằng 5 mẫu | Học được ngay; lưu tiến độ cần đăng nhập |
 | Nhật ký và Hồ sơ | Đăng ký, đăng nhập, xóa tài khoản; thẻ y tế khẩn cấp (chỉ lưu trên máy) với nút gọi 115, 114, 113 và nhắn tin người thân; xem, chia sẻ, tóm tắt hội thoại đã lưu; khóa Nhật ký bằng sinh trắc học; cài đặt | Lịch sử hội thoại cần đăng nhập |
@@ -126,7 +126,7 @@ Kết quả đánh giá trên người ký không có trong tập huấn luyện
 
 Với ký hiệu tự dạy, ứng dụng lưu embedding của 5 lần ra dấu và so khớp theo độ tương đồng, nên không cần huấn luyện lại.
 
-Đánh vần dùng bộ phân loại riêng, so khớp chuỗi chuyển động với mẫu 29 chữ cái bằng DTW. Mẫu được đóng gói trong `fingerspelling_model.bin`. Chỉ số Top-1 và Top-3 ở trên áp dụng cho mô hình từ/cụm từ.
+Đánh vần dùng bộ phân loại riêng: ba mạng Conv1D nhỏ kết hợp so khớp DTW với mẫu 29 chữ cái, đóng gói trong `fingerspelling_model.bin`. Trên 146 đoạn chữ của 6 người ký bị giấu khỏi huấn luyện: Top-1 82%, Top-3 95% (đoạn đã cắt sẵn, chưa đo trên camera điện thoại). Cách huấn luyện: `tools/fingerspelling/SOURCE.txt`.
 
 ## 6. Công nghệ và công cụ sử dụng
 
@@ -206,8 +206,8 @@ NT118_SignBrideLocal/
 ### 9.1. Clone repository
 
 ```powershell
-git clone https://github.com/tienlelttt/NT118_SignBrideLocal.git
-cd NT118_SignBrideLocal
+git clone https://github.com/tienlelttt/NT118_SignBridge.git
+cd NT118_SignBridge
 ```
 
 ### 9.2. Build và chạy ứng dụng
@@ -260,6 +260,7 @@ release cùng toàn bộ kiểm thử backend ở mỗi lần push.
 | Gradle báo lỗi phiên bản Java | Android Studio dùng JDK quá mới (ví dụ JDK 25) | Đặt Gradle JDK hoặc `JAVA_HOME` về JDK 17 hay 21 |
 | "Chưa thể đăng nhập" | Bản build không có cấu hình Firebase và Emulator chưa chạy | Chạy Firebase Emulator ([mục 9.3](#93-chạy-backend-trên-máy-tùy-chọn)) hoặc thêm `google-services.json` |
 | "Chưa tải gói nhận dạng tiếng Việt offline" | Mất mạng và máy chưa có gói giọng nói tiếng Việt | Bật mạng hoặc tải gói tiếng Việt trong cài đặt giọng nói của Android |
+| Firebase Emulator hoặc Gradle dừng với "Unable to establish loopback connection" | Tên tài khoản Windows có dấu cách nên thư mục TEMP bị rút gọn thành dạng `TENTK~1`, Java 21 không tạo được socket ở đó | Tạo thư mục có đường dẫn ngắn rồi đặt biến trong cùng cửa sổ PowerShell: `mkdir C:\gtmp -Force; $env:JAVA_TOOL_OPTIONS="-Djdk.net.unixdomain.tmpdir=C:/gtmp"` |
 | AI không phản hồi | Chưa bật hoặc chưa đồng ý dùng AI; gói Spark không chạy Cloud Functions | Bật trong Cài đặt; khi phát triển dùng Firebase Emulator |
 
 ## 12. Dữ liệu và ghi công
@@ -289,7 +290,7 @@ phần của mình. Hai người duyệt chéo mã nguồn của nhau trước k
 | Hạng mục | Công việc |
 |---|---|
 | Phiên dịch ký hiệu sang lời nói | Theo dõi tay và thân bằng MediaPipe, tách ký hiệu (`VslSegmenter`), phân loại (`VslClassifier`), ghép câu; ký thử bộ từ cốt lõi trên máy thật ở nhiều điều kiện ánh sáng để chỉnh ngưỡng tự nhận |
-| Phiên dịch lời nói sang ký hiệu | Nhận dạng giọng nói tiếng Việt, khớp cụm từ với từ vựng VSL (`SignMatcher`), hình động ký hiệu (`SignAnimationView`), xử lý khi mất mạng và từ chưa có trong từ điển |
+| Phiên dịch lời nói sang chữ | Nhận dạng giọng nói tiếng Việt, khớp cụm từ với từ vựng VSL (`SignMatcher`), tô đậm phần đã có ký hiệu trong phụ đề, xử lý khi mất mạng và từ chưa có trong từ điển |
 | Câu nhanh và Khẩn cấp | Thẻ câu theo nhóm, phóng to và phát loa, nút SOS, thẻ y tế khẩn cấp; mã hóa dữ liệu cục bộ là hạng mục còn mở |
 | Dạy ký hiệu mới | Màn hình ghi 5 mẫu, cảnh báo khi mẫu kém, đổi tên và xóa ký hiệu đã dạy |
 | Kiểm thử và bảo mật | Lập kế hoạch kiểm thử chung từ tiêu chí chấp nhận trong đặc tả, rà soát bảo mật, kiểm thử trên thiết bị thật |

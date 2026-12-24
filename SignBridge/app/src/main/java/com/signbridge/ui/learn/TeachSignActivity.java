@@ -109,14 +109,17 @@ public class TeachSignActivity extends AppCompatActivity implements SignSession.
     @Override
     public void onSign(VslClassifier.Result res) {
         if (!recording) return;
+        float[] sample = res.embedding;
         if (!samples.isEmpty()) {
-            float cos = VslClassifier.cosine(VslClassifier.prototype(samples), res.embedding);
+            float[] taught = VslClassifier.prototype(samples);
+            sample = res.closest(taught);
+            float cos = VslClassifier.cosine(taught, sample);
             if (cos < MIN_CONSISTENCY) {
                 b.tvStatus.setText("Mẫu này khác các mẫu trước – hãy ra dấu lại giống lần trước");
                 return;
             }
         }
-        samples.add(res.embedding);
+        samples.add(sample);
         com.signbridge.data.Contribution.record(this, phrase, "teach", res.segment);
         b.getRoot().performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
         b.samplesBar.setProgressCompat(samples.size(), true);

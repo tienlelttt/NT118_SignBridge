@@ -53,7 +53,7 @@ end
 
 @startuml 04_sd_uc02
 !include _sd.iuml
-mainframe **sd** Phiên dịch lời nói sang ký hiệu
+mainframe **sd** Phiên dịch lời nói sang chữ
 actor ": Người dùng" as U
 boundary ": TranslateFragment" as GUI
 control ": SpeechInput" as SI
@@ -83,7 +83,7 @@ alt Có câu hợp lệ
   alt Có ký hiệu khớp
     GUI -> SM : coverage(câu, ký hiệu)
     SM -->> GUI : Vị trí các từ có ký hiệu
-    GUI -->> U : Phụ đề và hình động
+    GUI -->> U : Phụ đề có tô đậm
   else Không có ký hiệu khớp
     GUI -->> U : Chỉ hiển thị phụ đề
   end

@@ -28,7 +28,7 @@ import java.util.Locale;
 
 /**
  * Luyện bảng chữ cái: người dùng ra dấu lần lượt 29 chữ, mỗi lượt được lưu thành mẫu cá nhân (trên máy).
- * Bộ mẫu gốc chỉ có 46 video QIPEDC (đa số chữ 1 mẫu, 1 người ký) nên mẫu của chính người dùng là cách
+ * Bộ huấn luyện chỉ có 192 đoạn chữ của ít người ký (vài chữ 2–3 mẫu) nên mẫu của chính người dùng là cách
  * tăng độ chính xác nhanh nhất mà không cần huấn luyện lại.
  */
 public class AlphabetActivity extends AppCompatActivity implements SignSession.Listener {

@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Nhận dạng chuỗi chữ cái từ video VSL thật bằng so khớp thời gian DTW. */
+/** Nhận dạng chữ cái VSL: mạng Conv1D nhỏ + so khớp thời gian DTW với mẫu chuẩn và mẫu của người dùng (tools/fingerspelling/train.py). */
 public final class FingerspellingClassifier {
     public static final String ALPHABET = "aăâbcdđeêghiklmnoôơpqrstuưvxy";
     public static final String ASSET = "fingerspelling_model.bin";
@@ -40,18 +40,23 @@ public final class FingerspellingClassifier {
     private static final byte[] PERSONAL_MAGIC = {'F', 'S', 'P', '1'};
     private final List<Template> templates = new ArrayList<>();
     private final List<Template> personal = new ArrayList<>();
-    private final float autoDistance, margin, rejectionDistance;
+    private final List<float[][]> nets = new ArrayList<>();
+    private final float autoProbability, rejectionDistance, distanceWeight;
+    /** Số nút mỗi lớp của mạng; khớp train.py. */
+    private static final int HIDDEN = 96, LETTERS = 29;
+    /** Mẫu người dùng đã xác nhận gần hơn khoảng này được cộng điểm, trùng khít thì +PERSONAL_WEIGHT (thang log). */
+    private static final float PERSONAL_RANGE = .15f, PERSONAL_WEIGHT = 12f;
 
     public FingerspellingClassifier(InputStream stream) throws IOException {
         try (DataInputStream d = new DataInputStream(stream)) {
             byte[] magic = new byte[4]; d.readFully(magic);
-            if (!Arrays.equals(magic, new byte[]{'F', 'S', '2', '9'}) || d.readInt() != 1)
+            if (!Arrays.equals(magic, new byte[]{'F', 'S', '2', '9'}) || d.readInt() != 2)
                 throw new IOException("Sai định dạng mô hình chữ cái");
             int letters = d.readInt(), count = d.readInt(), frames = d.readInt(), size = d.readInt();
             if (letters != 29 || count < 29 || count > 1000 || frames != FingerspellingFeatures.FRAMES || size != FingerspellingFeatures.SIZE)
                 throw new IOException("Sai kích thước mô hình chữ cái");
-            autoDistance = d.readFloat(); margin = d.readFloat(); rejectionDistance = d.readFloat();
-            if (!(autoDistance > 0 && margin > 0 && rejectionDistance >= autoDistance))
+            autoProbability = d.readFloat(); rejectionDistance = d.readFloat(); distanceWeight = d.readFloat();
+            if (!(autoProbability > 0 && autoProbability < 1 && rejectionDistance > 0 && distanceWeight > 0))
                 throw new IOException("Sai ngưỡng nhận dạng chữ cái");
             for (int i = 0; i < count; i++) {
                 int length = d.readInt();
@@ -68,25 +73,103 @@ public final class FingerspellingClassifier {
             }
             for (char c : ALPHABET.toCharArray()) if (templates.stream().noneMatch(t -> t.label.charAt(0) == c))
                 throw new IOException("Thiếu dữ liệu chữ " + c);
+            int members = d.readInt();
+            if (members < 1 || members > 10) throw new IOException("Sai số mạng nhận dạng chữ cái");
+            int[] sizes = {size * HIDDEN, HIDDEN, 3 * HIDDEN * HIDDEN, HIDDEN, 3 * HIDDEN * HIDDEN, HIDDEN, 2 * HIDDEN * LETTERS, LETTERS};
+            for (int m = 0; m < members; m++) {
+                float[][] net = new float[sizes.length][];
+                for (int w = 0; w < sizes.length; w++) {
+                    net[w] = new float[sizes[w]];
+                    for (int k = 0; k < sizes[w]; k++) {
+                        net[w][k] = d.readFloat();
+                        if (!Float.isFinite(net[w][k])) throw new IOException("Trọng số không hợp lệ");
+                    }
+                }
+                nets.add(net);
+            }
         }
     }
 
     public synchronized Result classify(List<float[][]> raw) {
         float[][] features = FingerspellingFeatures.describe(raw);
-        Map<String, Float> distances = new HashMap<>();
-        List<Template> all = new ArrayList<>(templates);
-        all.addAll(personal);
-        for (Template template : all) {
-            float distance = Math.min(dtw(features, template.features, false), dtw(features, template.features, true));
-            distances.merge(template.label, distance, Math::min);
+        Map<String, Float> distances = new HashMap<>(), own = new HashMap<>();
+        for (Template t : templates) distances.merge(t.label, distance(features, t), Math::min);
+        for (Template t : personal) own.merge(t.label, distance(features, t), Math::min);
+        float[] net = probabilities(features), score = new float[LETTERS];
+        float nearest = Float.POSITIVE_INFINITY, max = Float.NEGATIVE_INFINITY, sum = 0;
+        for (int i = 0; i < LETTERS; i++) {
+            String letter = String.valueOf(ALPHABET.charAt(i));
+            float mine = own.getOrDefault(letter, Float.POSITIVE_INFINITY);
+            score[i] = (float) Math.log(net[i] + 1e-4f) - distanceWeight * distances.get(letter)
+                    + PERSONAL_WEIGHT * Math.max(0f, 1f - mine / PERSONAL_RANGE);
+            distances.merge(letter, mine, Math::min);
+            nearest = Math.min(nearest, distances.get(letter));
+            max = Math.max(max, score[i]);
         }
-        List<Candidate> ranked = new ArrayList<>();
-        for (Map.Entry<String, Float> e : distances.entrySet()) ranked.add(new Candidate(e.getKey(), e.getValue()));
-        ranked.sort((a, b) -> Float.compare(a.distance, b.distance));
-        if (ranked.get(0).distance > rejectionDistance) return new Result(new ArrayList<>(), false, features);
-        boolean automatic = ranked.get(0).distance <= autoDistance
-                && ranked.get(1).distance - ranked.get(0).distance >= margin;
-        return new Result(new ArrayList<>(ranked.subList(0, 3)), automatic, features);
+        if (nearest > rejectionDistance) return new Result(new ArrayList<>(), false, features);
+        for (float v : score) sum += (float) Math.exp(v - max);
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < LETTERS; i++) order.add(i);
+        order.sort((x, y) -> Float.compare(score[y], score[x]));
+        List<Candidate> top = new ArrayList<>();
+        for (int i : order.subList(0, 3)) {
+            String letter = String.valueOf(ALPHABET.charAt(i));
+            top.add(new Candidate(letter, distances.get(letter)));
+        }
+        return new Result(top, 1f / sum >= autoProbability, features);
+    }
+
+    private static float distance(float[][] features, Template t) {
+        return Math.min(dtw(features, t.features, false), dtw(features, t.features, true));
+    }
+
+    /** Trung bình xác suất của các mạng trên tay gốc và tay lật gương (người thuận tay trái). */
+    float[] probabilities(float[][] features) {
+        float[] out = new float[LETTERS];
+        for (float[][] net : nets) for (boolean mirror : new boolean[]{false, true}) {
+            float[][] h = new float[features.length][];
+            for (int t = 0; t < h.length; t++) {
+                h[t] = features[t].clone();
+                if (mirror) for (int k = 0; k < h[t].length; k += 3) h[t][k] = -h[t][k];
+            }
+            h = relu(conv(relu(conv(relu(conv(h, net[0], net[1], 1)), net[2], net[3], 3)), net[4], net[5], 3));
+            float[] pooled = new float[2 * HIDDEN];
+            for (int k = 0; k < HIDDEN; k++) for (float[] row : h) {
+                pooled[k] += row[k] / h.length;
+                pooled[HIDDEN + k] = Math.max(pooled[HIDDEN + k], row[k]); // relu nên luôn >= 0
+            }
+            float[] z = conv(new float[][]{pooled}, net[6], net[7], 1)[0];
+            float max = Float.NEGATIVE_INFINITY, sum = 0;
+            for (float v : z) max = Math.max(max, v);
+            for (float v : z) sum += (float) Math.exp(v - max);
+            for (int i = 0; i < LETTERS; i++) out[i] += (float) Math.exp(z[i] - max) / sum / (2 * nets.size());
+        }
+        return out;
+    }
+
+    /** Conv1D "same" kiểu Keras (kernel = 1 là lớp Dense); trọng số xếp [kernel][vào][ra]. */
+    private static float[][] conv(float[][] in, float[] w, float[] bias, int kernel) {
+        int inputs = in[0].length, outputs = bias.length;
+        float[][] out = new float[in.length][];
+        for (int t = 0; t < in.length; t++) {
+            out[t] = bias.clone();
+            for (int j = 0; j < kernel; j++) {
+                int s = t + j - kernel / 2;
+                if (s < 0 || s >= in.length) continue;
+                for (int i = 0; i < inputs; i++) {
+                    float v = in[s][i];
+                    if (v == 0) continue;
+                    int at = (j * inputs + i) * outputs;
+                    for (int o = 0; o < outputs; o++) out[t][o] += v * w[at + o];
+                }
+            }
+        }
+        return out;
+    }
+
+    private static float[][] relu(float[][] h) {
+        for (float[] row : h) for (int k = 0; k < row.length; k++) row[k] = Math.max(0f, row[k]);
+        return h;
     }
 
     /** Thêm mẫu của chính người dùng cho một chữ họ đã xác nhận; chỉ giữ PERSONAL_PER_LETTER mẫu mới nhất. */

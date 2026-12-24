@@ -95,6 +95,44 @@ public final class VslLandmarks {
         return a > b ? seq : new ArrayList<>(seq.subList(a, b + 1));
     }
 
+    /**
+     * Khi cổ tay của Pose lệch (ngồi sát camera, tay ngoài khung), assignHands có thể đặt bàn tay duy nhất nhầm ô
+     * trái/phải và mô hình nhận sai hẳn. Ký hiệu một tay vì vậy được thử ở cả hai ô.
+     * @return {gom về ô chiếm đa số, gom về ô còn lại, và đoạn gốc nếu ô bị đổi giữa chừng}; hai tay thì chỉ đoạn gốc
+     */
+    static List<List<float[][]>> slotVariants(List<float[][]> seq) {
+        int left = 0, right = 0, both = 0;
+        for (float[][] r : seq) {
+            boolean l = !Float.isNaN(r[0][0]), rt = !Float.isNaN(r[21][0]);
+            if (l && rt) both++;
+            else if (l) left++;
+            else if (rt) right++;
+        }
+        List<List<float[][]>> out = new ArrayList<>();
+        if (both > .2f * (left + right + both)) {
+            out.add(seq);
+            return out;
+        }
+        int minority = left > right ? 21 : 0, majority = 21 - minority;
+        List<float[][]> main = new ArrayList<>(), other = new ArrayList<>();
+        for (float[][] r : seq) {
+            boolean wrong = Float.isNaN(r[majority][0]) && !Float.isNaN(r[minority][0]);
+            main.add(wrong ? swapHands(r) : r);
+            other.add(wrong ? r : swapHands(r));
+        }
+        out.add(main);
+        out.add(other);
+        if (left > 0 && right > 0) out.add(seq);
+        return out;
+    }
+
+    private static float[][] swapHands(float[][] row) {
+        float[][] out = row.clone();
+        System.arraycopy(row, 0, out, 21, 21);
+        System.arraycopy(row, 21, out, 0, 21);
+        return out;
+    }
+
     /** Lấy mẫu lại về T khung theo chỉ số gần nhất: floor(i * n / T). */
     public static float[][][] resample(List<float[][]> seq) {
         float[][][] out = new float[T][][];

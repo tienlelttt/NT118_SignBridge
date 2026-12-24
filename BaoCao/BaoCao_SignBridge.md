@@ -14,7 +14,7 @@ SQLite lưu từ điển, câu nhanh, nháp, ký hiệu tự dạy và dữ li�
 
 ## 3. Hai chiều phiên dịch
 
-Ký hiệu → landmark → cắt đoạn → phân loại top-3 → tự nhận theo ngưỡng hoặc người dùng chọn → ghép câu → chữ lớn/TTS. Chiều ngược lại dùng giọng nói/chữ gõ → khớp cụm từ → phụ đề và hình động khung xương. Mô hình chưa xử lý câu ký hiệu liên tục hoặc biểu cảm khuôn mặt. Xem chuong_phien_dich.md để có mô tả chi tiết.
+Ký hiệu → landmark → cắt đoạn → phân loại top-3 → tự nhận theo ngưỡng hoặc người dùng chọn → ghép câu → chữ lớn/TTS. Chiều ngược lại dùng giọng nói/chữ gõ → khớp cụm từ → phụ đề có tô đậm phần đã có ký hiệu. Mô hình chưa xử lý câu ký hiệu liên tục hoặc biểu cảm khuôn mặt. Xem chuong_phien_dich.md để có mô tả chi tiết.
 
 ## 4. Từ điển, Học và dữ liệu
 

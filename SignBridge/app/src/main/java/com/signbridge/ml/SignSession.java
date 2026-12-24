@@ -233,6 +233,16 @@ public class SignSession implements HandTracker.Listener {
         tracker.runInBackground(() -> {
             try {
                 VslClassifier.Result res = classifier(context).classify(seg, topK);
+                if (BuildConfig.DEBUG) {
+                    int left = 0, right = 0;
+                    for (float[][] row : seg) {
+                        if (!Float.isNaN(row[0][0])) left++;
+                        if (!Float.isNaN(row[21][0])) right++;
+                    }
+                    StringBuilder summary = new StringBuilder("frames=" + seg.size() + " left=" + left + " right=" + right);
+                    for (VslClassifier.Candidate c : res.top) summary.append(' ').append(c.label).append(':').append(c.score);
+                    Log.d("VslSign", summary.toString());
+                }
                 post(() -> {
                     if (!closed && !spellingMode && generation == modeGeneration) listener.onSign(res);
                 });

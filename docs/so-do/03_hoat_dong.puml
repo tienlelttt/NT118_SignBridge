@@ -88,7 +88,7 @@ else (Không)
 endif
 :Tô đậm phần câu có ký hiệu;
 if (Có ký hiệu khớp?) then (Có)
-  :Phát hình động ký hiệu;
+  :Hiện phụ đề có tô đậm;
 else (Không)
   :Chỉ hiển thị phụ đề;
 endif

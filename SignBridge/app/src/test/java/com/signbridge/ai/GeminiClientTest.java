@@ -64,6 +64,13 @@ public class GeminiClientTest {
     }
 
     @Test
+    public void cloudErrorNeverShowsBareErrorCode() {
+        assertEquals("Chưa kết nối được máy chủ AI", GeminiClient.cloudError("NOT_FOUND", "NOT_FOUND"));
+        assertEquals("Chưa kết nối được máy chủ AI", GeminiClient.cloudError(null, "Unable to resolve host"));
+        assertEquals("Bạn gửi quá nhanh", GeminiClient.cloudError("RESOURCE_EXHAUSTED", "Bạn gửi quá nhanh"));
+    }
+
+    @Test
     public void lastModelErrorIsReportedOnce() throws Exception {
         server.enqueue(new MockResponse().setResponseCode(503));
         server.enqueue(new MockResponse().setResponseCode(503).setBody("{\"error\":{\"message\":\"busy\"}}"));

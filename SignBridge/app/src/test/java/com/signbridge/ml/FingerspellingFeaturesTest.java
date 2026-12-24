@@ -12,8 +12,9 @@ import java.util.List;
 import java.util.Scanner;
 
 public class FingerspellingFeaturesTest {
-    private JSONArray fixtures() throws Exception {
-        InputStream in = getClass().getClassLoader().getResourceAsStream("fingerspelling_preprocess_fixture.json");
+    private JSONArray fixtures() throws Exception { return fixtures("fingerspelling_preprocess_fixture.json"); }
+    private JSONArray fixtures(String name) throws Exception {
+        InputStream in = getClass().getClassLoader().getResourceAsStream(name);
         assertNotNull(in);
         try (Scanner scanner = new Scanner(in, StandardCharsets.UTF_8.name()).useDelimiter("\\A")) {
             return new JSONArray(scanner.next());
@@ -48,6 +49,18 @@ public class FingerspellingFeaturesTest {
             JSONObject sample = cases.getJSONObject(c);
             FingerspellingClassifier.Result result = classifier.classify(rows(sample.getJSONArray("raw")));
             assertEquals(sample.getString("label"), result.top.get(0).letter);
+        }
+    }
+    @Test public void networkMatchesPython() throws Exception {
+        FingerspellingClassifier classifier = new FingerspellingClassifier(new FileInputStream("src/main/assets/fingerspelling_model.bin"));
+        JSONArray cases = fixtures("fingerspelling_net_fixture.json");
+        assertTrue(cases.length() > 0);
+        for (int c = 0; c < cases.length(); c++) {
+            JSONObject sample = cases.getJSONObject(c);
+            float[] actual = classifier.probabilities(FingerspellingFeatures.describe(rows(sample.getJSONArray("raw"))));
+            for (int i = 0; i < actual.length; i++)
+                assertEquals("case " + c + " " + i, sample.getJSONArray("net").getDouble(i), actual[i], 1e-3);
+            assertEquals(sample.getString("label"), classifier.classify(rows(sample.getJSONArray("raw"))).top.get(0).letter);
         }
     }
 }

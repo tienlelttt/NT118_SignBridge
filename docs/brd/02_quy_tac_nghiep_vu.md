@@ -30,8 +30,8 @@
 | BR-13 | Khớp chữ → ký hiệu offline theo cách tham lam, ưu tiên cụm dài nhất (tối đa 5 từ). | `SignMatcher.MAX_WORDS` |
 | BR-14 | Từ đơn thuộc nhóm hư từ và xưng hô (em, anh, chị, bạn, có, không, của, ...) bị bỏ qua; cụm dài hơn chứa chúng vẫn được khớp (ví dụ "không hiểu"). | `SignMatcher.SKIP_SINGLE` |
 | BR-15 | Các cụm có nghĩa khác khi tách rời (vui lòng, làm ơn, xin mời, phải không, được không, ...) không được khớp phần nào. | `SignMatcher.BLOCK_PHRASES` |
-| BR-16 | Hai ký hiệu giống nhau liền kề chỉ phát một lần. | `SignMatcher.match` |
-| BR-17 | Phần câu đã có ký hiệu được tô đậm và gạch chân trong phụ đề để người khiếm thính biết phần nào cần đọc chữ. | `SignMatcher.coverage`, `TranslateFragment.playSigns` |
+| BR-16 | Hai ký hiệu giống nhau liền kề chỉ lấy một lần. | `SignMatcher.match` |
+| BR-17 | Phần câu đã có ký hiệu được tô đậm và gạch chân trong phụ đề để người khiếm thính biết phần nào cần đọc chữ. | `SignMatcher.coverage`, `TranslateFragment.highlightSigns` |
 | BR-18 | Khi AI sẵn sàng, ký hiệu được trích bằng Gemini nhưng chỉ chấp nhận mã nằm trong từ vựng (tối đa 8); kết quả rỗng hoặc lỗi thì dùng BR-13. | `functions/prompts.js` (`extract`), `TranslateFragment.onHearingText` |
 | BR-19 | Khi đọc to câu, micro đang nghe được tắt để không thu lại chính giọng đọc. | `TranslateFragment.deliverSentence` |
 
@@ -127,8 +127,8 @@
 
 | Mã | Quy tắc | Nguồn |
 |---|---|---|
-| BR-66 | Chế độ Đánh vần xử lý từng chữ trong bảng 29 chữ cái tiếng Việt trên thiết bị. Người dùng ra dấu trọn chữ rồi hạ tay hoặc bấm **Chốt chữ**. | `FingerspellingSegmenter`, `FingerspellingClassifier.ALPHABET` |
-| BR-67 | Bộ phân loại so khớp chuỗi chuyển động bằng DTW. Ngưỡng khoảng cách và chênh lệch với ứng viên kế tiếp quyết định tự nhận, hiện tối đa ba gợi ý hoặc yêu cầu thử lại. | `FingerspellingClassifier.classify` |
+| BR-66 | Chế độ Đánh vần xử lý từng chữ trong bảng 29 chữ cái tiếng Việt trên thiết bị. Người dùng ra dấu trọn chữ rồi hạ tay (ra khỏi khung, hoặc thấp hẳn xuống dù vẫn trong khung) hoặc bấm **Chốt chữ**. | `FingerspellingSegmenter`, `FingerspellingClassifier.ALPHABET` |
+| BR-67 | Bộ phân loại kết hợp mạng Conv1D với so khớp DTW trên mẫu chuẩn và mẫu cá nhân. Ngưỡng xác suất quyết định tự nhận hay kèm gợi ý sửa; ngưỡng khoảng cách quyết định yêu cầu thử lại. | `FingerspellingClassifier.classify` |
 | BR-68 | Chữ được nối liền trong ô ghép từ. Người dùng có thể sửa, thêm dấu thanh cho nguyên âm, xóa chữ cuối và bấm **Thêm từ** để đưa từ vào dải từ của câu. | `FingerspellingComposer`, `TranslateFragment` |
 | BR-69 | Khi người dùng xác nhận hoặc sửa thành chữ đúng từ một đoạn camera có đặc trưng, ứng dụng giữ tối đa ba mẫu gần nhất cho mỗi chữ trong bộ nhớ riêng của app. Xóa ngay chữ vừa xác nhận có thể hoàn tác mẫu tương ứng; **Mẫu → Xóa mẫu của tôi** xóa toàn bộ mẫu cá nhân. | `SignSession.learnSpelling`, `forgetSpelling`, `clearPersonalSpelling` |
 

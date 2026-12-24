@@ -102,6 +102,50 @@ public class VslModelDeviceTest {
         }
     }
 
+    /** Dạy bằng một tay thì tay kia, hoặc bàn tay bị Pose gán nhầm ô, vẫn phải nhận ra. */
+    @Test
+    public void taughtSignIsRecognisedWithEitherHand() throws Exception {
+        var inst = InstrumentationRegistry.getInstrumentation();
+        JSONArray cases = new JSONArray(read(inst.getContext().getAssets().open("vsl_device_fixture.json")));
+        int[] passed = new int[3];
+        try (VslClassifier clf = new VslClassifier(inst.getTargetContext())) {
+            for (int i = 0; i < cases.length(); i++) {
+                List<float[][]> taught = readSegment(cases.getJSONObject(i).getJSONArray("raw"));
+                int left = 0, right = 0;
+                for (float[][] r : taught) {
+                    if (!Float.isNaN(r[0][0])) left++;
+                    if (!Float.isNaN(r[21][0])) right++;
+                }
+                int hidden = left > right ? 21 : 0; // mẫu có sẵn đều hai tay: che tay ít thấy hơn thành ký hiệu một tay
+                for (float[][] r : taught) for (int k = 0; k < 21; k++) r[hidden + k] = new float[]{Float.NaN, Float.NaN, Float.NaN};
+                clf.setCustom(Map.of("SOS", VslClassifier.prototype(List.of(clf.classify(taught, 1).embedding))));
+                List<float[][]> otherHand = new ArrayList<>(), wrongSlot = new ArrayList<>();
+                for (float[][] r : taught) {
+                    otherHand.add(swapSides(r, true));
+                    wrongSlot.add(swapSides(r, false));
+                }
+                List<List<float[][]>> signed = List.of(taught, otherHand, wrongSlot);
+                for (int k = 0; k < 3; k++) if (clf.classify(signed.get(k), 1).scoreOf("SOS") >= .7f) passed[k]++;
+            }
+        }
+        String summary = "cùng tay " + passed[0] + ", tay kia " + passed[1] + ", nhầm ô " + passed[2] + " trên " + cases.length();
+        android.util.Log.d("VslSign", summary);
+        assertEquals(summary, cases.length(), passed[0]);
+        assertEquals(summary, cases.length(), passed[2]);
+        assertTrue(summary, passed[1] >= cases.length() * .9f);
+    }
+
+    /** Đổi ô tay trái/phải; {@code mirror} = lật cả người (làm bằng tay kia thật). */
+    private static float[][] swapSides(float[][] row, boolean mirror) {
+        int[] pose = {0, 2, 1, 4, 3, 6, 5, 8, 7, 10, 9};
+        float[][] out = new float[row.length][];
+        for (int i = 0; i < row.length; i++) {
+            out[i] = row[i < 42 ? (i + 21) % 42 : mirror ? 42 + pose[i - 42] : i].clone();
+            if (mirror) out[i][0] = 1 - out[i][0];
+        }
+        return out;
+    }
+
     @Test
     public void dictionaryAndReferencesCoverEveryModelLabel() throws Exception {
         Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();

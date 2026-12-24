@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -72,7 +71,9 @@
                 android:layout_gravity="bottom|end"
                 android:layout_margin="6dp"
                 android:contentDescription="Đổi camera"
-                app:icon="@drawable/ic_flip_camera" />
+                app:backgroundTint="@color/camera_button"
+                app:icon="@drawable/ic_flip_camera"
+                app:iconTint="@color/white" />
         </FrameLayout>
     </com.google.android.material.card.MaterialCardView>
 

@@ -39,7 +39,10 @@ public class DialogActions extends ViewGroup {
             v.measure(MeasureSpec.makeMeasureSpec(paired ? half : inner, MeasureSpec.EXACTLY), any);
             if (!(paired && v == side)) height += (height > 0 ? gap : 0) + v.getMeasuredHeight();
         }
-        setMeasuredDimension(width, height + getPaddingTop() + getPaddingBottom());
+        height += getPaddingTop() + getPaddingBottom();
+        // AlertDialogLayout chừa chỗ cho hàng nút theo chiều cao tối thiểu (như ButtonBarLayout): thiếu thì danh sách dài đẩy mất nút
+        if (getMinimumHeight() != height) setMinimumHeight(height);
+        setMeasuredDimension(width, height);
     }
 
     @Override
