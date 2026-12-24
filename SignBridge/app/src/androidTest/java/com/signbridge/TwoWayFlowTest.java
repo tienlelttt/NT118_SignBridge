@@ -1,5 +1,6 @@
 package com.signbridge;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -38,6 +39,10 @@ public class TwoWayFlowTest {
         InstrumentationRegistry.getInstrumentation().getUiAutomation().grantRuntimePermission(PKG, Manifest.permission.RECORD_AUDIO);
         DbHelper.get(c).clearDraft();
         d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+        open(c);
+    }
+
+    private void open(Context c) {
         Intent i = c.getPackageManager().getLaunchIntentForPackage(PKG);
         assertNotNull(i);
         c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -71,6 +76,23 @@ public class TwoWayFlowTest {
         find(By.desc("Gõ chữ để đọc to")).click();
         typeInDialog("Tôi cần gặp bác sĩ");
         assertNotNull(d.wait(Until.findObject(By.res(PKG, "tvForHearing").text("Tôi cần gặp bác sĩ")), WAIT));
+    }
+
+    /** Đổi tab thì câu đang nói còn nguyên; mở lại app thì không hiện câu cũ nhưng nháp vẫn còn để lưu. */
+    @Test
+    public void reopeningHidesOldSentenceButKeepsDraft() {
+        Context c = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        find(By.desc("Gõ chữ để đọc to")).click();
+        typeInDialog("Tôi cần gặp bác sĩ");
+        find(By.res(PKG, "tvForHearing").text("Tôi cần gặp bác sĩ"));
+        find(By.text("Học")).click();
+        d.wait(Until.gone(By.res(PKG, "tvForHearing")), WAIT);
+        find(By.text("Phiên dịch")).click();
+        find(By.res(PKG, "tvForHearing").text("Tôi cần gặp bác sĩ"));
+
+        open(c);
+        find(By.res(PKG, "tvForHearing").text(c.getString(R.string.translate_hearing_hint)));
+        assertEquals("Tôi cần gặp bác sĩ", DbHelper.get(c).getDraft().get(0).text);
     }
 
     @Test

@@ -85,7 +85,7 @@
 | AC-03.2 | Edge Case | Khi hội thoại rỗng, thì hiện "Chưa có nội dung hội thoại để lưu". |
 | AC-03.3 | Edge Case | Khi chưa đăng nhập, thì hiện hộp "Cần đăng nhập"; đăng nhập xong thì tự mở hộp đặt tên để lưu tiếp. |
 | AC-03.4 | Edge Case | **Mục tiêu.** Khi mất mạng, thao tác lưu hiển thị **Chờ đồng bộ** và giữ bản có thể khôi phục sau khi mở lại app. Khi có mạng, máy chủ xác nhận thì đổi thành **Đã đồng bộ**. |
-| AC-03.5 | Edge Case | Khi ứng dụng bị tắt giữa chừng, thì lần mở sau các câu đã nói được khôi phục từ nháp. |
+| AC-03.5 | Edge Case | Khi ứng dụng bị tắt giữa chừng, thì lần mở sau các câu đã nói vẫn còn trong nháp để lưu; màn hình bắt đầu trống, không hiện lại câu cũ. |
 | AC-03.6 | Error Case | **Mục tiêu.** Khi máy chủ từ chối ghi, hiển thị **Lưu thất bại**, cho mở lại bản nháp và thử lại cùng lần lưu mà không tạo hội thoại trùng. |
 
 #### 3.2.4. US-04: Thẻ khẩn cấp (FR-13)
