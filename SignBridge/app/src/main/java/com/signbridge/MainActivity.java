@@ -52,12 +52,15 @@ public class MainActivity extends AppCompatActivity {
     public static class Conversation extends ViewModel {
         public final List<Message> messages = new ArrayList<>();
         public final List<SignEntry> words = new ArrayList<>();
+        /** Câu có id tới mốc này là của lần mở app trước: giữ trong nháp để lưu, không hiện lại trên màn hình. */
+        public long oldDraftEnd;
         private boolean restored;
 
         public void restoreDraft(DbHelper db) {
             if (restored) return;
             restored = true;
             if (messages.isEmpty()) messages.addAll(db.getDraft());
+            if (!messages.isEmpty()) oldDraftEnd = messages.get(messages.size() - 1).id;
         }
     }
 

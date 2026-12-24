@@ -1,6 +1,6 @@
 "use strict";
 // Giao diện dashboard. Màu, bo góc, chữ Be Vietnam Pro và logo lấy theo app (SignBridge/app/src/main/res).
-// Không có JavaScript phía trình duyệt (CSP chặn hết script).
+// Không có JavaScript phía trình duyệt, trừ nút hiện mật khẩu ở trang đăng nhập (CSP chỉ cho chạy đúng đoạn SHOW_PASSWORD).
 const { dayKey, lastActive, activeDays, periodStats, learningStats } = require("./stats");
 const { EXPORTS } = require("./export");
 
@@ -146,6 +146,9 @@ background:radial-gradient(18rem 18rem at 50% 46%,rgba(147,197,253,.35),transpar
 .login .main{padding:2.5rem 3rem;display:flex;flex-direction:column;gap:.35rem;justify-content:center}
 .login .form{gap:1.1rem;margin-top:1.5rem}.login .field{gap:.4rem}
 .login input{padding:.8rem 1rem;background:#fff;border:1px solid #C3CBD8}.login input:focus{border-color:var(--primary)}
+.password{position:relative}.password input{padding-right:3.4rem}.password input::-ms-reveal{display:none}
+.eye{position:absolute;right:.2rem;bottom:.2rem;width:2.75rem;height:2.75rem;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--muted);cursor:pointer}
+.eye[hidden],.eye[aria-pressed=false] .off{display:none}
 .login .btn{padding:.85rem 1rem;font-size:1rem;margin-top:.4rem}
 .login .env{margin-top:1.5rem;text-align:center;background:none;padding:0;color:var(--muted)}
 .dialog{max-width:28rem;margin:3rem auto;display:flex;flex-direction:column;gap:.9rem;width:100%}
@@ -486,20 +489,26 @@ const HAND = `<svg class="hand" viewBox="0 10 230 230" aria-hidden="true">
 ${JOINTS.map(([x, y], n) => `<circle cx="${x}" cy="${y}" r="${n && n % 4 === 0 ? 6.5 : 4.5}" fill="${n && n % 4 === 0 ? "#FDE68A" : "#fff"}"/>`).join("")}
 <rect x="138" y="176" width="88" height="34" rx="17" fill="#fff"/><text x="182" y="198" text-anchor="middle" font-size="14" font-weight="600" fill="#1D4ED8">Xin chào</text></svg>`;
 
+// Gửi form thì trả ô về kiểu password: trình duyệt không lưu mật khẩu vào lịch sử nhập chữ.
+const SHOW_PASSWORD = `const eye=document.querySelector(".eye"),box=document.querySelector("[name=password]");
+const show=(on)=>{box.type=on?"text":"password";eye.setAttribute("aria-pressed",on)};
+eye.hidden=false;eye.onclick=()=>{show(box.type==="password");box.focus()};box.form.onsubmit=()=>show(false)`;
+
 const loginPage = (ctx, email = "", error = "") => page("Đăng nhập · SignBridge admin", `<div class="center"><main class="card login">
 <div class="side"><div class="name">${LOGO}SignBridge</div>${HAND}<h2>Cầu nối giữa ký hiệu và lời nói</h2></div>
 <div class="main"><h1>Đăng nhập quản trị</h1><p class="muted">Dùng tài khoản đã được cấp quyền</p>
 <form class="form" method="post" action="/login"><input type="hidden" name="token" value="${ctx.token}">
 ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}
 <label class="field">Email<input name="email" type="email" required maxlength="200" autocomplete="username"${email ? "" : " autofocus"} value="${esc(email)}"></label>
-<label class="field">Mật khẩu<input name="password" type="password" required maxlength="100" autocomplete="current-password"${email ? " autofocus" : ""}></label>
+<div class="password"><label class="field">Mật khẩu<input name="password" type="password" required maxlength="100" autocomplete="current-password"${email ? " autofocus" : ""}></label>
+<button class="eye" type="button" hidden aria-label="Hiện mật khẩu" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path class="off" d="M4 4l16 16"/></svg></button></div>
 <button class="btn primary">Đăng nhập</button></form>
-${environment(ctx)}</div></main></div>`);
+${environment(ctx)}</div></main></div><script>${SHOW_PASSWORD}</script>`);
 
 const errorPage = (message) => page("Lỗi · SignBridge admin",
   `<div class="center"><main class="card dialog"><h1>Không thực hiện được</h1><p>${esc(message)}</p><p><a class="btn" href="/">Về trang chính</a></p></main></div>`);
 
 module.exports = {
   esc, overviewPage, statsPage, learningPage, usersPage, userPage, lecturesPage, confirmUserPage, confirmLecturePage, errorPage,
-  loginPage, notifyPage, confirmNotifyPage, logsPage,
+  loginPage, SHOW_PASSWORD, notifyPage, confirmNotifyPage, logsPage,
 };

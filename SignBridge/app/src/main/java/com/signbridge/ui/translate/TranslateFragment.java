@@ -103,6 +103,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private SharedPreferences prefs;
     private List<SignEntry> words;
     private List<Message> messages;
+    private long oldDraftEnd;
     private final Map<String, SignEntry> byCode = new HashMap<>();
     private SignMatcher matcher;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -160,6 +161,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         MainActivity.Conversation vm = new ViewModelProvider(requireActivity()).get(MainActivity.Conversation.class);
         vm.restoreDraft(db);
         messages = vm.messages;
+        oldDraftEnd = vm.oldDraftEnd;
         words = vm.words;
         restoreLastLines();
         speech = new SpeechInput(requireContext(), this);
@@ -426,9 +428,10 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                 }));
     }
 
-    /** Hiện lại câu cuối của mỗi bên sau khi đổi tab / màn hình bị tạo lại / mở lại app (nháp). */
+    /** Hiện lại câu cuối của mỗi bên sau khi đổi tab / màn hình bị tạo lại. Câu của lần mở app trước thì không. */
     private void restoreLastLines() {
         for (Message m : messages) {
+            if (m.id <= oldDraftEnd) continue;
             if (m.fromDeaf) {
                 b.tvForHearing.setText(m.text);
             } else {

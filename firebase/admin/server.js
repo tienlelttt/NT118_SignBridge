@@ -30,6 +30,7 @@ function appVersion() {
   return fs.existsSync(file) ? fs.readFileSync(file, "utf8").match(/versionCode = (\d+)/)?.[1] || "" : "";
 }
 
+const SCRIPT_HASH = `sha256-${crypto.createHash("sha256").update(views.SHOW_PASSWORD).digest("base64")}`;
 const NEWS_KINDS = { lecture: "Video mới", update: "Bản cập nhật" };
 
 /** Kiểm tra thông báo nhập từ form. App đọc đúng các trường này (xem News.java). */
@@ -241,7 +242,7 @@ function createServer({ auth, db, messaging = null, signIn, project, real, timeo
     res.writeHead(status, {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
-      "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; form-action 'self'; frame-ancestors 'none'",
+      "content-security-policy": `default-src 'none'; script-src '${SCRIPT_HASH}'; style-src 'unsafe-inline'; font-src 'self'; form-action 'self'; frame-ancestors 'none'`,
       "referrer-policy": "same-origin",
       "x-content-type-options": "nosniff",
       ...headers,

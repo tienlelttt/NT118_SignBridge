@@ -100,6 +100,14 @@ test("liệt kê, chống CSRF, khóa và xóa", async () => {
   assert.ok((await call("/logs")).body.includes(ADMIN.email));
 });
 
+test("đăng nhập: CSP cho chạy đúng đoạn script của nút hiện mật khẩu, không cho script khác", async () => {
+  const page = await call("/login");
+  const script = page.body.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const hash = require("node:crypto").createHash("sha256").update(script).digest("base64");
+  assert.match(page.headers["content-security-policy"], /script-src '[^' ]+';/);
+  assert.ok(page.headers["content-security-policy"].includes(`script-src 'sha256-${hash}';`));
+});
+
 test("đăng nhập: chặn người lạ, tự mất phiên khi bị gỡ quyền", async () => {
   const stranger = { headers: { cookie: "" } };
   for (const path of ["/", "/users", "/logs", "/export?kind=nguoi-dung"]) {
