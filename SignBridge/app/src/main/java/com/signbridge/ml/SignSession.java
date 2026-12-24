@@ -229,6 +229,10 @@ public class SignSession implements HandTracker.Listener {
                 listener.onSessionError("Camera chưa ghi đủ động tác. Hãy thử ra dấu chậm hơn.");
             return;
         }
+        if (!VslLandmarks.shouldersInFrame(seg)) {
+            listener.onSessionError("Camera chưa thấy hai vai. Hãy lùi ra xa để thấy cả đầu, vai và ngực rồi ra dấu lại.");
+            return;
+        }
         final int generation = modeGeneration;
         tracker.runInBackground(() -> {
             try {

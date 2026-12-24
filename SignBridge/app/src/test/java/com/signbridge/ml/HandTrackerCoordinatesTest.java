@@ -2,6 +2,7 @@ package com.signbridge.ml;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -45,6 +46,19 @@ public class HandTrackerCoordinatesTest {
         assertTrue(Float.isNaN(result.vslRow[0][0]));
         assertEquals(0.38f * 640 / 480, result.vslRow[21][0], 1e-6f);
         assertEquals(0.62f, result.hands.get(0)[0][0], 1e-6f);
+    }
+
+    @Test
+    public void shouldersBelowTheFrameAreNotEnoughToRecogniseAWord() {
+        float[][] low = pose();
+        low[11] = new float[]{0.65f, 1.3f}; // webcam chỉ thấy mặt: Pose đoán vai ở dưới ảnh
+        low[12] = new float[]{0.4f, 1.3f};
+        float[][] seen = HandTracker.frameResult(Collections.singletonList(hand(0.4f, 0.6f)), pose(), 640, 480, true).vslRow;
+        float[][] cut = HandTracker.frameResult(Collections.singletonList(hand(0.4f, 0.6f)), low, 640, 480, true).vslRow;
+        float[][] noPose = HandTracker.frameResult(Collections.singletonList(hand(0.4f, 0.6f)), null, 640, 480, true).vslRow;
+        assertTrue(VslLandmarks.shouldersInFrame(Arrays.asList(seen, seen, cut)));
+        assertFalse(VslLandmarks.shouldersInFrame(Arrays.asList(seen, cut, cut)));
+        assertFalse(VslLandmarks.shouldersInFrame(Arrays.asList(noPose, noPose)));
     }
 
     private static float[][] hand(float x, float y) {
