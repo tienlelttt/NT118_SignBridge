@@ -68,7 +68,6 @@ nav a:hover{background:#fff}
 nav a[aria-current]{background:var(--container);color:var(--on-container)}
 .account{margin-top:auto;display:flex;flex-direction:column;gap:.4rem;align-items:flex-start;overflow-wrap:anywhere}
 .env{font-size:.8rem;padding:.6rem .8rem;border-radius:12px;background:var(--container);color:var(--on-container)}
-.env.real{background:var(--danger);color:#fff;font-weight:600}
 main{display:flex;flex-direction:column;gap:1.25rem;min-width:0}
 h1{font-size:1.75rem;line-height:1.3;letter-spacing:-.01em}
 h2{font-size:1.1rem;line-height:1.4}
@@ -148,7 +147,7 @@ background:radial-gradient(18rem 18rem at 50% 46%,rgba(147,197,253,.35),transpar
 .login .form{gap:1.1rem;margin-top:1.5rem}.login .field{gap:.4rem}
 .login input{padding:.8rem 1rem;background:#fff;border:1px solid #C3CBD8}.login input:focus{border-color:var(--primary)}
 .login .btn{padding:.85rem 1rem;font-size:1rem;margin-top:.4rem}
-.login .env{margin-top:1.5rem;text-align:center}.login .env:not(.real){background:none;padding:0;color:var(--muted)}
+.login .env{margin-top:1.5rem;text-align:center;background:none;padding:0;color:var(--muted)}
 .dialog{max-width:28rem;margin:3rem auto;display:flex;flex-direction:column;gap:.9rem;width:100%}
 @media(max-width:1100px){.tiles.four{grid-template-columns:1fr 1fr}.charts,.halves{grid-template-columns:1fr}}
 @media(max-width:760px){.tiles{grid-template-columns:1fr}.tiles.six{grid-template-columns:1fr 1fr}.shell{grid-template-columns:1fr}aside{position:static;height:auto}nav{flex-direction:row;flex-wrap:wrap}.account{margin-top:0}}
@@ -163,7 +162,7 @@ const NAV = [["/", "Tổng quan", "grid"], ["/stats", "Thống kê", "bars"], ["
   ["/lectures", "Bài giảng", "video"], ["/users", "Người dùng", "users"], ["/notify", "Thông báo", "bell"], ["/logs", "Nhật ký", "list"]];
 
 const environment = ({ project, real }) =>
-  `<p class="env${real ? " real" : ""}">${real ? "PROJECT THẬT – thao tác lên người dùng thật" : "Dữ liệu thử (Emulator)"}<br>${esc(project)}</p>`;
+  (real ? "" : `<p class="env">Dữ liệu thử (Emulator)<br>${esc(project)}</p>`);
 
 function layout(ctx, title, active, content) {
   const links = NAV.map(([href, label, name]) =>
