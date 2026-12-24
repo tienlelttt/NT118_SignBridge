@@ -90,7 +90,7 @@
 
 #### 3.2.4. US-04: Thẻ khẩn cấp (FR-13)
 
-*Là người khiếm thính, tôi muốn có thẻ y tế khẩn cấp và nút gọi cứu hộ để được giúp đỡ khi không thể nói.*
+*Là người khiếm thính, tôi muốn có thẻ y tế khẩn cấp và nút gọi cứu hộ để được giúp đỡ khi khó giao tiếp bằng lời.*
 
 **Bảng 3.5: Acceptance Criteria của US-04**
 
@@ -98,9 +98,9 @@
 |---|---|---|
 | AC-04.1 | Happy Case | Khi tôi nhập thông tin hợp lệ và lưu, thì thẻ hiển thị dạng "Nhãn: giá trị" cho nhân viên y tế, kèm nút đọc to, gọi 115/114/113, gọi và nhắn người thân. |
 | AC-04.2 | Error Case | Khi năm sinh, nhóm máu hoặc số điện thoại sai định dạng, thì trường đó báo lỗi cụ thể và không lưu. |
-| AC-04.3 | Edge Case | Khi tôi để trống mọi trường, thì thẻ mở thẳng chế độ sửa. |
-| AC-04.4 | Edge Case | Khi chưa có số người liên hệ, thì nút gọi và nhắn người thân bị vô hiệu. |
-| AC-04.5 | Happy Case | Khi tôi bấm nhắn tin, thì app SMS mở với nội dung khẩn cấp soạn sẵn; tôi tự bấm gửi. |
+| AC-04.3 | Edge Case | Khi tôi để trống mọi trường, thì thẻ vẫn mở chế độ xem với nút gọi 115/114/113, kèm lời nhắc và nút "Điền". |
+| AC-04.4 | Edge Case | Khi chưa có số người liên hệ, thì nút gọi và nhắn người thân được ẩn, thay bằng lời nhắc thêm số. |
+| AC-04.5 | Happy Case | Khi tôi bấm nhắn tin, thì app SMS mở với nội dung khẩn cấp soạn sẵn kèm link vị trí (nếu tôi cho phép); tôi tự bấm gửi. |
 
 #### 3.2.5. US-05: Luyện tập ký hiệu (FR-16, FR-17, FR-19, FR-20)
 
@@ -219,7 +219,7 @@ Mỗi Use Case dưới đây khớp với một hình elip trong sơ đồ Use C
 | Actor | Người dùng |
 | Mô tả | Thêm, sửa, xóa thẻ câu nhanh hoặc khôi phục các thẻ mặc định đã xóa. |
 | Điều kiện tiên quyết | Không bắt buộc đăng nhập. |
-| Luồng chính | 1. Người dùng chọn thao tác trên tab Câu nhanh. 2. Thêm: bấm "Thêm câu", nhập nội dung, nhóm, biểu tượng rồi lưu. 3. Sửa: nhấn giữ thẻ, chọn Sửa, chỉnh rồi lưu. 4. Xóa: nhấn giữ thẻ, chọn Xóa và xác nhận. 5. Khôi phục: bấm biểu tượng khôi phục. 6. Hệ thống cập nhật `quick_cards` và tải lại danh sách. |
+| Luồng chính | 1. Người dùng chọn thao tác trên tab Câu nhanh. 2. Thêm: bấm "Thêm câu", nhập nội dung, nhóm, biểu tượng rồi lưu. 3. Sửa: nhấn giữ thẻ, chỉnh rồi lưu. 4. Xóa: nhấn giữ thẻ, bấm "Xóa câu này"; có thể bấm "Hoàn tác" ngay sau đó. 5. Khôi phục: bấm biểu tượng khôi phục. 6. Hệ thống cập nhật `quick_cards` và tải lại danh sách. |
 | Luồng ngoại lệ | 2a/3a. Nội dung rỗng hoặc quá 200 ký tự: báo lỗi tại ô nhập, không lưu. 2b. Biểu tượng để trống: dùng biểu tượng mặc định. 5a. Không có thẻ mặc định nào bị xóa: không thêm gì. |
 | Hậu điều kiện | Bảng `quick_cards` phản ánh thay đổi; thẻ do người dùng tạo không bị ảnh hưởng bởi thao tác khôi phục. |
 
@@ -246,7 +246,7 @@ Mỗi Use Case dưới đây khớp với một hình elip trong sơ đồ Use C
 | Mô tả | Hiển thị thẻ khẩn cấp toàn màn hình và liên hệ dịch vụ khẩn cấp hoặc người thân. |
 | Điều kiện tiên quyết | Không bắt buộc đăng nhập. Muốn gọi hoặc nhắn người thân thì thẻ phải có số điện thoại. |
 | Luồng chính | 1. Người dùng bấm SOS ở tab Câu nhanh hoặc lối tắt "Khẩn cấp". 2. Hệ thống hiển thị thẻ toàn màn hình. 3. Người dùng đưa thẻ cho nhân viên y tế hoặc chọn thao tác: gọi 115/114/113, gọi người thân, nhắn tin người thân, đọc to. 4. Hệ thống mở trình gọi điện, ứng dụng SMS với nội dung soạn sẵn, hoặc đọc to thông tin thẻ. |
-| Luồng ngoại lệ | 2a. Thẻ chưa có thông tin: mở chế độ sửa (UC06). 3a. Chưa có số người thân: nút gọi và nhắn người thân bị vô hiệu. |
+| Luồng ngoại lệ | 2a. Thẻ chưa có thông tin: vẫn hiện nút gọi 115/114/113, kèm nút "Điền" (UC06). 3a. Chưa có số người thân: nút gọi và nhắn người thân được ẩn, thay bằng lời nhắc thêm số (UC06). |
 | Hậu điều kiện | Không có dữ liệu nào rời khỏi máy trừ khi người dùng tự bấm gọi hoặc gửi tin. |
 
 **Bảng 3.16: UC08 – Tra cứu từ điển**

@@ -265,6 +265,17 @@ public class DbHelper extends SQLiteOpenHelper {
         getWritableDatabase().delete("quick_cards", "id=?", new String[]{String.valueOf(id)});
     }
 
+    /** Hoàn tác xóa: giữ nguyên id nên thẻ về đúng chỗ cũ. */
+    public void undoDeleteCard(QuickCard q) {
+        ContentValues v = new ContentValues();
+        v.put("id", q.id);
+        v.put("text", q.text);
+        v.put("category", q.category);
+        v.put("emoji", q.emoji);
+        v.put("is_default", q.isDefault ? 1 : 0);
+        getWritableDatabase().insert("quick_cards", null, v);
+    }
+
     /** Thêm lại các thẻ mặc định đã bị xóa (không đụng thẻ người dùng tự tạo). */
     public int restoreDefaultCards() {
         return SeedData.restoreMissingCards(getWritableDatabase());

@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -14,152 +13,206 @@
         app:navigationIcon="@drawable/ic_arrow_back" />
 
     <!-- Chế độ hiển thị -->
-    <LinearLayout
+    <ScrollView
         android:id="@+id/viewMode"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:layout_weight="1">
 
-        <ScrollView
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-            <LinearLayout
-                android:animateLayoutChanges="true"
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                app:cardBackgroundColor="?attr/colorError">
 
-                <com.google.android.material.card.MaterialCardView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:cardBackgroundColor="?attr/colorError"
-                    app:strokeWidth="0dp">
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tôi là người khiếm thính"
+                        android:textColor="?attr/colorOnError"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Xin hãy viết ra giấy hoặc dùng điện thoại này để giao tiếp."
+                        android:textColor="?attr/colorOnError"
+                        android:textSize="15sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSpeakInfo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:backgroundTint="?attr/colorOnError"
+                        android:minHeight="48dp"
+                        android:text="Đọc to cho người bên cạnh"
+                        android:textColor="?attr/colorError"
+                        app:icon="@drawable/ic_volume"
+                        app:iconTint="?attr/colorError" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Nút gọi đứng trước thông tin: thẻ điền dài vẫn thấy ngay, không phải cuộn -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn115"
+                    style="@style/Widget.SB.Button.Tinted"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="4dp"
+                    android:paddingBottom="8dp"
+                    android:text="115\nCấp cứu"
+                    android:textColor="?attr/colorError"
+                    app:icon="@drawable/ic_ambulance"
+                    app:iconGravity="top"
+                    app:iconTint="?attr/colorError" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn114"
+                    style="@style/Widget.SB.Button.Tinted"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="4dp"
+                    android:paddingBottom="8dp"
+                    android:text="114\nCứu hỏa"
+                    android:textColor="?attr/colorError"
+                    app:icon="@drawable/ic_flame"
+                    app:iconGravity="top"
+                    app:iconTint="?attr/colorError" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn113"
+                    style="@style/Widget.SB.Button.Tinted"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="4dp"
+                    android:paddingBottom="8dp"
+                    android:text="113\nCông an"
+                    android:textColor="?attr/colorError"
+                    app:icon="@drawable/ic_police"
+                    app:iconGravity="top"
+                    app:iconTint="?attr/colorError" />
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="12dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="20dp">
+                        android:gravity="center_vertical">
 
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:text="THÔNG TIN KHẨN CẤP"
-                            android:textColor="?attr/colorOnError"
-                            android:textSize="22sp"
-                            android:textStyle="bold" />
+                            android:layout_weight="1"
+                            android:text="Thông tin của tôi"
+                            android:textAppearance="?attr/textAppearanceTitleMedium" />
 
-                        <TextView
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnEdit"
+                            style="@style/Widget.SB.Button.Text"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="Tôi là người khiếm thính. Xin hãy viết ra giấy hoặc dùng điện thoại này để giao tiếp."
-                            android:textColor="?attr/colorOnError"
-                            android:textSize="16sp" />
+                            android:gravity="end|center_vertical"
+                            android:paddingEnd="0dp"
+                            android:minHeight="48dp" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
 
-                <TextView
-                    android:id="@+id/tvInfo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:lineSpacingExtra="8dp"
-                    android:textSize="20sp" />
-            </LinearLayout>
-        </ScrollView>
+                    <TextView
+                        android:id="@+id/tvInfo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingBottom="4dp"
+                        android:text="@string/emergency_empty"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="16dp">
+                    <LinearLayout
+                        android:id="@+id/infoRows"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSpeakInfo"
-                style="@style/Widget.SB.Button.Tinted"
-                android:layout_width="0dp"
-                android:layout_height="60dp"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:text="Đọc to"
-                app:icon="@drawable/ic_volume" />
+                    <LinearLayout
+                        android:id="@+id/contactActions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCall"
-                android:layout_width="0dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:backgroundTint="?attr/colorError"
-                android:text="Gọi người thân"
-                android:textColor="?attr/colorOnError"
-                app:icon="@drawable/ic_phone"
-                app:iconTint="?attr/colorOnError" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCall"
+                            style="@style/Widget.SB.Button.Tinted"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:minHeight="48dp"
+                            android:text="Gọi điện"
+                            app:icon="@drawable/ic_phone" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSms"
+                            style="@style/Widget.SB.Button.Tinted"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="48dp"
+                            android:text="@string/emergency_sms"
+                            app:icon="@drawable/ic_chat" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvSmsHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn115"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:text="115"
-                app:icon="@drawable/ic_ambulance"
-                app:iconTint="?attr/colorError"
-                android:textColor="?attr/colorError"
-                android:textSize="15sp"
-                app:strokeColor="?attr/colorError" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn114"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:text="114"
-                app:icon="@drawable/ic_flame"
-                app:iconTint="?attr/colorError"
-                android:textColor="?attr/colorError"
-                android:textSize="15sp"
-                app:strokeColor="?attr/colorError" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn113"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:text="113"
-                app:icon="@drawable/ic_police"
-                app:iconTint="?attr/colorError"
-                android:textColor="?attr/colorError"
-                android:textSize="15sp"
-                app:strokeColor="?attr/colorError" />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSms"
-            style="@style/Widget.SB.Button.Tinted"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_margin="16dp"
-            android:text="Nhắn tin cho người thân kèm thông tin y tế"
-            app:icon="@drawable/ic_chat" />
-    </LinearLayout>
+    </ScrollView>
 
     <!-- Chế độ chỉnh sửa -->
     <ScrollView
@@ -176,13 +229,21 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="16dp"
+                android:text="@string/emergency_form_intro"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSave"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="12dp"
                 android:text="Lưu thông tin"
-                app:icon="@drawable/ic_check" />
+                app:icon="@drawable/ic_check"
+                app:iconGravity="textStart" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
