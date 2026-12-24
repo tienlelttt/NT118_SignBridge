@@ -47,6 +47,8 @@ Kết quả từng lần chạy nằm ở `vsl/out/report_*.json` (không commit
   trích landmark góc trước và huấn luyện lại trên Kaggle bằng `vsl/kaggle/vsl400_extract.py` + `vsl/kaggle/vsl400_train.py`,
   hướng dẫn từng bước ở `docs/HUONG_DAN_VSL400_KAGGLE.md`.
 - Người dùng tự dạy ký hiệu trong app (few-shot bằng embedding 256 chiều), không cần huấn luyện lại.
+- Ký hiệu nhóm tự ghi (vd. SOS) thành ký hiệu có sẵn cho mọi máy: ghi 5 mẫu bằng màn Dạy ký hiệu, gửi file đóng góp rồi chạy
+  `vsl/add_builtin.py SOS <file.json.gz>` (ghi vào `assets/builtin_signs.tsv`; đổi mô hình thì chạy lại).
 - **Không dùng** các bộ không rõ giấy phép (SSTCN skeleton, Multi-VSL skeleton trên Hugging Face) cho bản phát hành.
 
 ## Tối ưu tới chuẩn dùng thực tế (chỉ dùng tài nguyên miễn phí)

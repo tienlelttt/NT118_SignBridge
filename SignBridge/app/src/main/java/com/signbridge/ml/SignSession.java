@@ -10,10 +10,14 @@ import androidx.lifecycle.LifecycleOwner;
 import com.signbridge.data.DbHelper;
 import com.signbridge.BuildConfig;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -151,11 +155,31 @@ public class SignSession implements HandTracker.Listener {
         else submitSpelling(captured);
     }
 
-    /** Nguyên mẫu (embedding trung bình) của các ký hiệu người dùng đã tự dạy. */
+    /** Nguyên mẫu của ký hiệu nhóm ghi sẵn (builtin_signs.tsv) và ký hiệu người dùng tự dạy; trùng tên thì ưu tiên tự dạy. */
     public static Map<String, float[]> loadCustom(Context c) {
         Map<String, float[]> out = new HashMap<>();
+        try (Reader r = new InputStreamReader(c.getAssets().open("builtin_signs.tsv"), StandardCharsets.UTF_8)) {
+            out = readBuiltin(r);
+        } catch (IOException | IllegalArgumentException e) {
+            Log.e("SignSession", "builtin_signs.tsv", e);
+        }
         for (Map.Entry<String, List<float[]>> e : DbHelper.get(c).getCustomSamples().entrySet())
             out.put(e.getKey(), VslClassifier.prototype(e.getValue()));
+        return out;
+    }
+
+    /** Mỗi dòng: nhãn, rồi EMB số thực, cách nhau bằng tab (sinh bởi ml/vsl/add_builtin.py). */
+    static Map<String, float[]> readBuiltin(Reader in) throws IOException {
+        Map<String, float[]> out = new HashMap<>();
+        BufferedReader r = new BufferedReader(in);
+        for (String line; (line = r.readLine()) != null; ) {
+            if (line.trim().isEmpty()) continue;
+            String[] p = line.split("\t");
+            if (p.length != VslClassifier.EMB + 1) throw new IllegalArgumentException("sai số chiều: " + p[0]);
+            float[] e = new float[VslClassifier.EMB];
+            for (int i = 0; i < e.length; i++) e[i] = Float.parseFloat(p[i + 1]);
+            out.put(p[0], e);
+        }
         return out;
     }
 

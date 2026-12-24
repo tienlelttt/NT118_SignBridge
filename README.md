@@ -119,8 +119,10 @@ Kết quả đánh giá trên người ký không có trong tập huấn luyện
 
 | Tập từ | Top-1 | Top-3 |
 |---|---:|---:|
-| 447 từ đã kiểm định | 62,0% | 78,5% |
-| 195 từ giao tiếp cốt lõi | 62,7% | 82,2% |
+| 447 từ đã kiểm định | 65,5% | 82,9% |
+| 195 từ giao tiếp cốt lõi | 65,9% | 85,6% |
+
+Đo chéo trên 887 video của 12 người ký: học tiếp với nửa số người ký rồi chấm nửa còn lại, ghép 2 mô hình (cùng cách đo, bản trước đạt 61,2% / 77,9% và 61,7% / 81,4%). Bản trong ứng dụng ghép 3 mô hình và học tiếp với cả 12 người ký, nên không còn người ký lạ nào để chấm riêng nó. Script: `SignBridge/ml/vsl/kaggle/finetune.py`.
 
 Với ký hiệu tự dạy, ứng dụng lưu embedding của 5 lần ra dấu và so khớp theo độ tương đồng, nên không cần huấn luyện lại.
 
