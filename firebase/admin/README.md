@@ -64,7 +64,7 @@ npm start
    Gỡ quyền: `npm run admin -- remove <email>`; xem danh sách: `npm run admin -- list`.
 
 Server cần Web API key để kiểm tra mật khẩu: tự đọc từ `SignBridge/app/google-services.json`, hoặc đặt biến `FIREBASE_API_KEY`.
-Góc trang hiện dòng chữ nhỏ **Project thật**; dùng Emulator thì hiện ô xanh **Dữ liệu thử (Emulator)**. Không đặt biến trên thì server luôn dùng Emulator. Cổng khác: đặt biến `PORT`.
+Không đặt biến trên thì server luôn dùng Emulator. Cổng khác: đặt biến `PORT`.
 
 ## Kiểm thử
 

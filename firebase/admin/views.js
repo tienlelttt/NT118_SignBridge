@@ -151,7 +151,6 @@ background:radial-gradient(18rem 18rem at 50% 46%,rgba(147,197,253,.35),transpar
 .eye[hidden],.eye[aria-pressed=false] .off{display:none}
 .login .btn{padding:.85rem 1rem;font-size:1rem;margin-top:.4rem}
 .login .env{margin-top:1.5rem;text-align:center;background:none;padding:0;color:var(--muted)}
-.env.real{background:none;padding:0;color:var(--muted);font-size:.7rem;text-align:right}
 .dialog{max-width:28rem;margin:3rem auto;display:flex;flex-direction:column;gap:.9rem;width:100%}
 @media(max-width:1100px){.tiles.four{grid-template-columns:1fr 1fr}.charts,.halves{grid-template-columns:1fr}}
 @media(max-width:760px){.tiles{grid-template-columns:1fr}.tiles.six{grid-template-columns:1fr 1fr}.shell{grid-template-columns:1fr}aside{position:static;height:auto}nav{flex-direction:row;flex-wrap:wrap}.account{margin-top:0}}
@@ -166,7 +165,7 @@ const NAV = [["/", "Tổng quan", "grid"], ["/stats", "Thống kê", "bars"], ["
   ["/lectures", "Bài giảng", "video"], ["/users", "Người dùng", "users"], ["/notify", "Thông báo", "bell"], ["/logs", "Nhật ký", "list"]];
 
 const environment = ({ project, real }) =>
-  `<p class="env${real ? " real" : ""}">${real ? "Project thật" : `Dữ liệu thử (Emulator)<br>${esc(project)}`}</p>`;
+  (real ? "" : `<p class="env">Dữ liệu thử (Emulator)<br>${esc(project)}</p>`);
 
 function layout(ctx, title, active, content) {
   const links = NAV.map(([href, label, name]) =>
