@@ -142,6 +142,7 @@
                         <androidx.core.widget.NestedScrollView
                             android:layout_width="match_parent"
                             android:layout_height="0dp"
+                            android:layout_marginEnd="40dp"
                             android:layout_weight="1">
 
                             <TextView
@@ -200,6 +201,17 @@
                                 app:iconTint="@color/on_hero_button" />
                         </LinearLayout>
                     </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btnClearLines"
+                        style="@style/Widget.SB.IconButton.OnHero"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|end"
+                        android:layout_margin="8dp"
+                        android:contentDescription="Xóa câu trên màn hình"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_close" />
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Dành cho người khiếm thính -->

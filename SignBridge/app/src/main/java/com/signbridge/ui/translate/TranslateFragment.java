@@ -103,7 +103,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     private SharedPreferences prefs;
     private List<SignEntry> words;
     private List<Message> messages;
-    private long oldDraftEnd;
+    private MainActivity.Conversation conversation;
     private final Map<String, SignEntry> byCode = new HashMap<>();
     private SignMatcher matcher;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -158,11 +158,10 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         List<SignEntry> all = db.getAllSigns();
         matcher = new SignMatcher(all);
         for (SignEntry e : all) byCode.put(e.code, e);
-        MainActivity.Conversation vm = new ViewModelProvider(requireActivity()).get(MainActivity.Conversation.class);
-        vm.restoreDraft(db);
-        messages = vm.messages;
-        oldDraftEnd = vm.oldDraftEnd;
-        words = vm.words;
+        conversation = new ViewModelProvider(requireActivity()).get(MainActivity.Conversation.class);
+        conversation.restoreDraft(db);
+        messages = conversation.messages;
+        words = conversation.words;
         restoreLastLines();
         speech = new SpeechInput(requireContext(), this);
 
@@ -178,6 +177,10 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         b.tvSaveStatus.setOnClickListener(v -> saveConversation());
         b.btnNew.setOnClickListener(v -> newConversation());
         b.chipAi.setOnClickListener(v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
+        b.btnClearLines.setOnClickListener(v -> {
+            if (!messages.isEmpty()) conversation.hiddenEnd = messages.get(messages.size() - 1).id;
+            clearLines();
+        });
         b.fabMic.setOnClickListener(v -> toggleMic());
         b.btnReplay.setOnClickListener(v -> {
             CharSequence said = b.tvForHearing.getText();
@@ -431,7 +434,8 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     /** Hiện lại câu cuối của mỗi bên sau khi đổi tab / màn hình bị tạo lại. Câu của lần mở app trước thì không. */
     private void restoreLastLines() {
         for (Message m : messages) {
-            if (m.id <= oldDraftEnd) continue;
+            if (m.id <= Math.max(conversation.oldDraftEnd, conversation.hiddenEnd)) continue;
+            b.btnClearLines.setVisibility(View.VISIBLE);
             if (m.fromDeaf) {
                 b.tvForHearing.setText(m.text);
             } else {
@@ -439,6 +443,14 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                 b.tvForDeaf.setVisibility(View.VISIBLE);
             }
         }
+    }
+
+    /** Đưa hai phía về trống để nói câu khác. */
+    private void clearLines() {
+        b.tvForHearing.setText(R.string.translate_hearing_hint);
+        b.tvForDeaf.setVisibility(View.GONE);
+        b.tvSpeechStatus.setText(captioning ? MIC_ON : MIC_OFF);
+        b.btnClearLines.setVisibility(View.GONE);
     }
 
     private boolean splitMode() {
@@ -745,6 +757,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     /** Lời người khiếm thính (từ ký hiệu hoặc gõ chữ) → chữ lớn cho người nghe + đọc to. */
     private void deliverSentence(String sentence) {
         if (b == null || sentence.trim().isEmpty()) return;
+        b.btnClearLines.setVisibility(View.VISIBLE);
         b.tvForHearing.setText(sentence);
         b.tvForHearing.setAlpha(0f);
         b.tvForHearing.animate().alpha(1f).setDuration(300).start();
@@ -800,6 +813,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     @Override
     public void onPartial(String text) {
         if (b == null) return;
+        b.btnClearLines.setVisibility(View.VISIBLE);
         b.tvSpeechStatus.setText(text);
         b.tvForDeaf.setText(text); // người khiếm thính đọc được ngay khi người nghe đang nói
         b.tvForDeaf.setVisibility(View.VISIBLE);
@@ -813,6 +827,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
     /** Lời người nghe (nói hoặc gõ) → phụ đề cho người khiếm thính, in đậm phần đã có ký hiệu VSL. */
     private void onHearingText(String text, boolean typed) {
         if (b == null) return;
+        b.btnClearLines.setVisibility(View.VISIBLE);
         b.tvSpeechStatus.setText((typed ? "Đã gõ: “" : "“") + text + "”");
         b.tvForDeaf.setText(text);
         b.tvForDeaf.setVisibility(View.VISIBLE);
@@ -917,8 +932,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                 || messages.get(0).id == draft.get(0).id)) return;
         messages.clear();
         messages.addAll(draft);
-        b.tvForHearing.setText(R.string.translate_hearing_hint);
-        b.tvForDeaf.setVisibility(View.GONE);
+        clearLines();
         restoreLastLines();
     }
 
@@ -967,12 +981,16 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
                 toast("Không thể lưu hội thoại khi tài khoản đang được xóa");
                 return;
             }
-            String def = "Hội thoại " + new SimpleDateFormat("HH:mm dd/MM", Locale.getDefault()).format(new Date());
-            Dialogs.input(requireContext(), "Lưu hội thoại (" + messages.size() + " câu)", "Tên hội thoại", def,
+            List<Message> batch = conversation.toSave();
+            if (batch.isEmpty()) return;
+            Message last = batch.get(batch.size() - 1);
+            String def = "Hội thoại " + new SimpleDateFormat("HH:mm dd/MM", Locale.getDefault()).format(new Date(last.time));
+            Dialogs.input(requireContext(), (last.id > conversation.oldDraftEnd ? "Lưu hội thoại (" : "Lưu hội thoại lần trước (")
+                            + batch.size() + " câu)", "Tên hội thoại", def,
                     UserRepository.MAX_TITLE, title -> {
                         if (b == null || !uid.equals(Account.uid()) || messages.isEmpty()) return;
                         try {
-                            pendingSave = ConversationSave.start(requireContext(), uid, title, new ArrayList<>(messages));
+                            pendingSave = ConversationSave.start(requireContext(), uid, title, batch);
                             renderSaveStatus();
                         } catch (JSONException | android.database.SQLException e) {
                             toast("Lưu thất bại · Nội dung vẫn còn trong nháp");
@@ -999,9 +1017,7 @@ public class TranslateFragment extends Fragment implements SignSession.Listener,
         if (session != null) { session.resetSegment(); session.continueSpelling(); }
         db.clearDraft();
         if (b == null) return;
-        b.tvForHearing.setText(R.string.translate_hearing_hint);
-        b.tvForDeaf.setVisibility(View.GONE);
-        b.tvSpeechStatus.setText(MIC_OFF);
+        clearLines();
         renderWords();
     }
 
