@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Không sao lưu đám mây / chuyển máy: thẻ y tế và nháp hội thoại là dữ liệu nhạy cảm, chỉ ở trên máy này -->
+<!-- Không sao lưu đám mây / chuyển máy: thẻ y tế và nháp hội thoại là dữ liệu nhạy cảm; thẻ đã có đường đồng bộ riêng theo tài khoản -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" />

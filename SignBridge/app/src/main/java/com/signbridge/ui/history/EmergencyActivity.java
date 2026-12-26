@@ -28,17 +28,22 @@ import androidx.core.content.ContextCompat;
 import androidx.core.location.LocationManagerCompat;
 import androidx.preference.PreferenceManager;
 
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.signbridge.R;
 import com.signbridge.data.Account;
+import com.signbridge.data.UserRepository;
 import com.signbridge.databinding.ActivityEmergencyBinding;
 import com.signbridge.databinding.ItemEmergencyRowBinding;
 import com.signbridge.speech.Speaker;
 import com.signbridge.ui.account.AuthGate;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 /** Thẻ thông tin khẩn cấp: xem toàn màn hình (cho nhân viên y tế) hoặc chỉnh sửa. */
@@ -55,10 +60,13 @@ public class EmergencyActivity extends AppCompatActivity {
             {"em_contact_phone", "Số điện thoại người liên hệ", InputType.TYPE_CLASS_PHONE},
             {"em_note", "Ghi chú thêm", InputType.TYPE_TEXT_FLAG_CAP_SENTENCES},
     };
+    /** Có khóa này = bản trên máy chưa được máy chủ xác nhận. */
+    static final String PENDING = "pending_sync";
     private static final int PHONE = 6; // vị trí của em_contact_phone trong FIELDS
 
     private ActivityEmergencyBinding b;
     private String shownUid; // tài khoản của dữ liệu đang hiện trên màn
+    private Map<String, Object> shown; // dữ liệu đang hiện, để biết ô nào người dùng đã sửa
     private final TextInputEditText[] inputs = new TextInputEditText[FIELDS.length];
 
     /** Đang sửa từ thẻ thì Quay lại đưa về thẻ, không thoát màn. */
@@ -111,6 +119,40 @@ public class EmergencyActivity extends AppCompatActivity {
         from.apply();
     }
 
+    /**
+     * Đồng bộ thẻ với tài khoản: còn bản chờ trên máy thì đẩy lên, không thì tải bản trên máy chủ về.
+     * Thẻ điền từ bản app cũ (lúc đó chỉ lưu trên máy) không tự đẩy lên, chỉ lên khi người dùng bấm Lưu.
+     */
+    public static Task<Void> sync(Context c) {
+        SharedPreferences own = card(c);
+        if (own == null || Account.isDeletionPending(c, Account.uid())) return Tasks.forCanceled();
+        Map<String, Object> local = fields(own);
+        if (own.contains(PENDING)) return UserRepository.get().saveCard(local).addOnSuccessListener(v -> {
+            if (local.equals(fields(own))) own.edit().remove(PENDING).apply(); // sửa tiếp trong lúc chờ thì vẫn còn chờ
+        });
+        return UserRepository.get().loadCard().onSuccessTask(remote -> {
+            applyRemote(own, local, remote);
+            return Tasks.forResult(null);
+        });
+    }
+
+    /** Chép bản máy chủ về máy, trừ khi thẻ trên máy đã được sửa kể từ lúc bắt đầu tải. */
+    static void applyRemote(SharedPreferences own, Map<String, Object> before, @Nullable Map<String, Object> remote) {
+        if (remote == null || own.contains(PENDING) || !before.equals(fields(own))) return;
+        SharedPreferences.Editor e = own.edit();
+        for (Object[] f : FIELDS) {
+            Object v = remote.get((String) f[0]);
+            e.putString((String) f[0], v instanceof String ? (String) v : "");
+        }
+        e.apply();
+    }
+
+    static Map<String, Object> fields(SharedPreferences p) {
+        Map<String, Object> m = new HashMap<>();
+        for (Object[] f : FIELDS) m.put((String) f[0], p.getString((String) f[0], "").trim());
+        return m;
+    }
+
     private static String summary(Context c, boolean withContact) {
         SharedPreferences p = card(c);
         if (p == null) return "";
@@ -143,6 +185,36 @@ public class EmergencyActivity extends AppCompatActivity {
         super.onStart();
         // Vừa đăng nhập/đăng xuất ở màn khác rồi quay lại: hiện đúng thẻ của tài khoản
         if (!Objects.equals(shownUid, Account.uid())) showView();
+        syncCard();
+    }
+
+    private void syncCard() {
+        showPending();
+        sync(this).addOnSuccessListener(this, v -> refresh());
+    }
+
+    private void showPending() {
+        SharedPreferences p = card(this);
+        b.toolbar.setSubtitle(p != null && p.contains(PENDING) ? "Đã lưu trên máy, chờ đồng bộ" : null);
+    }
+
+    /** Bản mới từ máy chủ vừa về: đang sửa thì chỉ điền những ô người dùng chưa đụng tới. */
+    private void refresh() {
+        showPending();
+        SharedPreferences p = card(this);
+        if (p == null || locating != null) return; // đang lấy vị trí để nhắn tin thì không vẽ lại màn
+        Map<String, Object> now = fields(p);
+        if (now.equals(shown)) return;
+        if (b.editMode.getVisibility() != View.VISIBLE) {
+            showView();
+            return;
+        }
+        for (int i = 0; i < FIELDS.length; i++) {
+            String key = (String) FIELDS[i][0];
+            if (inputs[i].getText() != null && inputs[i].getText().toString().trim().equals(shown.get(key)))
+                inputs[i].setText((String) now.get(key));
+        }
+        shown = now;
     }
 
     private String value(String key) {
@@ -179,9 +251,10 @@ public class EmergencyActivity extends AppCompatActivity {
             SharedPreferences.Editor e = p.edit();
             for (int i = 0; i < FIELDS.length; i++)
                 e.putString((String) FIELDS[i][0], inputs[i].getText() == null ? "" : inputs[i].getText().toString().trim());
-            e.apply();
+            e.putBoolean(PENDING, true).apply();
             Toast.makeText(this, "Đã lưu thẻ khẩn cấp", Toast.LENGTH_SHORT).show();
             showView();
+            syncCard();
         });
     }
 
@@ -237,11 +310,17 @@ public class EmergencyActivity extends AppCompatActivity {
 
     private void showEdit() {
         stopLocating(); // đang sửa thì đừng tự nhảy sang tin nhắn
-        shownUid = Account.uid();
+        remember();
         for (int i = 0; i < FIELDS.length; i++) inputs[i].setText(value((String) FIELDS[i][0]));
         b.toolbar.setTitle("Sửa thẻ khẩn cấp");
         b.viewMode.setVisibility(View.GONE);
         b.editMode.setVisibility(View.VISIBLE);
+    }
+
+    private void remember() {
+        shownUid = Account.uid();
+        SharedPreferences p = card(this);
+        shown = p == null ? null : fields(p);
     }
 
     private void editFromView() {
@@ -251,7 +330,7 @@ public class EmergencyActivity extends AppCompatActivity {
 
     private void showView() {
         backToView.setEnabled(false);
-        shownUid = Account.uid();
+        remember();
         boolean signedIn = shownUid != null;
         String info = summary(this);
         b.toolbar.setTitle("Thẻ khẩn cấp");

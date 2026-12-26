@@ -8,6 +8,7 @@ import static org.junit.Assert.fail;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -23,6 +24,8 @@ import com.signbridge.data.DbHelper;
 import com.signbridge.data.Models.Conversation;
 import com.signbridge.data.Models.Message;
 import com.signbridge.data.UserRepository;
+
+import com.signbridge.ui.history.EmergencyActivity;
 
 import org.junit.Assume;
 import org.junit.Test;
@@ -82,6 +85,7 @@ public class AccountDataFlowTest {
 
         String uid = Account.uid();
         FirebaseFirestore firestore = FirebaseFirestore.getInstance();
+        checkCardSync(c, uid, firestore);
         DbHelper draftDb = DbHelper.get(c);
         Message older = new Message(true, "Câu của lần mở trước, chưa lưu");
         draftDb.addDraft(older);
@@ -121,11 +125,41 @@ public class AccountDataFlowTest {
         Tasks.await(profile.collection("conversations").document(id).delete(), 30, TimeUnit.SECONDS);
         Tasks.await(Account.deleteAccount(EmailAuthProvider.getCredential(email, "matkhau123")), 60, TimeUnit.SECONDS);
         assertFalse(Account.isSignedIn());
+        assertTrue("thẻ trên máy bị xóa theo tài khoản", cardPrefs(c, uid).getAll().isEmpty());
         try {
             Tasks.await(Account.signIn(email, "matkhau123"), 30, TimeUnit.SECONDS);
             throw new AssertionError("tài khoản đã xóa vẫn đăng nhập được");
         } catch (java.util.concurrent.ExecutionException expected) {
             // đúng: tài khoản không còn
         }
+    }
+
+    /** Lưu khi mất mạng → có mạng thì lên máy chủ; máy mới (bản trên máy trống) tải lại được. */
+    private static void checkCardSync(Context c, String uid, FirebaseFirestore firestore) throws Exception {
+        SharedPreferences card = cardPrefs(c, uid);
+        UserRepository repo = UserRepository.get();
+        Tasks.await(EmergencyActivity.sync(c), 30, TimeUnit.SECONDS); // máy chủ chưa có thẻ: không lỗi, không đổi gì
+        card.edit().putString("em_name", "An").commit();
+        Tasks.await(EmergencyActivity.sync(c), 30, TimeUnit.SECONDS);
+        assertNull("thẻ của bản cũ không tự đẩy lên", Tasks.await(repo.loadCard(), 30, TimeUnit.SECONDS));
+
+        card.edit().putBoolean("pending_sync", true).commit(); // như bấm Lưu
+        Tasks.await(firestore.disableNetwork(), 15, TimeUnit.SECONDS);
+        com.google.android.gms.tasks.Task<Void> push = EmergencyActivity.sync(c);
+        Thread.sleep(500);
+        assertTrue("mất mạng thì vẫn còn chờ", card.contains("pending_sync"));
+        Tasks.await(firestore.enableNetwork(), 15, TimeUnit.SECONDS);
+        Tasks.await(push, 30, TimeUnit.SECONDS);
+        assertEquals("An", Tasks.await(repo.loadCard(), 30, TimeUnit.SECONDS).get("em_name"));
+        for (int i = 0; i < 20 && card.contains("pending_sync"); i++) Thread.sleep(100);
+        assertFalse(card.contains("pending_sync"));
+
+        card.edit().clear().commit(); // máy mới
+        Tasks.await(EmergencyActivity.sync(c), 30, TimeUnit.SECONDS);
+        assertEquals("An", card.getString("em_name", ""));
+    }
+
+    private static SharedPreferences cardPrefs(Context c, String uid) {
+        return c.getSharedPreferences(Account.CARD_PREFS + uid, Context.MODE_PRIVATE);
     }
 }

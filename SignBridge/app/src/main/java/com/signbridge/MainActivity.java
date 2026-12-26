@@ -164,6 +164,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        EmergencyActivity.sync(this); // tải sẵn thẻ về máy: lúc khẩn cấp có thể không có mạng
         // Quay lại app khi đang ở Nhật ký đã khóa: che lại bằng tab Phiên dịch, mở lại phải xác thực
         if (b.bottomNav.getSelectedItemId() == R.id.nav_history && needsUnlock())
             b.bottomNav.setSelectedItemId(R.id.nav_translate);

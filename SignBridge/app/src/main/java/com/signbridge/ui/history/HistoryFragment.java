@@ -62,6 +62,9 @@ public class HistoryFragment extends Fragment {
         super.onStart();
         renderAccount();
         load();
+        EmergencyActivity.sync(requireContext()).addOnSuccessListener(requireActivity(), v -> {
+            if (b != null) renderAccount();
+        });
     }
 
     @Override
