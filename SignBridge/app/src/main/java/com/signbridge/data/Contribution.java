@@ -60,7 +60,7 @@ public final class Contribution {
 
     /** Người nhận điền sẵn: các tài khoản quản trị web (xem: npm run admin -- list). Đổi quản trị thì sửa ở đây. */
     private static final String[] ADMIN_EMAILS = {
-            "thanhnhi113456@gmail.com", "24521769@gm.uit.edu.vn", "24521817@gm.uit.edu.vn"};
+            "24521769@gm.uit.edu.vn", "24521817@gm.uit.edu.vn"};
 
     /** Xuất toàn bộ mẫu ra cache/contrib/*.json.gz và trả về Intent soạn email cho quản trị, đính kèm file. */
     public static Intent exportIntent(Context c) throws IOException {
