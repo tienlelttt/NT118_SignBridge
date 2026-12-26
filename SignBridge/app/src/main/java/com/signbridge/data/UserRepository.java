@@ -9,6 +9,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.firestore.Source;
 import com.signbridge.data.Models.Conversation;
 import com.signbridge.data.Models.Message;
 
@@ -21,7 +22,7 @@ import java.util.Map;
 /**
  * Dữ liệu của người dùng đã đăng nhập trên Firestore (có bộ nhớ đệm offline: ghi khi mất mạng sẽ tự đồng bộ sau).
  * Cấu trúc: users/{uid} (hồ sơ, mục tiêu, bộ đếm) · conversations/{id} · daily/{yyyy-MM-dd} · signs/{mã ký hiệu}
- * · lessons/{mã bài, vd. 1-2 hoặc 1-test} (điểm % cao nhất).
+ * · lessons/{mã bài, vd. 1-2 hoặc 1-test} (điểm % cao nhất) · emergency/card (thẻ khẩn cấp).
  * Ràng buộc dữ liệu được kiểm tra lại ở firebase/firestore.rules.
  */
 public final class UserRepository {
@@ -114,6 +115,18 @@ public final class UserRepository {
 
     public Task<Void> deleteConversation(String id) {
         return col("conversations").document(id).delete();
+    }
+
+    // ---------------- Thẻ khẩn cấp ----------------
+
+    /** Ghi cả thẻ; xong khi máy chủ đã xác nhận. */
+    public Task<Void> saveCard(Map<String, Object> fields) {
+        return col("emergency").document("card").set(fields);
+    }
+
+    /** Thẻ trên máy chủ (không lấy bản đệm), null nếu tài khoản chưa đồng bộ thẻ lần nào. */
+    public Task<Map<String, Object>> loadCard() {
+        return col("emergency").document("card").get(Source.SERVER).continueWith(t -> t.getResult().getData());
     }
 
     // ---------------- Tiến độ học ----------------

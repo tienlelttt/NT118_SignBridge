@@ -21,6 +21,11 @@ service cloud.firestore {
       return s is string && s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
 
+    // Trường của thẻ khẩn cấp: không bắt buộc, có thì là chữ, tối đa 200 ký tự (như EmergencyActivity.validateField)
+    function cardText(field) {
+      return request.resource.data.get(field, '') is string && request.resource.data.get(field, '').size() <= 200;
+    }
+
     function deleting(uid) {
       return exists(/databases/$(database)/documents/accountDeletions/$(uid));
     }
@@ -71,6 +76,18 @@ service cloud.firestore {
         allow create, update: if signedIn(uid) && !deleting(uid) && lesson.matches('^[0-9]{1,2}-([0-9]{1,2}|test)$')
           && onlyKeys(['best'])
           && intIn(request.resource.data.best, 0, 100);
+      }
+
+      // Thông tin sức khỏe: chỉ chủ tài khoản đọc được, mỗi tài khoản đúng một thẻ
+      // (đọc cả collection được, vì bước xóa tài khoản liệt kê collection rồi mới xóa)
+      match /emergency/{doc} {
+        allow read, delete: if signedIn(uid);
+        allow create, update: if signedIn(uid) && !deleting(uid) && doc == 'card'
+          && onlyKeys(['em_name', 'em_birth', 'em_blood', 'em_allergy', 'em_condition',
+                       'em_contact_name', 'em_contact_phone', 'em_note'])
+          && cardText('em_name') && cardText('em_birth') && cardText('em_blood') && cardText('em_allergy')
+          && cardText('em_condition') && cardText('em_contact_name') && cardText('em_contact_phone')
+          && cardText('em_note');
       }
 
       match /signs/{code} {

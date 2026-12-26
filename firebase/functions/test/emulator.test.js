@@ -9,7 +9,7 @@ const { initializeTestEnvironment, assertFails, assertSucceeds } = require("@fir
 const { initializeApp, deleteApp } = require("firebase/app");
 const { getAuth, connectAuthEmulator, createUserWithEmailAndPassword } = require("firebase/auth");
 const { getFunctions, connectFunctionsEmulator, httpsCallable } = require("firebase/functions");
-const { getFirestore, connectFirestoreEmulator, doc, setDoc, getDoc, deleteDoc } = require("firebase/firestore");
+const { getFirestore, connectFirestoreEmulator, collection, doc, setDoc, getDoc, getDocs, deleteDoc } = require("firebase/firestore");
 
 let env, client;
 test.before(async () => {
@@ -46,6 +46,19 @@ test("rules: chỉ chủ sở hữu đọc/ghi, dữ liệu sai cấu trúc bị
   await assertSucceeds(setDoc(doc(alice, `${account}/lessons/2-test`), { best: 80 }));
   await assertFails(setDoc(doc(alice, `${account}/lessons/1-2`), { best: 101 }));
   await assertFails(setDoc(doc(alice, `${account}/lessons/hack`), { best: 50 }));
+  const card = { em_name: "An", em_birth: "1990", em_blood: "O+", em_allergy: "", em_condition: "",
+    em_contact_name: "Bình", em_contact_phone: "0912345678", em_note: "a".repeat(200) };
+  await assertSucceeds(setDoc(doc(alice, `${account}/emergency/card`), card));
+  await assertSucceeds(getDoc(doc(alice, `${account}/emergency/card`)));
+  await assertSucceeds(getDocs(collection(alice, `${account}/emergency`))); // xóa tài khoản liệt kê collection
+  await assertFails(getDocs(collection(bob, `${account}/emergency`)));
+  await assertFails(getDoc(doc(bob, `${account}/emergency/card`)));
+  await assertFails(getDoc(doc(anon, `${account}/emergency/card`)));
+  await assertFails(setDoc(doc(bob, `${account}/emergency/card`), card));
+  await assertFails(setDoc(doc(alice, `${account}/emergency/card`), { ...card, em_note: "a".repeat(201) }));
+  await assertFails(setDoc(doc(alice, `${account}/emergency/card`), { ...card, em_birth: 1990 }));
+  await assertFails(setDoc(doc(alice, `${account}/emergency/card`), { ...card, admin: true }));
+  await assertFails(setDoc(doc(alice, `${account}/emergency/card2`), card));
   await assertFails(setDoc(doc(alice, `${account}`), { goal: 10, isAdmin: true }));
   await assertFails(getDoc(doc(alice, `rateLimits/u:${uid}`)));
 });
@@ -58,6 +71,8 @@ test("rules: dừng ghi mới khi xóa tài khoản và cho phép xóa tiếp", 
   const conversation = doc(db, `${account}/conversations/existing`);
   await assertSucceeds(setDoc(root, { goal: 10 }));
   await assertSucceeds(setDoc(conversation, conv()));
+  const card = doc(db, `${account}/emergency/card`);
+  await assertSucceeds(setDoc(card, { em_name: "An" }));
   const gate = doc(db, `accountDeletions/${uid}`);
   await assertSucceeds(setDoc(gate, { requested: true }));
   await assertFails(setDoc(root, { goal: 20 }));
@@ -67,6 +82,8 @@ test("rules: dừng ghi mới khi xóa tài khoản và cho phép xóa tiếp", 
   await assertFails(setDoc(doc(db, `${account}/lessons/1-1`), { best: 80 }));
   await assertSucceeds(deleteDoc(conversation));
   await assertSucceeds(deleteDoc(conversation));
+  await assertFails(setDoc(card, { em_name: "Bình" }));
+  await assertSucceeds(deleteDoc(card));
   await assertSucceeds(deleteDoc(root));
   await assertFails(deleteDoc(gate));
   await assertFails(setDoc(root, { goal: 5 }));

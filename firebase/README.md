@@ -88,7 +88,10 @@ users/{uid}/conversations/{id}  title, createdAt, messages[{fromDeaf, text, time
 users/{uid}/daily/{yyyy-MM-dd}  day, points, goal          -> streak tính ở app (Learning.streak)
 users/{uid}/signs/{mã ký hiệu}  box (1..5), due, seen, best -> ôn tập Leitner
 users/{uid}/lessons/{mã bài}     best (0..100)                -> lộ trình học (vd. 1-2, 1-test)
+users/{uid}/emergency/card      em_name, em_birth, em_blood, em_allergy, em_condition, em_contact_name, em_contact_phone, em_note (chữ, ≤200)
 rateLimits/{u:uid | ip:x}       chỉ Admin SDK
 ```
 
-Hội thoại đã lưu là bất biến (rules chỉ cho sửa `summary`). Thẻ khẩn cấp không bao giờ lên máy chủ.
+Hội thoại đã lưu là bất biến (rules chỉ cho sửa `summary`). Thẻ khẩn cấp có bản trên máy để xem khi mất mạng
+và đồng bộ vào `emergency/card`; không bao giờ gửi tới AI. Phải deploy rules mới trước khi phát hành app, nếu không
+thẻ kẹt ở trạng thái "chờ đồng bộ" và bước xóa tài khoản bị từ chối.

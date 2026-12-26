@@ -35,11 +35,11 @@ import java.util.concurrent.TimeUnit;
  * câu nhanh, nút gọi khẩn cấp; lịch sử hội thoại, tiến độ học và thông tin thẻ khẩn cấp cần đăng nhập.
  */
 public final class Account {
-    /** Tệp SharedPreferences của thẻ khẩn cấp = tiền tố này + uid (chỉ nằm trên máy). */
+    /** Tệp SharedPreferences của thẻ khẩn cấp = tiền tố này + uid (bản trên máy, đồng bộ với Firestore). */
     public static final String CARD_PREFS = "emergency_";
     static final String DELETION_COLLECTION = "accountDeletions";
     private static final String DELETION_PREFS = "account_deletion";
-    private static final String[] ACCOUNT_COLLECTIONS = {"conversations", "daily", "signs", "lessons"};
+    private static final String[] ACCOUNT_COLLECTIONS = {"conversations", "daily", "signs", "lessons", "emergency"};
     private static final int DELETE_PAGE_SIZE = 400;
     private static volatile boolean deleting;
 
@@ -173,7 +173,7 @@ public final class Account {
                 })
                 .onSuccessTask(v -> {
                     DbHelper.get(context).discardPendingConversation(uid);
-                    context.getSharedPreferences(CARD_PREFS + uid, Context.MODE_PRIVATE).edit().clear().apply();
+                    context.getSharedPreferences(CARD_PREFS + uid, Context.MODE_PRIVATE).edit().clear().commit(); // thông tin y tế: ghi ngay xuống đĩa, app bị tắt cũng không còn sót
                     deletionPrefs(context).edit().remove(uid).apply();
                     // Firebase Auth may already have cleared the deleted user.
                     return finishSignOut();
