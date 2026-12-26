@@ -51,7 +51,7 @@ public class SettingsActivity extends AppCompatActivity {
             Runnable refresh = () -> {
                 int n = db.countContributions();
                 if (export != null) {
-                    export.setSummary(n == 0 ? "Chưa có mẫu nào" : n + " mẫu · gửi file .json.gz qua email, Zalo, Drive…");
+                    export.setSummary(n == 0 ? "Chưa có mẫu nào" : n + " mẫu · gửi file .json.gz qua email cho quản trị");
                     export.setEnabled(n > 0);
                 }
                 if (clear != null) clear.setEnabled(n > 0);
@@ -76,6 +76,8 @@ public class SettingsActivity extends AppCompatActivity {
                     startActivity(com.signbridge.data.Contribution.exportIntent(requireContext()));
                 } catch (java.io.IOException e) {
                     Toast.makeText(requireContext(), "Không xuất được dữ liệu", Toast.LENGTH_LONG).show();
+                } catch (android.content.ActivityNotFoundException e) {
+                    Toast.makeText(requireContext(), "Máy chưa có ứng dụng email", Toast.LENGTH_LONG).show();
                 }
                 return true;
             });

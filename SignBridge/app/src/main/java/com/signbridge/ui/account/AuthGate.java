@@ -34,8 +34,8 @@ public final class AuthGate {
         if (!Cloud.available()) {
             new MaterialAlertDialogBuilder(a)
                     .setTitle("Chưa thể đăng nhập")
-                    .setMessage("Bản này chưa kết nối máy chủ tài khoản. Phiên dịch, câu nhanh và thẻ khẩn cấp vẫn dùng "
-                            + "đầy đủ khi không đăng nhập.")
+                    .setMessage("Bản này chưa kết nối máy chủ tài khoản. Phiên dịch, câu nhanh và nút gọi khẩn cấp vẫn "
+                            + "dùng được khi không đăng nhập.")
                     .setPositiveButton("Đã hiểu", null)
                     .show();
             return;

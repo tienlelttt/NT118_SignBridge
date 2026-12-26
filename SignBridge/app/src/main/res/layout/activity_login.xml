@@ -53,7 +53,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Đăng nhập để lưu lịch sử hội thoại, chuỗi ngày học và tiến độ ôn tập trên mọi thiết bị. Phiên dịch, câu nhanh và thẻ khẩn cấp luôn dùng được mà không cần tài khoản."
+                        android:text="Đăng nhập để lưu lịch sử hội thoại, chuỗi ngày học và tiến độ ôn tập trên mọi thiết bị. Phiên dịch, câu nhanh và nút gọi khẩn cấp dùng được mà không cần tài khoản."
                         android:textColor="@color/white" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

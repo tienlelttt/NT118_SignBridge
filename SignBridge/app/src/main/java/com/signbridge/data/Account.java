@@ -32,9 +32,11 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Tài khoản người dùng (Firebase Auth, email + mật khẩu hoặc Google). Không đăng nhập vẫn dùng được phiên dịch,
- * câu nhanh, thẻ khẩn cấp; chỉ lưu lịch sử hội thoại và tiến độ học khi đã đăng nhập.
+ * câu nhanh, nút gọi khẩn cấp; lịch sử hội thoại, tiến độ học và thông tin thẻ khẩn cấp cần đăng nhập.
  */
 public final class Account {
+    /** Tệp SharedPreferences của thẻ khẩn cấp = tiền tố này + uid (chỉ nằm trên máy). */
+    public static final String CARD_PREFS = "emergency_";
     static final String DELETION_COLLECTION = "accountDeletions";
     private static final String DELETION_PREFS = "account_deletion";
     private static final String[] ACCOUNT_COLLECTIONS = {"conversations", "daily", "signs", "lessons"};
@@ -171,6 +173,7 @@ public final class Account {
                 })
                 .onSuccessTask(v -> {
                     DbHelper.get(context).discardPendingConversation(uid);
+                    context.getSharedPreferences(CARD_PREFS + uid, Context.MODE_PRIVATE).edit().clear().apply();
                     deletionPrefs(context).edit().remove(uid).apply();
                     // Firebase Auth may already have cleared the deleted user.
                     return finishSignOut();

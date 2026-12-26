@@ -54,6 +54,8 @@ public class MainActivity extends AppCompatActivity {
         public final List<SignEntry> words = new ArrayList<>();
         /** Câu có id tới mốc này là của lần mở app trước: giữ trong nháp để lưu, không hiện lại trên màn hình. */
         public long oldDraftEnd;
+        /** Câu có id tới mốc này đã được bấm xóa khỏi màn hình, nhưng vẫn thuộc hội thoại. */
+        public long hiddenEnd;
         private boolean restored;
 
         public void restoreDraft(DbHelper db) {
@@ -61,6 +63,13 @@ public class MainActivity extends AppCompatActivity {
             restored = true;
             if (messages.isEmpty()) messages.addAll(db.getDraft());
             if (!messages.isEmpty()) oldDraftEnd = messages.get(messages.size() - 1).id;
+        }
+
+        /** Câu của lần mở này. Chưa có câu nào thì trả nháp lần trước, để hai cuộc hội thoại không bị gộp làm một. */
+        public List<Message> toSave() {
+            List<Message> current = new ArrayList<>();
+            for (Message m : messages) if (m.id > oldDraftEnd) current.add(m);
+            return current.isEmpty() ? new ArrayList<>(messages) : current;
         }
     }
 

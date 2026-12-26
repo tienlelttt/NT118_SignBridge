@@ -4,7 +4,7 @@ Cập nhật: 23/12/2026
 1. Dữ liệu xử lý ngay trên điện thoại (không gửi đi)
 • Hình ảnh camera: chỉ dùng để nhận dạng ký hiệu tay ngay trên máy (MediaPipe + TensorFlow Lite). Ứng dụng không lưu, không ghi hình và không gửi hình ảnh đi đâu.
 • Âm thanh micro: được chuyển thành chữ bởi dịch vụ nhận dạng giọng nói của hệ điều hành Android (có thể dùng máy chủ của Google tùy thiết lập máy). SignBridge không lưu bản ghi âm.
-• Thẻ thông tin khẩn cấp (họ tên, nhóm máu, dị ứng, bệnh nền, người liên hệ): chỉ lưu trên máy này, không đồng bộ lên máy chủ.
+• Thẻ thông tin khẩn cấp (họ tên, nhóm máu, dị ứng, bệnh nền, người liên hệ): cần đăng nhập, lưu riêng cho từng tài khoản và chỉ trên máy này, không đồng bộ lên máy chủ. Xóa tài khoản thì thẻ trên máy này cũng bị xóa.
 • Vị trí: chỉ lấy khi bạn bấm nhắn tin cho người thân trong thẻ khẩn cấp và đã cho phép. Vị trí được điền vào tin nhắn để bạn tự bấm gửi; SignBridge không lưu và không gửi lên máy chủ.
 • Câu nhanh tự tạo, ký hiệu tự dạy, hội thoại đang diễn ra (bản nháp): chỉ lưu trên máy này.
 • Mẫu đánh vần từ lần bạn xác nhận chữ: chỉ lưu đặc trưng chuyển động trong bộ nhớ riêng của ứng dụng. Có thể xóa trong **Phiên dịch → Đánh vần → Mẫu → Xóa mẫu của tôi**.
@@ -26,7 +26,7 @@ Quản trị viên có thể đổi tên, đặt lại mật khẩu, khóa hoặ
 Khi bạn bật và đồng ý, nội dung cần xử lý (danh sách từ ký hiệu, câu vừa nói, hoặc hội thoại cần tóm tắt) được gửi tới máy chủ của SignBridge rồi tới Google Gemini để ghép câu, chọn ký hiệu hoặc tóm tắt. Thẻ khẩn cấp không bao giờ được gửi. Khi tắt AI, ứng dụng ghép câu và khớp ký hiệu trên máy. Nhận giọng nói phụ thuộc dịch vụ và gói tiếng Việt trên thiết bị. Tóm tắt hội thoại cần AI trực tuyến.
 
 3b. Đóng góp dữ liệu ký hiệu (tùy chọn, tắt mặc định)
-Nếu bạn bật "Đóng góp mẫu ký hiệu" trong Cài đặt, khi luyện tập hoặc dạy ký hiệu mới app lưu trên máy toạ độ khung xương bàn tay và thân (không có hình ảnh, không gắn tài khoản, chỉ kèm một mã ẩn danh ngẫu nhiên của lượt cài). Dữ liệu chỉ rời máy khi bạn tự bấm "Gửi dữ liệu đã đóng góp" và chọn nơi gửi. Nhóm phát triển dùng dữ liệu này để huấn luyện lại mô hình nhận dạng. Bạn có thể xóa dữ liệu trên máy bất cứ lúc nào; để xóa dữ liệu đã gửi, liên hệ nhóm phát triển kèm mã ẩn danh trong tên file.
+Nếu bạn bật "Đóng góp mẫu ký hiệu" trong Cài đặt, khi luyện tập hoặc dạy ký hiệu mới app lưu trên máy toạ độ khung xương bàn tay và thân (không có hình ảnh, không gắn tài khoản, chỉ kèm một mã ẩn danh ngẫu nhiên của lượt cài). Dữ liệu chỉ rời máy khi bạn tự bấm "Gửi dữ liệu đã đóng góp" và gửi email mà app soạn sẵn cho quản trị viên; người nhận sẽ thấy địa chỉ email bạn dùng để gửi. Nhóm phát triển dùng dữ liệu này để huấn luyện lại mô hình nhận dạng. Bạn có thể xóa dữ liệu trên máy bất cứ lúc nào; để xóa dữ liệu đã gửi, liên hệ nhóm phát triển kèm mã ẩn danh trong tên file.
 
 3c. Video người thật (chỉ khi bạn bấm)
 Khi bạn bấm "Xem video người thật (QIPEDC)" trong màn chi tiết ký hiệu, app gửi từ đang xem (ví dụ "giúp đỡ") tới Từ điển Ngôn ngữ Ký hiệu QIPEDC của Bộ Giáo dục và Đào tạo (qipedc.moet.gov.vn) để tìm video, rồi phát video trực tuyến từ máy chủ đó. Nếu QIPEDC chưa có từ này và bạn chọn tìm ở trang khác (tudienngonngukyhieu.com), app mở trang tìm kiếm của trang đó trong trình duyệt kèm từ đang xem; khi đó dữ liệu được xử lý theo chính sách của trang. App không gửi kèm tài khoản, hình ảnh camera hay thông tin cá nhân nào; như mọi trang web, các máy chủ này thấy địa chỉ IP của bạn. Video không được tải về hay lưu vào máy.
