@@ -164,8 +164,14 @@ public class SignSession implements HandTracker.Listener {
             Log.e("SignSession", "builtin_signs.tsv", e);
         }
         for (Map.Entry<String, List<float[]>> e : DbHelper.get(c).getCustomSamples().entrySet())
-            out.put(e.getKey(), VslClassifier.prototype(e.getValue()));
+            override(out, e.getKey(), VslClassifier.prototype(e.getValue()));
         return out;
+    }
+
+    /** Tự dạy "sos" cũng thay "SOS" có sẵn, không để hai nhãn cùng tranh một ký hiệu. */
+    static void override(Map<String, float[]> signs, String label, float[] prototype) {
+        signs.keySet().removeIf(label::equalsIgnoreCase);
+        signs.put(label, prototype);
     }
 
     /** Mỗi dòng: nhãn, rồi EMB số thực, cách nhau bằng tab (sinh bởi ml/vsl/add_builtin.py). */
