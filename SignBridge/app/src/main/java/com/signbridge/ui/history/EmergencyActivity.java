@@ -31,12 +31,15 @@ import androidx.preference.PreferenceManager;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.signbridge.R;
+import com.signbridge.data.Account;
 import com.signbridge.databinding.ActivityEmergencyBinding;
 import com.signbridge.databinding.ItemEmergencyRowBinding;
 import com.signbridge.speech.Speaker;
+import com.signbridge.ui.account.AuthGate;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /** Thẻ thông tin khẩn cấp: xem toàn màn hình (cho nhân viên y tế) hoặc chỉnh sửa. */
 public class EmergencyActivity extends AppCompatActivity {
@@ -55,7 +58,7 @@ public class EmergencyActivity extends AppCompatActivity {
     private static final int PHONE = 6; // vị trí của em_contact_phone trong FIELDS
 
     private ActivityEmergencyBinding b;
-    private SharedPreferences prefs;
+    private String shownUid; // tài khoản của dữ liệu đang hiện trên màn
     private final TextInputEditText[] inputs = new TextInputEditText[FIELDS.length];
 
     /** Đang sửa từ thẻ thì Quay lại đưa về thẻ, không thoát màn. */
@@ -85,8 +88,32 @@ public class EmergencyActivity extends AppCompatActivity {
         return summary(c, true);
     }
 
+    /** Thẻ lưu riêng cho từng tài khoản; chưa đăng nhập thì không có (null). */
+    @Nullable
+    private static SharedPreferences card(Context c) {
+        String uid = Account.uid();
+        if (uid == null) return null;
+        SharedPreferences own = c.getSharedPreferences(Account.CARD_PREFS + uid, MODE_PRIVATE);
+        moveSharedCard(PreferenceManager.getDefaultSharedPreferences(c), own);
+        return own;
+    }
+
+    /** Bản cũ lưu chung cả máy: chuyển cho tài khoản đầu tiên mở thẻ rồi xóa bản chung. */
+    static void moveSharedCard(SharedPreferences shared, SharedPreferences own) {
+        SharedPreferences.Editor to = own.edit(), from = shared.edit();
+        for (Object[] f : FIELDS) {
+            String key = (String) f[0];
+            if (!shared.contains(key)) continue;
+            to.putString(key, shared.getString(key, ""));
+            from.remove(key);
+        }
+        to.apply(); // ghi bản mới trước khi xóa bản cũ
+        from.apply();
+    }
+
     private static String summary(Context c, boolean withContact) {
-        SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(c);
+        SharedPreferences p = card(c);
+        if (p == null) return "";
         StringBuilder sb = new StringBuilder();
         for (Object[] f : FIELDS) {
             if (!withContact && isContact(f)) continue;
@@ -103,13 +130,24 @@ public class EmergencyActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         b = ActivityEmergencyBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        prefs = PreferenceManager.getDefaultSharedPreferences(this);
         b.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         getOnBackPressedDispatcher().addCallback(this, backToView);
         buildForm();
         // Thẻ trống vẫn mở chế độ xem: lúc khẩn cấp phải thấy ngay nút gọi 115/114/113
-        if (getIntent().getBooleanExtra(EXTRA_EDIT, false)) showEdit();
+        if (getIntent().getBooleanExtra(EXTRA_EDIT, false) && Account.isSignedIn()) showEdit();
         else showView();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // Vừa đăng nhập/đăng xuất ở màn khác rồi quay lại: hiện đúng thẻ của tài khoản
+        if (!Objects.equals(shownUid, Account.uid())) showView();
+    }
+
+    private String value(String key) {
+        SharedPreferences p = card(this);
+        return p == null ? "" : p.getString(key, "").trim();
     }
 
     private void buildForm() {
@@ -133,7 +171,12 @@ public class EmergencyActivity extends AppCompatActivity {
         }
         b.btnSave.setOnClickListener(v -> {
             if (!validate()) return;
-            SharedPreferences.Editor e = prefs.edit();
+            SharedPreferences p = card(this);
+            if (p == null) { // phiên đăng nhập hết giữa chừng: giữ nguyên chữ đang nhập
+                Toast.makeText(this, "Hãy đăng nhập để lưu thẻ", Toast.LENGTH_LONG).show();
+                return;
+            }
+            SharedPreferences.Editor e = p.edit();
             for (int i = 0; i < FIELDS.length; i++)
                 e.putString((String) FIELDS[i][0], inputs[i].getText() == null ? "" : inputs[i].getText().toString().trim());
             e.apply();
@@ -194,7 +237,8 @@ public class EmergencyActivity extends AppCompatActivity {
 
     private void showEdit() {
         stopLocating(); // đang sửa thì đừng tự nhảy sang tin nhắn
-        for (int i = 0; i < FIELDS.length; i++) inputs[i].setText(prefs.getString((String) FIELDS[i][0], ""));
+        shownUid = Account.uid();
+        for (int i = 0; i < FIELDS.length; i++) inputs[i].setText(value((String) FIELDS[i][0]));
         b.toolbar.setTitle("Sửa thẻ khẩn cấp");
         b.viewMode.setVisibility(View.GONE);
         b.editMode.setVisibility(View.VISIBLE);
@@ -207,20 +251,24 @@ public class EmergencyActivity extends AppCompatActivity {
 
     private void showView() {
         backToView.setEnabled(false);
+        shownUid = Account.uid();
+        boolean signedIn = shownUid != null;
         String info = summary(this);
         b.toolbar.setTitle("Thẻ khẩn cấp");
         b.editMode.setVisibility(View.GONE);
         b.viewMode.setVisibility(View.VISIBLE);
         b.viewMode.post(() -> b.viewMode.scrollTo(0, 0));
         b.infoRows.removeAllViews();
-        for (Object[] f : FIELDS) if (!isContact(f)) addRow((String) f[1], prefs.getString((String) f[0], "").trim());
-        String phone = prefs.getString("em_contact_phone", "").trim();
-        String name = prefs.getString("em_contact_name", "").trim();
+        for (Object[] f : FIELDS) if (!isContact(f)) addRow((String) f[1], value((String) f[0]));
+        String phone = value("em_contact_phone");
+        String name = value("em_contact_name");
         boolean noPhone = phone.isEmpty();
         addRow("Người thân", name.isEmpty() || noPhone ? name + phone : name + "\n" + phone);
         b.tvInfo.setVisibility(info.isEmpty() ? View.VISIBLE : View.GONE);
-        b.btnEdit.setText(info.isEmpty() ? "Điền" : "Sửa");
-        b.btnEdit.setOnClickListener(v -> editFromView());
+        b.tvInfo.setText(signedIn ? R.string.emergency_empty : R.string.emergency_signed_out);
+        b.btnEdit.setText(!signedIn ? "Đăng nhập" : info.isEmpty() ? "Điền" : "Sửa");
+        b.btnEdit.setOnClickListener(v -> AuthGate.require(this,
+                "Đăng nhập để lưu thông tin thẻ khẩn cấp cho tài khoản của bạn.", this::editFromView));
         b.btnSpeakInfo.setOnClickListener(v -> Speaker.get(this).speak(
                 "Tôi là người khiếm thính. " + info.replace('\n', '.')));
         b.btn115.setOnClickListener(v -> dial("115"));
@@ -320,7 +368,7 @@ public class EmergencyActivity extends AppCompatActivity {
         String where = best == null ? "" : locationLine(best.getLatitude(), best.getLongitude(), best.getAccuracy(), ageMinutes(best));
         if (best == null) Toast.makeText(this, "Không lấy được vị trí, hãy ghi thêm chỗ bạn đang ở", Toast.LENGTH_LONG).show();
         openApp(new Intent(Intent.ACTION_SENDTO,
-                Uri.parse("smsto:" + prefs.getString("em_contact_phone", "").trim()))
+                Uri.parse("smsto:" + value("em_contact_phone")))
                 .putExtra("sms_body", "KHẨN CẤP: Tôi cần giúp đỡ. Tôi là người khiếm thính, không nghe được điện thoại. "
                         + "Hãy nhắn tin lại hoặc đến chỗ tôi.\n" + where + summary(this, false)), "Máy này không có ứng dụng nhắn tin");
     }

@@ -26,5 +26,6 @@
     <string name="emergency_sms_hint">Mở sẵn tin nhắn kèm link bản đồ chỗ bạn đứng. Bạn tự bấm Gửi.</string>
     <string name="emergency_sms_hint_no_phone">Thêm số người thân để gọi hoặc nhắn vị trí của bạn khi cần.</string>
     <string name="emergency_empty">Điền một lần nhóm máu, dị ứng và số người thân. Khi cần, người giúp bạn đọc được ngay và bạn nhắn được vị trí cho người thân.</string>
-    <string name="emergency_form_intro">Điền sẵn từ bây giờ. Lúc khẩn cấp, thông tin này hiện trên thẻ cho người giúp bạn đọc và được đưa vào tin nhắn cho người thân. Ô nào cũng có thể để trống. Chỉ lưu trên máy này.</string>
+    <string name="emergency_form_intro">Điền sẵn từ bây giờ. Lúc khẩn cấp, thông tin này hiện trên thẻ cho người giúp bạn đọc và được đưa vào tin nhắn cho người thân. Ô nào cũng có thể để trống. Lưu riêng cho tài khoản của bạn, chỉ trên máy này.</string>
+    <string name="emergency_signed_out">Đăng nhập để lưu và xem thông tin của bạn. Nút gọi 115, 114, 113 không cần đăng nhập.</string>
 </resources>
