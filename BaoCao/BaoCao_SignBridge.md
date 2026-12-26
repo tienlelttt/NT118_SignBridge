@@ -4,13 +4,13 @@
 
 SignBridge là ứng dụng Android Java hỗ trợ giao tiếp hai chiều giữa người dùng Ngôn ngữ Ký hiệu Việt Nam và người nghe trên cùng một điện thoại. App có bốn tab: Phiên dịch, Câu nhanh, Từ điển và Học, Nhật ký và Hồ sơ. Màn hình chia đôi có thể xoay nửa trên 180 độ cho hai người đối diện.
 
-Nhận dạng VSL và khớp từ cốt lõi chạy trên thiết bị. Nhận giọng nói phụ thuộc dịch vụ Android và gói tiếng Việt của máy; không cam kết micro luôn hoạt động khi mất mạng. Gemini là tùy chọn, tắt mặc định và cần đồng ý. Tài khoản, hội thoại đã lưu và tiến độ học dùng Firebase; phiên dịch và thẻ khẩn cấp không bắt buộc đăng nhập.
+Nhận dạng VSL và khớp từ cốt lõi chạy trên thiết bị. Nhận giọng nói phụ thuộc dịch vụ Android và gói tiếng Việt của máy; không cam kết micro luôn hoạt động khi mất mạng. Gemini là tùy chọn, tắt mặc định và cần đồng ý. Tài khoản, hội thoại đã lưu và tiến độ học dùng Firebase; phiên dịch, câu nhanh và nút gọi khẩn cấp không cần đăng nhập, còn thông tin thẻ khẩn cấp thì cần.
 
 ## 2. Kiến trúc và công nghệ
 
 Android 7.0+ (minSdk 24), targetSdk 36, mã Java 17, Gradle 8.13; dòng lệnh build trên máy nhóm dùng JDK 21. CameraX thu khung hình; MediaPipe Hand/Pose trích 53 điểm; mô hình Conv1D + Transformer xử lý 64 khung bằng LiteRT. Đây là pipeline VSL chuỗi, thay cho mô hình minh họa 15 hình tay tĩnh trước đây.
 
-SQLite lưu từ điển, câu nhanh, nháp, ký hiệu tự dạy và dữ liệu đóng góp; SharedPreferences lưu tùy chọn và thẻ khẩn cấp. Firebase Auth dùng email/mật khẩu; Firestore lưu dữ liệu theo uid và có đệm offline. Functions AI có App Check, giới hạn đầu vào và tần suất; không nhận đã triển khai Functions trên gói Spark.
+SQLite lưu từ điển, câu nhanh, nháp, ký hiệu tự dạy và dữ liệu đóng góp; SharedPreferences lưu tùy chọn và thẻ khẩn cấp theo từng tài khoản. Firebase Auth dùng email/mật khẩu; Firestore lưu dữ liệu theo uid và có đệm offline. Functions AI có App Check, giới hạn đầu vào và tần suất; không nhận đã triển khai Functions trên gói Spark.
 
 ## 3. Hai chiều phiên dịch
 

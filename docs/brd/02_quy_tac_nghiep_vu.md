@@ -78,7 +78,7 @@
 | BR-40 | Nhóm máu thuộc A, B, AB, O, có thể kèm + hoặc -. | như trên |
 | BR-41 | Số điện thoại người liên hệ là số Việt Nam dạng `0xxxxxxxxx` hoặc `+84xxxxxxxxx` (9–10 chữ số sau đầu số), cho phép dấu cách, dấu chấm, gạch ngang. | như trên |
 | BR-42 | Gọi điện dùng `ACTION_DIAL` (người dùng bấm gọi); nhắn tin mở app SMS với nội dung soạn sẵn kèm thông tin thẻ và vị trí hiện tại (chờ tối đa 8 giây; không có vị trí vẫn mở). Màn hình ghi rõ tin gửi cho ai. Chưa có số người thân: nút gọi và nhắn tin được ẩn, thay bằng lời nhắc thêm số. | `EmergencyActivity.showView` |
-| BR-43 | Thẻ khẩn cấp không bao giờ được gửi tới AI hay máy chủ. | Hộp đồng ý AI trong `SettingsActivity` |
+| BR-43 | Thông tin thẻ khẩn cấp cần đăng nhập và lưu riêng cho từng tài khoản, chỉ trên máy; không bao giờ được gửi tới AI hay máy chủ. Nút gọi 115/114/113 không cần đăng nhập. | `EmergencyActivity.card`, hộp đồng ý AI trong `SettingsActivity` |
 
 ### 2.6. Học tập
 
@@ -104,11 +104,11 @@
 
 | Mã | Quy tắc | Nguồn |
 |---|---|---|
-| BR-55 | Tên ký hiệu tự dạy bắt buộc, tối đa 40 ký tự. Mỗi ký hiệu cần 5 mẫu. | `TeachSignActivity.SAMPLES` |
+| BR-55 | Tên ký hiệu tự dạy bắt buộc, tối đa 40 ký tự. Mỗi ký hiệu cần 5 mẫu. Dạy lại cùng tên (không phân biệt hoa thường) thì thay mẫu cũ và thay cả ký hiệu có sẵn. | `TeachSignActivity.SAMPLES` |
 | BR-56 | Mẫu có độ tương đồng cosine < 0,5 so với trung bình các mẫu trước bị từ chối và yêu cầu ra dấu lại. | `TeachSignActivity.MIN_CONSISTENCY` |
 | BR-57 | Điểm ký hiệu tự dạy quy từ cosine: 0,40 → 0; 0,65 → 0,70 (ngưỡng tự nhận); từ khoảng 0,76 trở lên → 1. | `VslClassifier.customScore` |
 | BR-58 | Đóng góp dữ liệu tắt mặc định. Khi bật, chỉ lưu tọa độ khung xương (không lưu ảnh) từ bài luyện (khi ký hiệu mẫu nằm trong top-3) và từ lúc dạy ký hiệu. | `Contribution.record`, `PracticeActivity.onSign` |
-| BR-59 | File xuất là `.json.gz` gắn mã ẩn danh ngẫu nhiên 12 ký tự theo lượt cài, không gắn tài khoản; người dùng tự chọn kênh gửi. | `Contribution.exportIntent` |
+| BR-59 | File xuất là `.json.gz` gắn mã ẩn danh ngẫu nhiên 12 ký tự theo lượt cài, không gắn tài khoản; app soạn sẵn email cho quản trị viên, người dùng tự bấm gửi. | `Contribution.exportIntent` |
 
 ### 2.8. AI trực tuyến
 

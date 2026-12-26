@@ -132,7 +132,7 @@ Sơ đồ tuần tự minh họa luồng sửa thẻ, luồng tiêu biểu của
 
 *Hình 3.18: Sơ đồ hoạt động UC06 – Cập nhật thẻ khẩn cấp*
 
-Thông tin hiện có được đọc từ `EMERGENCY_CARD` (các khóa `em_*` trong SharedPreferences) để điền sẵn biểu mẫu. Vòng lặp kiểm tra đưa người dùng về bước nhập khi có trường không hợp lệ. Chỉ khi tất cả trường hợp lệ, hệ thống mới ghi và chuyển sang chế độ xem.
+Người dùng phải đăng nhập trước khi sửa. Thông tin hiện có được đọc từ `EMERGENCY_CARD` (các khóa `em_*` trong SharedPreferences riêng của tài khoản) để điền sẵn biểu mẫu. Vòng lặp kiểm tra đưa người dùng về bước nhập khi có trường không hợp lệ. Chỉ khi tất cả trường hợp lệ, hệ thống mới ghi và chuyển sang chế độ xem.
 
 ![Sơ đồ tuần tự UC06 – Cập nhật thẻ khẩn cấp](../hinh/brd/04_sd_uc06.png)
 
@@ -370,7 +370,7 @@ Hệ thống chỉ hỏi xác thực khi khóa đã bật. Hộp xác thực do 
 
 *Hình 3.52: Sơ đồ hoạt động UC23 – Đóng góp dữ liệu*
 
-Số mẫu được đọc từ `CONTRIB_SAMPLES` để hiển thị. Ba chức năng (bật hoặc tắt, gửi, xóa) được xử lý trong làn Hệ thống rồi cập nhật lại số mẫu. Người dùng tự chọn kênh gửi file, ứng dụng không tự tải lên.
+Số mẫu được đọc từ `CONTRIB_SAMPLES` để hiển thị. Ba chức năng (bật hoặc tắt, gửi, xóa) được xử lý trong làn Hệ thống rồi cập nhật lại số mẫu. Ứng dụng soạn sẵn email cho quản trị viên kèm file; người dùng tự bấm gửi, ứng dụng không tự tải lên.
 
 ![Sơ đồ tuần tự UC23 – Đóng góp dữ liệu](../hinh/brd/04_sd_uc23.png)
 
