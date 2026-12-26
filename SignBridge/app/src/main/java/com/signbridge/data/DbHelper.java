@@ -389,6 +389,19 @@ public class DbHelper extends SQLiteOpenHelper {
         return out;
     }
 
+    /** Dạy lại một từ (không phân biệt hoa thường) thì thay hẳn mẫu cũ, không trộn hai lần dạy thành một nguyên mẫu. */
+    public void replaceCustomSign(String phrase, List<float[]> samples) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            for (String old : getCustomSamples().keySet()) if (old.equalsIgnoreCase(phrase)) deleteCustomSign(old);
+            for (float[] s : samples) addCustomSample(phrase, s);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     public void deleteCustomSign(String phrase) {
         getWritableDatabase().delete("custom_signs", "phrase=?", new String[]{phrase});
     }
