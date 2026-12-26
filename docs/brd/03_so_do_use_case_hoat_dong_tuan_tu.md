@@ -132,13 +132,13 @@ Sơ đồ tuần tự minh họa luồng sửa thẻ, luồng tiêu biểu của
 
 *Hình 3.18: Sơ đồ hoạt động UC06 – Cập nhật thẻ khẩn cấp*
 
-Hệ thống kiểm tra đăng nhập trước; chưa đăng nhập thì hiện hộp "Cần đăng nhập", đăng nhập xong mới mở biểu mẫu. Thông tin hiện có được đọc từ `EMERGENCY_CARD` (các khóa `em_*` trong SharedPreferences riêng của tài khoản) để điền sẵn biểu mẫu. Vòng lặp kiểm tra đưa người dùng về bước nhập khi có trường không hợp lệ. Chỉ khi tất cả trường hợp lệ, hệ thống mới ghi và chuyển sang chế độ xem.
+Hệ thống kiểm tra đăng nhập trước; chưa đăng nhập thì hiện hộp "Cần đăng nhập", đăng nhập xong mới mở biểu mẫu. Thông tin hiện có được đọc từ `EMERGENCY_CARD` (các khóa `em_*` trong SharedPreferences riêng của tài khoản) để điền sẵn biểu mẫu. Vòng lặp kiểm tra đưa người dùng về bước nhập khi có trường không hợp lệ. Chỉ khi tất cả trường hợp lệ, hệ thống mới ghi trên máy, chuyển sang chế độ xem rồi đồng bộ lên tài khoản khi có mạng.
 
 ![Sơ đồ tuần tự UC06 – Cập nhật thẻ khẩn cấp](../hinh/brd/04_sd_uc06.png)
 
 *Hình 3.19: Sơ đồ tuần tự UC06 – Cập nhật thẻ khẩn cấp*
 
-`AuthGate.require` chỉ mở biểu mẫu khi đã đăng nhập; khung `opt` là nhánh chưa đăng nhập. `EmergencyActivity` vừa là giao diện vừa chứa hàm kiểm tra `validateField`. Khung `alt` tách trường hợp có lỗi và trường hợp lưu thành công. Dữ liệu được ghi vào thực thể `EMERGENCY_CARD` của tài khoản đó, chỉ trên máy.
+`AuthGate.require` chỉ mở biểu mẫu khi đã đăng nhập; khung `opt` là nhánh chưa đăng nhập. `EmergencyActivity` vừa là giao diện vừa chứa hàm kiểm tra `validateField`. Khung `alt` tách trường hợp có lỗi và trường hợp lưu thành công. Dữ liệu được ghi vào bản `EMERGENCY_CARD` trên máy và đánh dấu chờ đồng bộ, sau đó `UserRepository.saveCard` ghi lên Firestore; máy chủ xác nhận thì bỏ dấu chờ. Mất mạng thì bước đồng bộ chạy lại khi có mạng.
 
 #### 3.5.7. UC07 – Gọi trợ giúp khẩn cấp
 

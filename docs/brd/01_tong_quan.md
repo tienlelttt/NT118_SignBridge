@@ -19,7 +19,7 @@ SignBridge biến một chiếc điện thoại Android thành cầu nối giao 
 | G-03 | Giữ các luồng phiên dịch chính khi mất mạng | Camera, đánh vần, nhập chữ và khớp ký hiệu chạy trên máy. Nhận giọng nói offline phụ thuộc dịch vụ và gói tiếng Việt của thiết bị. Tóm tắt AI cần mạng |
 | G-04 | Hỗ trợ tình huống khẩn cấp | Thẻ câu nhanh, thẻ y tế khẩn cấp, gọi 113/114/115, nhắn tin người thân |
 | G-05 | Giúp người dùng học VSL | Từ điển, luyện tập có chấm điểm bằng camera, quiz, ôn tập ngắt quãng, chuỗi ngày học |
-| G-06 | Tôn trọng quyền riêng tư | Không lưu ảnh camera. Tài khoản là tùy chọn. Nháp, thẻ khẩn cấp (riêng cho từng tài khoản) và mẫu đánh vần cá nhân nằm trên máy. Hội thoại người dùng chủ động lưu được đồng bộ theo tài khoản. |
+| G-06 | Tôn trọng quyền riêng tư | Không lưu ảnh camera. Tài khoản là tùy chọn. Nháp và mẫu đánh vần cá nhân nằm trên máy. Hội thoại và thẻ khẩn cấp chỉ được đồng bộ theo tài khoản khi người dùng chủ động bấm Lưu. |
 
 ### 1.2. Phạm vi hệ thống
 
@@ -50,7 +50,7 @@ SignBridge biến một chiếc điện thoại Android thành cầu nối giao 
 | OS-06 | Giao diện quản trị | Không có màn quản trị; quản lý qua Firebase Console |
 | OS-07 | Gửi tin nhắn SMS tự động | Ứng dụng chỉ mở app nhắn tin soạn sẵn, người dùng tự bấm gửi (không xin quyền SMS) |
 | OS-08 | Thương mại hóa, quảng cáo | Đồ án phi thương mại, chỉ dùng gói Firebase miễn phí |
-| OS-09 | Đồng bộ thẻ khẩn cấp, câu nhanh, ký hiệu tự dạy lên máy chủ | Các dữ liệu này chỉ lưu trên máy |
+| OS-09 | Đồng bộ câu nhanh, ký hiệu tự dạy lên máy chủ | Các dữ liệu này chỉ lưu trên máy |
 
 ### 1.3. Tác nhân và quyền hạn
 
@@ -73,7 +73,7 @@ SignBridge biến một chiếc điện thoại Android thành cầu nối giao 
 
 *Hình 1.1: Sơ đồ kiến trúc tổng quan hệ thống*
 
-Toàn bộ chuỗi nhận dạng ký hiệu (camera, trích landmark, cắt đoạn, phân loại) chạy trên thiết bị và chỉ đọc mô hình trong assets, nên chiều ký hiệu sang chữ hoạt động không cần mạng. SQLite giữ dữ liệu không gắn tài khoản như từ điển, câu nhanh, nháp hội thoại và ký hiệu tự dạy; SharedPreferences giữ cài đặt và thẻ khẩn cấp (mỗi tài khoản một tệp riêng). Mẫu đánh vần cá nhân nằm trong tệp riêng của ứng dụng. Khi người dùng đăng nhập, lớp truy cập dữ liệu ghi lịch sử và tiến độ học lên Firestore qua bộ nhớ đệm offline. AI trực tuyến đi qua Cloud Function `aiTask` có App Check và giới hạn tần suất, khóa API chỉ nằm ở máy chủ.
+Toàn bộ chuỗi nhận dạng ký hiệu (camera, trích landmark, cắt đoạn, phân loại) chạy trên thiết bị và chỉ đọc mô hình trong assets, nên chiều ký hiệu sang chữ hoạt động không cần mạng. SQLite giữ dữ liệu không gắn tài khoản như từ điển, câu nhanh, nháp hội thoại và ký hiệu tự dạy; SharedPreferences giữ cài đặt và bản trên máy của thẻ khẩn cấp (mỗi tài khoản một tệp riêng) để xem được khi mất mạng. Mẫu đánh vần cá nhân nằm trong tệp riêng của ứng dụng. Khi người dùng đăng nhập, lớp truy cập dữ liệu ghi lịch sử, tiến độ học và thẻ khẩn cấp lên Firestore qua bộ nhớ đệm offline. AI trực tuyến đi qua Cloud Function `aiTask` có App Check và giới hạn tần suất, khóa API chỉ nằm ở máy chủ.
 
 ![Sơ đồ triển khai](../hinh/brd/01_trien_khai.png)
 

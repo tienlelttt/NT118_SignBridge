@@ -82,7 +82,7 @@ Một số điểm chính của đồ án:
 | Phiên dịch | Nhận dạng ký hiệu qua camera: tự nhận từ khi mô hình đủ chắc chắn, đưa tối đa 3 gợi ý khi chưa chắc; đánh vần 29 chữ cái bằng camera; ghép câu và đọc to theo cài đặt; chuyển giọng nói hoặc chữ gõ thành phụ đề; gợi ý từ theo thói quen; lưu nháp khi ứng dụng bị tắt | Không (lưu vào Nhật ký thì cần) |
 | Câu nhanh | Thẻ câu theo nhóm Khẩn cấp, Y tế, Đời sống, Mua sắm, Trường học; phóng to và phát loa; thêm, sửa, xóa, khôi phục thẻ mặc định; nút SOS | Không |
 | Từ điển và Học | Từ điển VSL theo chủ đề, tìm kiếm không dấu, danh sách yêu thích; luyện tập chấm điểm bằng camera; quiz 10 câu; ôn tập ngắt quãng theo hộp Leitner; mục tiêu ngày, chuỗi ngày học, huy hiệu, nhắc học; dạy ký hiệu mới bằng 5 mẫu | Học được ngay; lưu tiến độ cần đăng nhập |
-| Nhật ký và Hồ sơ | Đăng ký, đăng nhập, xóa tài khoản; thẻ y tế khẩn cấp (theo tài khoản, chỉ lưu trên máy) với nút gọi 115, 114, 113 và nhắn tin người thân; xem, chia sẻ, tóm tắt hội thoại đã lưu; khóa Nhật ký bằng sinh trắc học; cài đặt | Lịch sử hội thoại và thông tin thẻ khẩn cấp cần đăng nhập; nút gọi thì không |
+| Nhật ký và Hồ sơ | Đăng ký, đăng nhập, xóa tài khoản; thẻ y tế khẩn cấp (đồng bộ theo tài khoản, xem được khi mất mạng) với nút gọi 115, 114, 113 và nhắn tin người thân; xem, chia sẻ, tóm tắt hội thoại đã lưu; khóa Nhật ký bằng sinh trắc học; cài đặt | Lịch sử hội thoại và thông tin thẻ khẩn cấp cần đăng nhập; nút gọi thì không |
 
 Khi không có mạng hoặc người dùng chưa đồng ý dùng AI, việc ghép câu và chọn ký hiệu chạy trên máy. Micro offline phụ thuộc dịch vụ nhận dạng và gói tiếng Việt của thiết bị. Tóm tắt hội thoại cần AI trực tuyến.
 
@@ -101,8 +101,8 @@ Xem [BRD/SRS](docs/BRD_SRS.md) và [sơ đồ luồng](docs/brd/03_so_do_use_cas
 | Tầng | Thành phần | Vai trò |
 |---|---|---|
 | Thiết bị | CameraX, MediaPipe, LiteRT | Thu hình, trích điểm mốc tay và thân, phân loại ký hiệu ngay trên máy |
-| Thiết bị | SQLite, SharedPreferences, bộ nhớ riêng ứng dụng | Từ điển, thẻ câu, thẻ y tế, nháp, ký hiệu tự dạy, mẫu đánh vần và cài đặt |
-| Đám mây | Firebase Authentication, Cloud Firestore | Tài khoản, lịch sử hội thoại và tiến độ học, đồng bộ giữa các máy |
+| Thiết bị | SQLite, SharedPreferences, bộ nhớ riêng ứng dụng | Từ điển, thẻ câu, bản trên máy của thẻ y tế, nháp, ký hiệu tự dạy, mẫu đánh vần và cài đặt |
+| Đám mây | Firebase Authentication, Cloud Firestore | Tài khoản, lịch sử hội thoại, tiến độ học và thẻ y tế khẩn cấp, đồng bộ giữa các máy |
 | Đám mây (tùy chọn) | Cloud Function `aiTask`, Google Gemini | Ghép câu tự nhiên, chọn ký hiệu sát nghĩa, tóm tắt hội thoại |
 
 ## 5. Mô hình nhận dạng ký hiệu
@@ -156,7 +156,7 @@ Với ký hiệu tự dạy, ứng dụng lưu embedding của 5 lần ra dấu 
 | Thành phần | Vai trò |
 |---|---|
 | Firebase Authentication | Đăng ký, đăng nhập bằng email và mật khẩu hoặc [Tài khoản Google](firebase/README.md#bật-đăng-nhập-bằng-google) |
-| Cloud Firestore | Lưu lịch sử hội thoại và tiến độ học, có bộ nhớ đệm offline; `firestore.rules` kiểm tra quyền, kiểu và kích thước dữ liệu |
+| Cloud Firestore | Lưu lịch sử hội thoại, tiến độ học và thẻ y tế khẩn cấp, có bộ nhớ đệm offline; `firestore.rules` kiểm tra quyền, kiểu và kích thước dữ liệu |
 | Cloud Functions (Node.js 22) | `aiTask`: proxy tới Gemini, dựng prompt phía máy chủ, kiểm tra App Check, giới hạn 60 lượt mỗi 10 phút |
 | Firebase Emulator Suite | Chạy toàn bộ backend trên máy khi phát triển và kiểm thử |
 

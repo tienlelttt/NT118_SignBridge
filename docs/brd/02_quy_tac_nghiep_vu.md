@@ -48,7 +48,7 @@
 | BR-24 | Lỗi Firebase Auth được đổi sang thông báo tiếng Việt; sai email và sai mật khẩu dùng chung một thông báo "Sai email hoặc mật khẩu". | `Account.errorText` |
 | BR-25 | Thao tác cần tài khoản đi qua `AuthGate`: chưa đăng nhập thì giải thích lý do, mở màn đăng nhập và tự chạy tiếp thao tác sau khi đăng nhập thành công. Bản không có máy chủ thì báo không thể đăng nhập. | `AuthGate.require` |
 | BR-26 | Đăng xuất xóa bộ nhớ đệm Firestore trên máy. | `Account.signOut`, `Cloud.clearLocalCache` |
-| BR-27 | Sau khi xác thực lại, client ghi dấu khóa theo UID ở `accountDeletions`, xóa `conversations`, `daily` và `signs` theo trang tối đa 400 tài liệu, rồi xóa hồ sơ và tài khoản Auth. Nếu thao tác bị gián đoạn, lần tiếp theo xác thực lại và dọn dữ liệu còn tồn tại. | `Account.deleteAccount`, yêu cầu UC18 |
+| BR-27 | Sau khi xác thực lại, client ghi dấu khóa theo UID ở `accountDeletions`, xóa `conversations`, `daily`, `signs`, `lessons` và `emergency` theo trang tối đa 400 tài liệu, rồi xóa hồ sơ và tài khoản Auth. Nếu thao tác bị gián đoạn, lần tiếp theo xác thực lại và dọn dữ liệu còn tồn tại. | `Account.deleteAccount`, yêu cầu UC18 |
 | BR-28 | Firestore chỉ cho phép người dùng đọc/ghi dữ liệu dưới `users/{uid}` của chính mình; `rateLimits` cấm mọi truy cập từ client. | `firestore.rules` |
 | BR-29 | Khóa Nhật ký chỉ bật được khi thiết bị có sinh trắc học hoặc khóa màn hình; rời ứng dụng là khóa lại. | `SettingsActivity`, `MainActivity.needsUnlock` |
 
@@ -78,7 +78,8 @@
 | BR-40 | Nhóm máu thuộc A, B, AB, O, có thể kèm + hoặc -. | như trên |
 | BR-41 | Số điện thoại người liên hệ là số Việt Nam dạng `0xxxxxxxxx` hoặc `+84xxxxxxxxx` (9–10 chữ số sau đầu số), cho phép dấu cách, dấu chấm, gạch ngang. | như trên |
 | BR-42 | Gọi điện dùng `ACTION_DIAL` (người dùng bấm gọi); nhắn tin mở app SMS với nội dung soạn sẵn kèm thông tin thẻ và vị trí hiện tại (chờ tối đa 8 giây; không có vị trí vẫn mở). Màn hình ghi rõ tin gửi cho ai. Chưa có số người thân: nút gọi và nhắn tin được ẩn, thay bằng lời nhắc thêm số. | `EmergencyActivity.showView` |
-| BR-43 | Thông tin thẻ khẩn cấp cần đăng nhập và lưu riêng cho từng tài khoản, chỉ trên máy; không bao giờ được gửi tới AI hay máy chủ. Nút gọi 115/114/113 không cần đăng nhập. | `EmergencyActivity.card`, hộp đồng ý AI trong `SettingsActivity` |
+| BR-43 | Thông tin thẻ khẩn cấp cần đăng nhập và lưu riêng cho từng tài khoản: một bản trên máy để xem khi mất mạng, một bản trên Firestore để dùng lại ở máy khác. Thẻ không bao giờ được gửi tới AI. Nút gọi 115/114/113 không cần đăng nhập. | `EmergencyActivity.card`, `UserRepository.saveCard`, `firestore.rules` (emergency), hộp đồng ý AI trong `SettingsActivity` |
+| BR-43a | Bấm Lưu thì ghi trên máy trước và đánh dấu chờ đồng bộ; máy chủ xác nhận xong mới bỏ dấu. Còn dấu chờ thì đẩy bản trên máy lên, không thì tải bản máy chủ về khi mở ứng dụng hoặc mở thẻ. Bản tải về không ghi đè phần người dùng vừa sửa. Hai máy cùng sửa thì lần ghi tới máy chủ sau cùng được giữ. Thẻ điền từ phiên bản cũ chỉ lên máy chủ khi người dùng bấm Lưu lại. | `EmergencyActivity.sync`, `applyRemote` |
 
 ### 2.6. Học tập
 

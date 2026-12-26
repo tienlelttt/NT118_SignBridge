@@ -14,7 +14,7 @@
 
 *Hình 3.57: Sơ đồ lớp phân hệ Câu nhanh và Khẩn cấp*
 
-`QuickCardsFragment` thao tác thẻ qua `DbHelper` và hiển thị thẻ phóng to bằng `BigTextDialog`, lớp này dùng `Speaker` để đọc to. `EmergencyActivity` đọc, ghi trực tiếp thực thể `EMERGENCY_CARD` (các khóa `em_*` trong SharedPreferences riêng của từng tài khoản) và tự kiểm tra dữ liệu bằng `validateField`. Không lớp nào của phân hệ cần kết nối mạng.
+`QuickCardsFragment` thao tác thẻ qua `DbHelper` và hiển thị thẻ phóng to bằng `BigTextDialog`, lớp này dùng `Speaker` để đọc to. `EmergencyActivity` đọc, ghi bản trên máy của `EMERGENCY_CARD` (các khóa `em_*` trong SharedPreferences riêng của từng tài khoản), tự kiểm tra dữ liệu bằng `validateField` và gọi `sync` để đồng bộ bản Firestore qua `UserRepository`. Mất mạng thì phân hệ vẫn dùng được với bản trên máy.
 
 ![Sơ đồ lớp phân hệ Từ điển và Học](../hinh/brd/06_lop_hoc.png)
 
@@ -32,7 +32,7 @@
 
 *Hình 3.60: Sơ đồ lớp các thực thể*
 
-Sơ đồ gom toàn bộ thực thể dữ liệu của hệ thống. Phía Firestore, `USERS` sở hữu `CONVERSATIONS`, `DAILY` và `SIGN_PROGRESS`; mỗi hội thoại chứa từ 1 đến 300 `MESSAGE`. Phía SQLite, `SIGN_PROGRESS` và `WORD_USAGE` liên kết logic với `SIGNS` qua mã ký hiệu; các bảng còn lại độc lập.
+Sơ đồ gom toàn bộ thực thể dữ liệu của hệ thống. Phía Firestore, `USERS` sở hữu `CONVERSATIONS`, `DAILY`, `SIGN_PROGRESS` và tối đa một `EMERGENCY_CARD`; mỗi hội thoại chứa từ 1 đến 300 `MESSAGE`. Phía SQLite, `SIGN_PROGRESS` và `WORD_USAGE` liên kết logic với `SIGNS` qua mã ký hiệu; các bảng còn lại độc lập.
 
 ### 3.7. Sơ đồ trạng thái
 

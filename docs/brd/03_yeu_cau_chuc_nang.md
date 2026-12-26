@@ -20,7 +20,7 @@
 | FR-10 | Nháp hội thoại chống mất | Khôi phục nội dung khi mở lại ứng dụng | Đã có |
 | FR-11 | Lưu hội thoại vào Nhật ký | Cần đăng nhập, đặt tên hội thoại. Có trạng thái đồng bộ và bản có thể khôi phục khi lỗi | Đã triển khai qua hàng đợi cục bộ và WorkManager |
 | FR-12 | Câu nhanh | Lọc nhóm, phóng to chữ và phát loa, thêm/sửa/xóa/khôi phục | Đã có; còn lỗi cắt emoji ghép (theo kế hoạch) |
-| FR-13 | Thẻ khẩn cấp | Nhập, xem toàn màn hình, đọc to, gọi 113/114/115, gọi/nhắn người thân | Đã có |
+| FR-13 | Thẻ khẩn cấp | Nhập, xem toàn màn hình, đọc to, gọi 113/114/115, gọi/nhắn người thân; đồng bộ theo tài khoản, xem được khi mất mạng | Đã có |
 | FR-14 | Lối tắt màn hình chính | Lối tắt "Khẩn cấp" và "Phiên dịch" khi nhấn giữ biểu tượng | Đã có |
 | FR-15 | Từ điển VSL | Lọc chủ đề, yêu thích, tìm không dấu, nhãn đã kiểm định | Đã có |
 | FR-16 | Chi tiết ký hiệu | Hình động 1x/0.5x, phát lại, đọc to tên ký hiệu | Đã có |
@@ -102,6 +102,8 @@
 | AC-04.4 | Edge Case | Khi chưa có số người liên hệ, thì nút gọi và nhắn người thân được ẩn, thay bằng lời nhắc thêm số. |
 | AC-04.5 | Happy Case | Khi tôi bấm nhắn tin, thì app SMS mở với nội dung khẩn cấp soạn sẵn kèm link vị trí (nếu tôi cho phép); tôi tự bấm gửi. |
 | AC-04.6 | Edge Case | Khi tôi chưa đăng nhập, thì thẻ không hiện thông tin cá nhân, có nút "Đăng nhập" để điền; nút gọi 115/114/113 vẫn dùng được. |
+| AC-04.7 | Happy Case | Khi tôi đã lưu thẻ và đăng nhập cùng tài khoản trên máy khác có mạng, thì thẻ hiện đúng thông tin đã lưu và vẫn xem được khi máy đó mất mạng sau này. |
+| AC-04.8 | Edge Case | Khi tôi lưu thẻ lúc mất mạng, thì thẻ dùng được ngay trên máy, màn thẻ ghi "Đã lưu trên máy, chờ đồng bộ" và tự đồng bộ khi có mạng lại. |
 
 #### 3.2.5. US-05: Luyện tập ký hiệu (FR-16, FR-17, FR-19, FR-20)
 
@@ -233,10 +235,10 @@ Mỗi Use Case dưới đây khớp với một hình elip trong sơ đồ Use C
 | Tên UC | Cập nhật thẻ khẩn cấp |
 | Actor | Người dùng |
 | Mô tả | Nhập hoặc sửa thông tin y tế khẩn cấp: họ tên, năm sinh, nhóm máu, dị ứng, bệnh nền, người liên hệ, số điện thoại, ghi chú. |
-| Điều kiện tiên quyết | Đã đăng nhập. Dữ liệu lưu riêng cho tài khoản, chỉ trên máy. |
-| Luồng chính | 1. Người dùng bấm biểu tượng sửa trên thẻ khẩn cấp. 2. Hệ thống hiện biểu mẫu 8 trường với thông tin hiện có. 3. Người dùng nhập và bấm Lưu. 4. Hệ thống kiểm tra từng trường theo BR-38 đến BR-41. 5. Hệ thống lưu vào SharedPreferences, báo đã lưu và chuyển sang chế độ xem. |
-| Luồng ngoại lệ | 1a. Chưa đăng nhập: hiện hộp "Cần đăng nhập"; đăng nhập xong thì mở biểu mẫu. 4a. Có trường sai định dạng: hiện lỗi dưới trường đó, không lưu. 4b. Trường để trống: luôn hợp lệ. |
-| Hậu điều kiện | Thẻ khẩn cấp được cập nhật trên máy; không gửi lên máy chủ hay AI. |
+| Điều kiện tiên quyết | Đã đăng nhập. Dữ liệu lưu riêng cho từng tài khoản. |
+| Luồng chính | 1. Người dùng bấm biểu tượng sửa trên thẻ khẩn cấp. 2. Hệ thống hiện biểu mẫu 8 trường với thông tin hiện có. 3. Người dùng nhập và bấm Lưu. 4. Hệ thống kiểm tra từng trường theo BR-38 đến BR-41. 5. Hệ thống lưu trên máy (SharedPreferences), báo đã lưu và chuyển sang chế độ xem. 6. Hệ thống đồng bộ thẻ lên Firestore theo tài khoản (BR-43a). |
+| Luồng ngoại lệ | 1a. Chưa đăng nhập: hiện hộp "Cần đăng nhập"; đăng nhập xong thì mở biểu mẫu. 4a. Có trường sai định dạng: hiện lỗi dưới trường đó, không lưu. 4b. Trường để trống: luôn hợp lệ. 6a. Mất mạng hoặc máy chủ từ chối: thẻ vẫn dùng được trên máy, màn thẻ ghi "Đã lưu trên máy, chờ đồng bộ"; hệ thống thử lại ở lần mở ứng dụng hoặc mở thẻ sau. |
+| Hậu điều kiện | Thẻ khẩn cấp được cập nhật trên máy và trên Firestore của tài khoản; không gửi tới AI. |
 
 **Bảng 3.15: UC07 – Gọi trợ giúp khẩn cấp**
 
@@ -249,7 +251,7 @@ Mỗi Use Case dưới đây khớp với một hình elip trong sơ đồ Use C
 | Điều kiện tiên quyết | Không bắt buộc đăng nhập. Muốn xem thông tin thẻ, gọi hoặc nhắn người thân thì phải đăng nhập và thẻ có số điện thoại. |
 | Luồng chính | 1. Người dùng bấm SOS ở tab Câu nhanh hoặc lối tắt "Khẩn cấp". 2. Hệ thống hiển thị thẻ toàn màn hình. 3. Người dùng đưa thẻ cho nhân viên y tế hoặc chọn thao tác: gọi 115/114/113, gọi người thân, nhắn tin người thân, đọc to. 4. Hệ thống mở trình gọi điện, ứng dụng SMS với nội dung soạn sẵn, hoặc đọc to thông tin thẻ. |
 | Luồng ngoại lệ | 2a. Chưa đăng nhập hoặc thẻ chưa có thông tin: vẫn hiện nút gọi 115/114/113, kèm nút "Đăng nhập" hoặc "Điền" (UC06). 3a. Chưa có số người thân: nút gọi và nhắn người thân được ẩn, thay bằng lời nhắc thêm số (UC06). |
-| Hậu điều kiện | Không có dữ liệu nào rời khỏi máy trừ khi người dùng tự bấm gọi hoặc gửi tin. |
+| Hậu điều kiện | Thông tin thẻ và vị trí không được gửi cho người khác trừ khi người dùng tự bấm gọi hoặc gửi tin. |
 
 **Bảng 3.16: UC08 – Tra cứu từ điển**
 
@@ -390,7 +392,7 @@ Mỗi Use Case dưới đây khớp với một hình elip trong sơ đồ Use C
 | Actor | Người dùng; Firebase Authentication; Cloud Firestore |
 | Điều kiện tiên quyết | Đã đăng nhập và có Internet. |
 | Hiện trạng | Client xác thực lại, lưu trạng thái theo UID và ghi dấu khóa theo UID ở `accountDeletions`. Firestore Rules chặn các phiên còn token tạo lại dữ liệu, kể cả sau khi đã xóa hồ sơ và tài khoản. Client dọn từng trang dữ liệu từ máy chủ rồi xóa hồ sơ và Auth. Người dùng có thể mở lại luồng để dọn các tài liệu còn tồn tại. |
-| Luồng chính – thiết kế mục tiêu | 1. Hiển thị phạm vi xóa và yêu cầu xác nhận. 2. Xác thực lại trước thao tác xóa đầu tiên. 3. Xóa hội thoại, điểm theo ngày, tiến độ từng ký hiệu và hồ sơ dưới `users/{uid}`. 4. Sau khi xác nhận xóa dữ liệu, xóa tài khoản Auth. 5. Sau khi cả hai bước hoàn tất, kết thúc phiên, dọn bộ nhớ đệm Firestore trên máy và thông báo kết quả. |
+| Luồng chính – thiết kế mục tiêu | 1. Hiển thị phạm vi xóa và yêu cầu xác nhận. 2. Xác thực lại trước thao tác xóa đầu tiên. 3. Xóa hội thoại, điểm theo ngày, tiến độ từng ký hiệu, tiến độ bài học, thẻ khẩn cấp và hồ sơ dưới `users/{uid}`. 4. Sau khi xác nhận xóa dữ liệu, xóa tài khoản Auth. 5. Sau khi cả hai bước hoàn tất, kết thúc phiên, dọn bộ nhớ đệm Firestore trên máy và thông báo kết quả. |
 | Ngoại lệ – thiết kế mục tiêu | Hủy hoặc không xác thực lại được thì dừng trước khi xóa. Nếu một lô hoặc bước Auth lỗi, báo **Xóa chưa hoàn tất** và cho người dùng tiếp tục phần còn lại sau khi kết nối lại và xác thực. Lần thử lại phải chấp nhận dữ liệu đã xóa ở lần trước. |
 | Hậu điều kiện – thiết kế mục tiêu | Hoàn tất khi không còn dữ liệu người dùng dưới `users/{uid}` và tài khoản Auth đã bị xóa. Thẻ khẩn cấp của tài khoản trên máy bị xóa theo. Dữ liệu riêng của thiết bị như nháp, câu nhanh và mẫu đánh vần có vòng đời lưu trữ riêng. |
 

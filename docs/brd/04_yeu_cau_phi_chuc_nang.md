@@ -9,11 +9,11 @@
 | Mã | Yêu cầu | Hiện thực trong dự án |
 |---|---|---|
 | NFR-01 | Mỗi người dùng chỉ truy cập dữ liệu của chính mình | `firestore.rules`: `request.auth.uid == uid` cho mọi collection con của `users/{uid}` |
-| NFR-02 | Máy chủ kiểm tra lại dữ liệu ghi từ client | Rules giới hạn tập khóa (`hasOnly`), kiểu, miền giá trị (mục tiêu 5/10/20, hộp 1–5, điểm 0–10.000, định dạng ngày) |
+| NFR-02 | Máy chủ kiểm tra lại dữ liệu ghi từ client | Rules giới hạn tập khóa (`hasOnly`), kiểu, miền giá trị (mục tiêu 5/10/20, hộp 1–5, điểm 0–10.000, định dạng ngày, mỗi trường thẻ khẩn cấp tối đa 200 ký tự) |
 | NFR-03 | Khóa API không nằm trong ứng dụng phát hành | Khóa Gemini lưu bằng `defineSecret` ở Cloud Functions; khóa cá nhân chỉ dùng ở bản debug |
 | NFR-04 | Chỉ ứng dụng hợp lệ gọi được Cloud Function | App Check Play Integrity ở bản release; `enforceAppCheck` trên `aiTask` và `deleteAccount` |
 | NFR-05 | Chống lạm dụng chi phí AI và prompt injection | Prompt dựng phía máy chủ; chỉ 3 loại tác vụ; giới hạn kích thước; 60 lần/10 phút; kết quả `extract` lọc theo từ vựng |
-| NFR-06 | Bảo vệ dữ liệu nhạy cảm trên máy | Ứng dụng tắt sao lưu và có khóa Nhật ký. Thẻ khẩn cấp và nháp hiện lưu dạng rõ ở cấp ứng dụng (N-08). |
+| NFR-06 | Bảo vệ dữ liệu nhạy cảm trên máy | Ứng dụng tắt sao lưu và có khóa Nhật ký. Bản trên máy của thẻ khẩn cấp và nháp hiện lưu dạng rõ ở cấp ứng dụng (N-08). |
 | NFR-07 | Dọn bộ nhớ đệm dữ liệu tài khoản khi đăng xuất | `Account.signOut` yêu cầu dọn bộ nhớ đệm Firestore. Nháp phiên dịch thuộc dữ liệu chung trên máy và có vòng đời riêng (Mục 5). |
 | NFR-08 | Cho phép xóa dữ liệu người dùng | Có xóa từng hội thoại, mẫu đóng góp và mẫu đánh vần cá nhân. UC18 quy định điều kiện hoàn tất xóa dữ liệu dưới `users/{uid}` và tài khoản Auth. Có xác thực lại và lưu trạng thái xóa chưa hoàn tất theo UID. |
 | NFR-09 | Không lưu hình ảnh người dùng | Chỉ xử lý landmark; dữ liệu đóng góp và ký hiệu tự dạy chỉ gồm tọa độ hoặc embedding |

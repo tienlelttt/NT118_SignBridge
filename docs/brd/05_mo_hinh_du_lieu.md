@@ -10,8 +10,8 @@
 |---|---|---|---|
 | SQLite `signbridge.db` (phiên bản 4) | Thiết bị | Không gắn tài khoản | Từ điển, câu nhanh, nháp hội thoại, ký hiệu tự dạy, tần suất từ, mẫu đóng góp, metadata |
 | SQLite `pending_conversations` | Thiết bị | Gắn `uid` đăng nhập | Bản chụp nội dung, mã hội thoại, tên, thời điểm tạo, ID nháp cuối và trạng thái thất bại |
-| SharedPreferences | Thiết bị | Không gắn tài khoản, trừ thẻ khẩn cấp (tệp `emergency_<uid>`) | Cài đặt, đồng ý AI, thẻ khẩn cấp (`em_*`), mã đóng góp ẩn danh |
-| Cloud Firestore | Máy chủ, có đệm trên máy | Gắn `uid` | Hồ sơ học tập, hội thoại, điểm theo ngày, tiến độ từng ký hiệu |
+| SharedPreferences | Thiết bị | Không gắn tài khoản, trừ thẻ khẩn cấp (tệp `emergency_<uid>`) | Cài đặt, đồng ý AI, bản trên máy của thẻ khẩn cấp (`em_*`), mã đóng góp ẩn danh |
+| Cloud Firestore | Máy chủ, có đệm trên máy | Gắn `uid` | Hồ sơ học tập, hội thoại, điểm theo ngày, tiến độ từng ký hiệu, thẻ khẩn cấp |
 | Firestore `rateLimits` | Máy chủ | Chỉ Admin SDK | Bộ đếm giới hạn tần suất AI |
 | Tệp nội bộ `files/fingerspelling_personal.bin` | Thiết bị | Không gắn tài khoản | Đặc trưng của các lượt đánh vần đã xác nhận, tối đa ba mẫu mỗi chữ |
 | Assets | Gói ứng dụng | Chỉ đọc | `vsl_model.tflite`, `vsl_labels.txt`, `vsl_refs.bin`, `hand_landmarker.task`, `pose_landmarker_lite.task`, `fingerspelling_model.bin`, `privacy_vi.txt` |
@@ -98,7 +98,7 @@ Nháp thuộc thiết bị. Khi lưu vào Nhật ký, ứng dụng tạo bản c
 | perfectQuizzes | int | 0–1.000.000 | Số lượt quiz 10/10 |
 | quizBest | int | -1–10 | Kỷ lục quiz; -1 = chưa có |
 
-**Dấu khóa xóa tài khoản.** Firestore giữ `accountDeletions/{uid}` với duy nhất trường `requested = true`. Dấu khóa được giữ sau khi xóa tài khoản để token đã cấp trên thiết bị khác không thể tạo lại dữ liệu người dùng. Tài liệu chỉ có UID trong đường dẫn, không chứa hồ sơ, hội thoại hoặc tiến độ. Trên máy lưu trạng thái yêu cầu theo UID để hiển thị **Tiếp tục xóa**.
+**Dấu khóa xóa tài khoản.** Firestore giữ `accountDeletions/{uid}` với duy nhất trường `requested = true`. Dấu khóa được giữ sau khi xóa tài khoản để token đã cấp trên thiết bị khác không thể tạo lại dữ liệu người dùng. Tài liệu chỉ có UID trong đường dẫn, không chứa hồ sơ, hội thoại, tiến độ hoặc thẻ khẩn cấp. Trên máy lưu trạng thái yêu cầu theo UID để hiển thị **Tiếp tục xóa**.
 
 **Bảng 5.10: Tài liệu `users/{uid}/conversations/{cid}` – Hội thoại**
 
@@ -129,7 +129,22 @@ Nháp thuộc thiết bị. Khi lưu vào Nhật ký, ứng dụng tạo bản c
 | seen | int | 0–1.000.000 | Số lần ôn |
 | best | int | 0–100 | Điểm luyện camera tốt nhất |
 
-**Bảng 5.13: Tài liệu `rateLimits/{key}` – Giới hạn tần suất**
+**Bảng 5.13: Tài liệu `users/{uid}/emergency/card` – Thẻ khẩn cấp**
+
+Mỗi tài khoản có đúng một tài liệu với mã cố định `card`. Chỉ chủ tài khoản đọc, ghi và xóa được.
+
+| Trường | Kiểu | Ràng buộc (rules) | Mô tả |
+|---|---|---|---|
+| em_name | string | ≤ 200 ký tự, có thể rỗng | Họ và tên |
+| em_birth | string | như trên | Năm sinh |
+| em_blood | string | như trên | Nhóm máu |
+| em_allergy | string | như trên | Dị ứng |
+| em_condition | string | như trên | Bệnh nền, thuốc đang dùng |
+| em_contact_name | string | như trên | Người liên hệ khẩn cấp |
+| em_contact_phone | string | như trên | Số điện thoại người liên hệ |
+| em_note | string | như trên | Ghi chú thêm |
+
+**Bảng 5.14: Tài liệu `rateLimits/{key}` – Giới hạn tần suất**
 
 | Trường | Kiểu | Ràng buộc | Mô tả |
 |---|---|---|---|
@@ -140,7 +155,7 @@ Nháp thuộc thiết bị. Khi lưu vào Nhật ký, ứng dụng tạo bản c
 
 ### 5.4. Dữ liệu cấu hình trên máy
 
-**Bảng 5.14: Các khóa SharedPreferences chính**
+**Bảng 5.15: Các khóa SharedPreferences chính**
 
 | Khóa | Kiểu | Mặc định | Ý nghĩa |
 |---|---|---|---|
@@ -153,7 +168,8 @@ Nháp thuộc thiết bị. Khi lưu vào Nhật ký, ứng dụng tạo bản c
 | `lock_history` | boolean | false | Khóa Nhật ký |
 | `theme` | string | system | Chủ đề sáng/tối |
 | `contribute_data`, `contributor_id` | boolean, string | false, sinh ngẫu nhiên | Đóng góp dữ liệu |
-| `em_name`, `em_birth`, `em_blood`, `em_allergy`, `em_condition`, `em_contact_name`, `em_contact_phone`, `em_note` | string | rỗng | Thẻ khẩn cấp, trong tệp riêng `emergency_<uid>` |
+| `em_name`, `em_birth`, `em_blood`, `em_allergy`, `em_condition`, `em_contact_name`, `em_contact_phone`, `em_note` | string | rỗng | Bản trên máy của thẻ khẩn cấp, trong tệp riêng `emergency_<uid>` |
+| `pending_sync` | boolean | không có | Trong tệp `emergency_<uid>`: có khóa này là thẻ đang chờ máy chủ xác nhận |
 
 Mẫu đánh vần cá nhân ở bộ nhớ riêng của ứng dụng và dùng lại sau khi mở app. Người dùng xóa được các mẫu từ **Mẫu → Xóa mẫu của tôi** trong chế độ Đánh vần. Phần chữ đang ghép được giữ trong trạng thái màn hình Android. Các câu đã hoàn thành mới ghi vào `draft_messages`.
 
@@ -163,7 +179,7 @@ Mẫu đánh vần cá nhân ở bộ nhớ riêng của ứng dụng và dùng 
 
 *Hình 5.1: Mô hình thực thể – mối kết hợp (ký hiệu Chen)*
 
-Mô hình mức khái niệm gồm 14 thực thể và 9 mối kết hợp, thuộc tính khóa được gạch chân và bản số ghi theo dạng (tối thiểu, tối đa). Mỗi TAIKHOAN có tối đa một HOSOHOCTAP và sở hữu nhiều HOITHOAI, DIEMNGAY, TIENDOKYHIEU; TINNHAN và DIEMNGAY là thực thể yếu (khung đôi), chỉ tồn tại gắn với hội thoại hoặc tài khoản sở hữu. TIENDOKYHIEU và TANSUATTU gắn với KYHIEU qua mã ký hiệu, còn một KYHIEUTUDAY gồm ít nhất 5 MAUKYHIEU. Mỗi MAUDONGGOP ghi ở màn Luyện tập lấy mẫu cho đúng một KYHIEU (LAYMAU, bản số (0,1) vì mẫu từ màn Dạy ký hiệu không gắn với ký hiệu có sẵn). THECAUNHANH, TINNHANNHAP và THEKHANCAP chỉ lưu trên máy của một người dùng, mỗi thực thể được đọc trọn bởi màn hình riêng nên không cần mối kết hợp với tài khoản.
+Mô hình mức khái niệm gồm 14 thực thể và 10 mối kết hợp, thuộc tính khóa được gạch chân và bản số ghi theo dạng (tối thiểu, tối đa). Mỗi TAIKHOAN có tối đa một HOSOHOCTAP, tối đa một THEKHANCAP và sở hữu nhiều HOITHOAI, DIEMNGAY, TIENDOKYHIEU; TINNHAN và DIEMNGAY là thực thể yếu (khung đôi), chỉ tồn tại gắn với hội thoại hoặc tài khoản sở hữu. TIENDOKYHIEU và TANSUATTU gắn với KYHIEU qua mã ký hiệu, còn một KYHIEUTUDAY gồm ít nhất 5 MAUKYHIEU. Mỗi MAUDONGGOP ghi ở màn Luyện tập lấy mẫu cho đúng một KYHIEU (LAYMAU, bản số (0,1) vì mẫu từ màn Dạy ký hiệu không gắn với ký hiệu có sẵn). THECAUNHANH và TINNHANNHAP chỉ lưu trên máy của một người dùng, mỗi thực thể được đọc trọn bởi màn hình riêng nên không cần mối kết hợp với tài khoản.
 
 ### 5.6. Mô hình dữ liệu quan hệ
 
@@ -171,7 +187,7 @@ Mô hình mức khái niệm gồm 14 thực thể và 9 mối kết hợp, thu�
 
 *Hình 5.2: Mô hình dữ liệu quan hệ*
 
-Mô hình mức vật lý chia hai kho: Cloud Firestore cho dữ liệu gắn tài khoản và SQLite cho dữ liệu trên máy, mỗi bảng ghi rõ khóa chính, khóa ngoại và kiểu dữ liệu. Ba collection `CONVERSATIONS`, `DAILY`, `SIGN_PROGRESS` quan hệ 1-N với `USERS` qua đường dẫn `users/{uid}`; `RATE_LIMITS` dùng khóa `u:{uid}` nên mỗi tài khoản có tối đa một bộ đếm (khách chưa đăng nhập dùng khóa `ip:...`). Phía SQLite, `SIGNS.code` là khóa logic: `SIGN_PROGRESS.code`, `WORD_USAGE.code` và `CONTRIB_SAMPLES.label` (mẫu ghi ở màn Luyện tập) đều tham chiếu tới nó. Lược đồ không khai báo `FOREIGN KEY` vì hai kho nằm ở hai nơi khác nhau, còn SQLite chỉ phục vụ một người dùng trên một máy.
+Mô hình mức vật lý chia hai kho: Cloud Firestore cho dữ liệu gắn tài khoản và SQLite cho dữ liệu trên máy, mỗi bảng ghi rõ khóa chính, khóa ngoại và kiểu dữ liệu. Ba collection `CONVERSATIONS`, `DAILY`, `SIGN_PROGRESS` quan hệ 1-N với `USERS` qua đường dẫn `users/{uid}`; `EMERGENCY_CARD` quan hệ 1-1 với `USERS` (mã tài liệu cố định `card`) và có thêm một bản trong SharedPreferences để xem khi mất mạng; `RATE_LIMITS` dùng khóa `u:{uid}` nên mỗi tài khoản có tối đa một bộ đếm (khách chưa đăng nhập dùng khóa `ip:...`). Phía SQLite, `SIGNS.code` là khóa logic: `SIGN_PROGRESS.code`, `WORD_USAGE.code` và `CONTRIB_SAMPLES.label` (mẫu ghi ở màn Luyện tập) đều tham chiếu tới nó. Lược đồ không khai báo `FOREIGN KEY` vì hai kho nằm ở hai nơi khác nhau, còn SQLite chỉ phục vụ một người dùng trên một máy.
 
 Bốn bảng `CUSTOM_SIGNS`, `QUICK_CARDS`, `DRAFT_MESSAGES`, `META` đứng riêng có chủ ý, không phải thiếu liên kết. Mỗi bảng được truy vấn độc lập theo đúng nhu cầu của màn hình dùng nó, không cần phép nối: `SELECT * FROM quick_cards WHERE category = ?`, `SELECT phrase, embedding FROM custom_signs ORDER BY phrase`, `SELECT id, from_deaf, text, time FROM draft_messages ORDER BY id`, `SELECT value FROM meta WHERE key = ?`. Các bảng cục bộ thuộc thiết bị và không có cột `uid`. Khi lưu, ứng dụng lấy tối đa 300 câu gần nhất từ hội thoại để tạo mảng `messages` của tài liệu `CONVERSATIONS`. Xóa tài khoản theo UC18 tác động đến hồ sơ và các collection con dưới `users/{uid}` cùng tài khoản Auth. Bản nháp và dữ liệu thiết bị có vòng đời riêng. Mẫu ghi ở màn Dạy ký hiệu lưu `CONTRIB_SAMPLES.label` bằng `CUSTOM_SIGNS.phrase`, là cột không duy nhất nên được ghi chú thay vì vẽ thành quan hệ.
 

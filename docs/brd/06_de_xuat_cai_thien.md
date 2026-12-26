@@ -15,7 +15,7 @@
 | N-05 | Chưa có chức năng xóa toàn bộ lịch sử hội thoại; `DbHelper` chưa có hàm tương ứng | Người dùng phải xóa từng hội thoại | Thực hiện theo nhánh `tien/history-settings` |
 | N-06 | Chưa đổi tên được ký hiệu tự dạy | Phải xóa và dạy lại | Thực hiện theo nhánh `trang/custom-signs` |
 | N-07 | Ngưỡng `AUTO_ACCEPT`, `AUTO_MARGIN` và tham số `VslSegmenter` chưa được đo trên điện thoại thật | Có thể tự nhận sai hoặc cắt đoạn chưa hợp lý | Đo 30 từ cốt lõi, 3 điều kiện ánh sáng theo nhánh `trang/sign-to-text-device` |
-| N-08 | Thẻ khẩn cấp và nháp hội thoại lưu dạng rõ trên máy | Máy đã root hoặc bị trích xuất có thể đọc được | Cân nhắc `EncryptedSharedPreferences` cho thẻ khẩn cấp |
+| N-08 | Bản trên máy của thẻ khẩn cấp và nháp hội thoại lưu dạng rõ | Máy đã root hoặc bị trích xuất có thể đọc được | Cân nhắc `EncryptedSharedPreferences` cho thẻ khẩn cấp |
 | N-09 | Chính sách TTL cho `rateLimits.expireAt` phải bật thủ công trên Firebase Console (đã ghi trong `firebase/README.md`), không nằm trong cấu hình deploy | Quên bật thì tài liệu đếm tích lũy theo thời gian | Đưa bước bật TTL vào danh sách kiểm tra khi triển khai |
 | N-10 | Tiến độ học không được lưu khi chưa đăng nhập | Người dùng mất kết quả của các buổi học trước khi tạo tài khoản | Cân nhắc lưu tạm trên máy rồi gộp khi đăng nhập |
 | N-11 | Chiều nghe → ký hiệu chưa thông báo riêng các từ không có trong từ điển | Người khiếm thính chỉ thấy phần không tô đậm | Thực hiện theo nhánh `trang/text-speech-to-sign` |

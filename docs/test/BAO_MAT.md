@@ -6,7 +6,7 @@ Phạm vi: đối chiếu tĩnh mã snapshot hiện tại với BRD và ranh gi�
 |---|---|---|
 | N-01 | UserRepository.saveConversation ghi Firestore và trả mã hội thoại mà không theo dõi đầy đủ xác nhận đồng bộ; giao diện có thể báo lưu trước khi server chấp nhận | Còn mở — Tiền |
 | N-02 | firestore.rules giới hạn số messages và các trường ngoài; chưa kiểm tra đầy đủ kiểu/độ dài từng phần tử messages | Còn mở — Tiền |
-| N-08 | EmergencyActivity dùng SharedPreferences thường; nháp ở SQLite chưa được mã hóa ở cấp ứng dụng | Còn mở — Trang cho thẻ khẩn cấp, Tiền cho lớp dữ liệu chung |
+| N-08 | EmergencyActivity giữ bản trên máy trong SharedPreferences thường (bản đồng bộ nằm ở Firestore, rules chỉ cho chủ tài khoản đọc); nháp ở SQLite chưa được mã hóa ở cấp ứng dụng | Còn mở — Trang cho thẻ khẩn cấp, Tiền cho lớp dữ liệu chung |
 | Phân quyền | Rules dùng uid để giới hạn dữ liệu users; rateLimits không mở cho client | Cần giữ test Emulator và thử Firebase thật |
 | AI tùy chọn | Bật AI cần consent; server dựng prompt và giới hạn tần suất; App Check phụ thuộc cấu hình triển khai | Không nhận đã deploy Functions trên Spark |
 | Sao lưu / nhật ký | Manifest có kiểm soát backup; khóa Nhật ký sử dụng xác thực Android | Cần thử thiết bị và vòng đời thực tế |
