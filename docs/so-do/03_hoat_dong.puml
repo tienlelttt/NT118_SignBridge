@@ -250,13 +250,15 @@ repeat :Nhập hoặc sửa thông tin,\nnhấn "Lưu";
 :Kiểm tra từng trường,
 hiển thị lỗi dưới trường sai;
 repeat while (Tất cả trường hợp lệ?) is (Có lỗi) not (Hợp lệ)
-:Lưu thẻ theo tài khoản,
-chỉ trên máy;
+:Lưu thẻ trên máy theo tài khoản,
+đánh dấu chờ đồng bộ;
 |Cơ sở dữ liệu|
 :EMERGENCY_CARD; <<bang>>
 |Hệ thống|
 :Thông báo đã lưu,
 chuyển sang chế độ xem;
+:Đồng bộ thẻ lên Firestore
+khi có mạng;
 stop
 @enduml
 

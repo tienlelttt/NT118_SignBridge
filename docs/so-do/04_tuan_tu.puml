@@ -184,6 +184,8 @@ actor ": Người dùng" as U
 boundary ": EmergencyActivity" as GUI
 control ": AuthGate" as AG
 entity ": EMERGENCY_CARD" as EC
+control ": UserRepository" as UR
+entity ": Firestore" as FS
 
 U -> GUI ++ : Nhấn "Sửa", "Điền" hoặc "Đăng nhập"
 GUI -> AG ++ : require()
@@ -200,9 +202,14 @@ GUI -> GUI : validateField() cho từng trường
 alt Có trường không hợp lệ
   GUI -->> U : Hiển thị lỗi dưới trường sai
 else Tất cả hợp lệ
-  GUI -> EC ++ : Lưu 8 trường theo tài khoản
+  GUI -> EC ++ : Lưu trên máy, đánh dấu chờ
   EC -->> GUI -- : Đã lưu
-  GUI -->> U -- : Thông báo đã lưu, chuyển sang chế độ xem
+  GUI -->> U : Thông báo đã lưu, chuyển sang chế độ xem
+  GUI -> UR ++ : saveCard()
+  UR -> FS ++ : Ghi thẻ của tài khoản
+  FS -->> UR -- : Máy chủ xác nhận
+  UR -->> GUI -- : Đã đồng bộ, bỏ dấu chờ
+  deactivate GUI
 end
 @enduml
 

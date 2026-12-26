@@ -85,6 +85,7 @@ entity MAUDONGGOP {
   ThoiGianTao
 }
 entity THEKHANCAP {
+  MaTaiKhoan <<key>>
   HoTen
   NamSinh
   NhomMau
@@ -96,6 +97,8 @@ entity THEKHANCAP {
 }
 
 relationship CO {
+}
+relationship GIU {
 }
 relationship LUU {
 }
@@ -116,6 +119,8 @@ relationship LAYMAU {
 
 TAIKHOAN -(1,1)- CO
 CO -(0,1)- HOSOHOCTAP
+TAIKHOAN -(1,1)- GIU
+GIU -(0,1)- THEKHANCAP
 TAIKHOAN -(1,1)- LUU
 LUU -(0,N)- HOITHOAI
 HOITHOAI -(1,1)- GOM
