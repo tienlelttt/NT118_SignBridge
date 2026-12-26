@@ -60,9 +60,6 @@ public class HistoryFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
-        String summary = EmergencyActivity.summary(requireContext());
-        b.tvEmergency.setText(summary.isEmpty()
-                ? "Chưa có thông tin. Chạm biểu tượng bút để thêm họ tên, nhóm máu, dị ứng và người liên hệ khẩn cấp." : summary);
         renderAccount();
         load();
     }
@@ -76,6 +73,11 @@ public class HistoryFragment extends Fragment {
     private void renderAccount() {
         FirebaseUser u = Account.user();
         String name = Account.displayName();
+        // Thẻ đi theo tài khoản nên phải vẽ lại cả khi đăng xuất
+        String summary = EmergencyActivity.summary(requireContext());
+        b.tvEmergency.setText(!summary.isEmpty() ? summary : u == null
+                ? "Đăng nhập để lưu và xem thông tin thẻ khẩn cấp của bạn."
+                : "Chưa có thông tin. Chạm biểu tượng bút để thêm họ tên, nhóm máu, dị ứng và người liên hệ khẩn cấp.");
         b.tvAccountAvatar.setText(u == null ? "?" : name.substring(0, name.offsetByCodePoints(0, 1)).toUpperCase(Locale.getDefault()));
         b.tvAccountName.setText(u == null ? "Chưa đăng nhập" : name);
         boolean pending = u != null && Account.isDeletionPending(requireContext(), u.getUid());
@@ -132,8 +134,8 @@ public class HistoryFragment extends Fragment {
         if (uid == null) return;
         new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_SB_Dialog_Danger)
                 .setTitle("Xóa tài khoản?")
-                .setMessage("Hội thoại đã lưu, điểm theo ngày, tiến độ học và tài khoản sẽ bị xóa vĩnh viễn. "
-                        + "Nháp đang mở, thẻ khẩn cấp và câu nhanh vẫn lưu trên máy.")
+                .setMessage("Hội thoại đã lưu, điểm theo ngày, tiến độ học, thẻ khẩn cấp và tài khoản sẽ bị xóa vĩnh viễn. "
+                        + "Nháp đang mở và câu nhanh vẫn lưu trên máy.")
                 .setNegativeButton("Hủy", null)
                 .setPositiveButton("Tiếp tục xác thực", (d, w) ->
                         startActivity(LoginActivity.confirmDeletion(requireContext(), uid)))
