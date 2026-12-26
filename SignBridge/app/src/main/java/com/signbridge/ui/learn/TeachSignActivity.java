@@ -119,7 +119,7 @@ public class TeachSignActivity extends AppCompatActivity implements SignSession.
             sample = res.closest(taught);
             float cos = VslClassifier.cosine(taught, sample);
             if (cos < MIN_CONSISTENCY) {
-                b.tvStatus.setText("Mẫu này khác các mẫu trước – hãy ra dấu lại giống lần trước");
+                b.tvStatus.setText("Mẫu này khác các mẫu trước – hãy ra dấu lại, hoặc bấm Hủy để ghi từ đầu");
                 return;
             }
         }
@@ -131,7 +131,7 @@ public class TeachSignActivity extends AppCompatActivity implements SignSession.
             b.tvStatus.setText("Tốt! Mẫu " + (samples.size() + 1) + "/" + SAMPLES);
             return;
         }
-        for (float[] s : samples) db.addCustomSample(phrase, s);
+        db.replaceCustomSign(phrase, samples);
         SignSession.reloadCustom(this);
         recording = false;
         b.btnStart.setText("Bắt đầu ghi 5 mẫu");
