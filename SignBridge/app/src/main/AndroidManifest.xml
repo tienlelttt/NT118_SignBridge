@@ -31,6 +31,10 @@
             <action android:name="android.intent.action.SENDTO" />
             <data android:scheme="smsto" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
     </queries>
 
     <!-- allowBackup=false + dataExtractionRules: thẻ y tế, nháp hội thoại không bị sao lưu/chuyển sang máy khác -->
