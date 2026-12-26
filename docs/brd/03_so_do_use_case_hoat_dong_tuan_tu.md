@@ -132,13 +132,13 @@ Sơ đồ tuần tự minh họa luồng sửa thẻ, luồng tiêu biểu của
 
 *Hình 3.18: Sơ đồ hoạt động UC06 – Cập nhật thẻ khẩn cấp*
 
-Người dùng phải đăng nhập trước khi sửa. Thông tin hiện có được đọc từ `EMERGENCY_CARD` (các khóa `em_*` trong SharedPreferences riêng của tài khoản) để điền sẵn biểu mẫu. Vòng lặp kiểm tra đưa người dùng về bước nhập khi có trường không hợp lệ. Chỉ khi tất cả trường hợp lệ, hệ thống mới ghi và chuyển sang chế độ xem.
+Hệ thống kiểm tra đăng nhập trước; chưa đăng nhập thì hiện hộp "Cần đăng nhập", đăng nhập xong mới mở biểu mẫu. Thông tin hiện có được đọc từ `EMERGENCY_CARD` (các khóa `em_*` trong SharedPreferences riêng của tài khoản) để điền sẵn biểu mẫu. Vòng lặp kiểm tra đưa người dùng về bước nhập khi có trường không hợp lệ. Chỉ khi tất cả trường hợp lệ, hệ thống mới ghi và chuyển sang chế độ xem.
 
 ![Sơ đồ tuần tự UC06 – Cập nhật thẻ khẩn cấp](../hinh/brd/04_sd_uc06.png)
 
 *Hình 3.19: Sơ đồ tuần tự UC06 – Cập nhật thẻ khẩn cấp*
 
-`EmergencyActivity` vừa là giao diện vừa chứa hàm kiểm tra `validateField`, nên luồng không cần lớp điều khiển riêng. Khung `alt` tách trường hợp có lỗi và trường hợp lưu thành công. Dữ liệu được ghi thẳng vào thực thể `EMERGENCY_CARD` trên máy.
+`AuthGate.require` chỉ mở biểu mẫu khi đã đăng nhập; khung `opt` là nhánh chưa đăng nhập. `EmergencyActivity` vừa là giao diện vừa chứa hàm kiểm tra `validateField`. Khung `alt` tách trường hợp có lỗi và trường hợp lưu thành công. Dữ liệu được ghi vào thực thể `EMERGENCY_CARD` của tài khoản đó, chỉ trên máy.
 
 #### 3.5.7. UC07 – Gọi trợ giúp khẩn cấp
 
@@ -146,13 +146,13 @@ Người dùng phải đăng nhập trước khi sửa. Thông tin hiện có đ
 
 *Hình 3.20: Sơ đồ hoạt động UC07 – Gọi trợ giúp khẩn cấp*
 
-Luồng kiểm tra thẻ có thông tin trước khi hiển thị; nếu trống thì chuyển sang chế độ sửa. Bốn thao tác được xử lý trong làn Hệ thống rồi gộp lại ở một bước chung của dịch vụ Android. Ứng dụng không tự gọi hay tự gửi tin: người dùng luôn là người bấm cuối cùng.
+Nút gọi 115/114/113 luôn hiện. Đã đăng nhập và thẻ có thông tin thì hiện thêm nội dung thẻ; nếu không thì hiện nút "Đăng nhập" hoặc "Điền". Bốn thao tác được xử lý trong làn Hệ thống rồi gộp lại ở một bước chung của dịch vụ Android. Ứng dụng không tự gọi hay tự gửi tin: người dùng luôn là người bấm cuối cùng.
 
 ![Sơ đồ tuần tự UC07 – Gọi trợ giúp khẩn cấp](../hinh/brd/04_sd_uc07.png)
 
 *Hình 3.21: Sơ đồ tuần tự UC07 – Gọi trợ giúp khẩn cấp*
 
-`EmergencyActivity` đọc tóm tắt thẻ rồi dùng khung `alt` cho bốn thao tác. Gọi điện dùng `ACTION_DIAL`, nhắn tin dùng `ACTION_SENDTO` với nội dung soạn sẵn, đọc to dùng `Speaker`. Ứng dụng không xin quyền gọi điện hay gửi SMS vì người dùng tự xác nhận trong ứng dụng hệ thống.
+`EmergencyActivity` đọc tóm tắt thẻ của tài khoản; khung `alt` đầu tách trường hợp chưa đăng nhập hoặc thẻ trống, khung `alt` sau dành cho các thao tác. Gọi điện dùng `ACTION_DIAL`, nhắn vị trí lấy vị trí hiện tại rồi dùng `ACTION_SENDTO` với nội dung soạn sẵn, đọc to dùng `Speaker`. Ứng dụng không xin quyền gọi điện hay gửi SMS vì người dùng tự xác nhận trong ứng dụng hệ thống.
 
 #### 3.5.8. UC08 – Tra cứu từ điển
 
