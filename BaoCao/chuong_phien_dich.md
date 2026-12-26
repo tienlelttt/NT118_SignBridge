@@ -8,6 +8,6 @@ TranslateFragment giữ dải từ và nháp hội thoại. Người dùng có t
 
 Chiều ngược lại dùng SpeechRecognizer cho tiếng Việt hoặc văn bản gõ. SignMatcher ưu tiên cụm dài, bỏ những thành phần theo bộ luật hiện có và trả ký hiệu khớp. Phụ đề tô đậm phần có ký hiệu; phần chưa có ký hiệu vẫn cần được đọc bằng chữ. Không mô tả đây là dịch đầy đủ mọi từ tiếng Việt.
 
-Người dùng có thể dạy một ký hiệu bằng năm mẫu embedding nhất quán. Mẫu không nhất quán bị từ chối; dữ liệu custom lưu trên máy, không cần huấn luyện lại mô hình. Phiên dịch, câu nhanh và thẻ khẩn cấp không yêu cầu đăng nhập.
+Người dùng có thể dạy một ký hiệu bằng năm mẫu embedding nhất quán. Mẫu không nhất quán bị từ chối; dữ liệu custom lưu trên máy, không cần huấn luyện lại mô hình. Phiên dịch, câu nhanh và nút gọi khẩn cấp không yêu cầu đăng nhập; thông tin thẻ khẩn cấp cần đăng nhập.
 
 Mô hình hiện tại ghép 3 mô hình huấn luyện thêm dữ liệu VSL400: 447 từ top-1 62,0%, top-3 78,5%; 195 từ cốt lõi top-1 62,7%, top-3 82,2% trên người ký lạ VieSign (bản trước: 58,2% / 72,8% và 62,2% / 76,4%).

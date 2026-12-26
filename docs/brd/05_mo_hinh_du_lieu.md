@@ -10,7 +10,7 @@
 |---|---|---|---|
 | SQLite `signbridge.db` (phiên bản 4) | Thiết bị | Không gắn tài khoản | Từ điển, câu nhanh, nháp hội thoại, ký hiệu tự dạy, tần suất từ, mẫu đóng góp, metadata |
 | SQLite `pending_conversations` | Thiết bị | Gắn `uid` đăng nhập | Bản chụp nội dung, mã hội thoại, tên, thời điểm tạo, ID nháp cuối và trạng thái thất bại |
-| SharedPreferences | Thiết bị | Không gắn tài khoản | Cài đặt, đồng ý AI, thẻ khẩn cấp (`em_*`), mã đóng góp ẩn danh |
+| SharedPreferences | Thiết bị | Không gắn tài khoản, trừ thẻ khẩn cấp (tệp `emergency_<uid>`) | Cài đặt, đồng ý AI, thẻ khẩn cấp (`em_*`), mã đóng góp ẩn danh |
 | Cloud Firestore | Máy chủ, có đệm trên máy | Gắn `uid` | Hồ sơ học tập, hội thoại, điểm theo ngày, tiến độ từng ký hiệu |
 | Firestore `rateLimits` | Máy chủ | Chỉ Admin SDK | Bộ đếm giới hạn tần suất AI |
 | Tệp nội bộ `files/fingerspelling_personal.bin` | Thiết bị | Không gắn tài khoản | Đặc trưng của các lượt đánh vần đã xác nhận, tối đa ba mẫu mỗi chữ |
@@ -153,7 +153,7 @@ Nháp thuộc thiết bị. Khi lưu vào Nhật ký, ứng dụng tạo bản c
 | `lock_history` | boolean | false | Khóa Nhật ký |
 | `theme` | string | system | Chủ đề sáng/tối |
 | `contribute_data`, `contributor_id` | boolean, string | false, sinh ngẫu nhiên | Đóng góp dữ liệu |
-| `em_name`, `em_birth`, `em_blood`, `em_allergy`, `em_condition`, `em_contact_name`, `em_contact_phone`, `em_note` | string | rỗng | Thẻ khẩn cấp |
+| `em_name`, `em_birth`, `em_blood`, `em_allergy`, `em_condition`, `em_contact_name`, `em_contact_phone`, `em_note` | string | rỗng | Thẻ khẩn cấp, trong tệp riêng `emergency_<uid>` |
 
 Mẫu đánh vần cá nhân ở bộ nhớ riêng của ứng dụng và dùng lại sau khi mở app. Người dùng xóa được các mẫu từ **Mẫu → Xóa mẫu của tôi** trong chế độ Đánh vần. Phần chữ đang ghép được giữ trong trạng thái màn hình Android. Các câu đã hoàn thành mới ghi vào `draft_messages`.
 

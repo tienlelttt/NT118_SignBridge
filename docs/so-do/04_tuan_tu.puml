@@ -182,10 +182,17 @@ end
 mainframe **sd** Cập nhật thẻ khẩn cấp
 actor ": Người dùng" as U
 boundary ": EmergencyActivity" as GUI
+control ": AuthGate" as AG
 entity ": EMERGENCY_CARD" as EC
 
-U -> GUI ++ : Nhấn biểu tượng "Sửa"
-GUI -> EC ++ : Đọc 8 trường thông tin
+U -> GUI ++ : Nhấn "Sửa", "Điền" hoặc "Đăng nhập"
+GUI -> AG ++ : require()
+opt Chưa đăng nhập
+  AG -->> U : Hiển thị hộp "Cần đăng nhập"
+  U -> AG : Đăng nhập tài khoản (UC15)
+end
+AG -->> GUI -- : Đã đăng nhập
+GUI -> EC ++ : Đọc 8 trường của tài khoản
 EC -->> GUI -- : Thông tin hiện tại
 GUI -->> U -- : Hiển thị biểu mẫu
 U -> GUI ++ : Nhập thông tin và nhấn "Lưu"
@@ -193,7 +200,7 @@ GUI -> GUI : validateField() cho từng trường
 alt Có trường không hợp lệ
   GUI -->> U : Hiển thị lỗi dưới trường sai
 else Tất cả hợp lệ
-  GUI -> EC ++ : Lưu 8 trường
+  GUI -> EC ++ : Lưu 8 trường theo tài khoản
   EC -->> GUI -- : Đã lưu
   GUI -->> U -- : Thông báo đã lưu, chuyển sang chế độ xem
 end
@@ -210,28 +217,30 @@ entity ": EMERGENCY_CARD" as EC
 
 U -> GUI ++ : Nhấn SOS
 GUI -> EC ++ : summary()
-EC -->> GUI -- : Thông tin thẻ
-alt Thẻ trống
-  GUI -->> U : Mở chế độ sửa thẻ
+EC -->> GUI -- : Thông tin thẻ, trống nếu chưa đăng nhập
+alt Chưa đăng nhập hoặc thẻ trống
+  GUI -->> U : Hiện nút gọi, nút "Đăng nhập" hoặc "Điền"
 else Có thông tin
-  GUI -->> U -- : Hiển thị thẻ toàn màn hình
-  alt Gọi 115 / 114 / 113 hoặc người thân
-    U -> GUI ++ : Nhấn nút gọi
-    GUI -> AND ++ : ACTION_DIAL(số điện thoại)
-    AND -->> U -- : Mở trình gọi điện
-    deactivate GUI
-  else Nhắn tin người thân
-    U -> GUI ++ : Nhấn "Nhắn tin"
-    GUI -> GUI : Soạn tin khẩn cấp kèm thẻ
-    GUI -> AND ++ : ACTION_SENDTO(smsto, nội dung)
-    AND -->> U -- : Mở ứng dụng SMS, người dùng tự gửi
-    deactivate GUI
-  else Đọc to thông tin
-    U -> GUI ++ : Nhấn "Đọc to"
-    GUI -> SP ++ : speak(thông tin thẻ)
-    SP -->> U -- : Phát giọng đọc
-    deactivate GUI
-  end
+  GUI -->> U -- : Hiện nút gọi và thông tin thẻ
+end
+alt Gọi 115 / 114 / 113 hoặc người thân
+  U -> GUI ++ : Nhấn nút gọi
+  GUI -> AND ++ : ACTION_DIAL(số điện thoại)
+  AND -->> U -- : Mở trình gọi điện
+  deactivate GUI
+else Nhắn vị trí cho người thân (thẻ có số điện thoại)
+  U -> GUI ++ : Nhấn "Nhắn vị trí"
+  GUI -> AND ++ : getCurrentLocation()
+  AND -->> GUI -- : Vị trí, trống nếu không lấy được
+  GUI -> GUI : Soạn tin kèm vị trí và thẻ
+  GUI -> AND ++ : ACTION_SENDTO(smsto, nội dung)
+  AND -->> U -- : Mở ứng dụng SMS, người dùng tự gửi
+  deactivate GUI
+else Đọc to thông tin
+  U -> GUI ++ : Nhấn "Đọc to"
+  GUI -> SP ++ : speak(thông tin thẻ)
+  SP -->> U -- : Phát giọng đọc
+  deactivate GUI
 end
 @enduml
 

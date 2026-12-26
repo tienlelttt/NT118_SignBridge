@@ -82,7 +82,7 @@ Một số điểm chính của đồ án:
 | Phiên dịch | Nhận dạng ký hiệu qua camera: tự nhận từ khi mô hình đủ chắc chắn, đưa tối đa 3 gợi ý khi chưa chắc; đánh vần 29 chữ cái bằng camera; ghép câu và đọc to theo cài đặt; chuyển giọng nói hoặc chữ gõ thành phụ đề; gợi ý từ theo thói quen; lưu nháp khi ứng dụng bị tắt | Không (lưu vào Nhật ký thì cần) |
 | Câu nhanh | Thẻ câu theo nhóm Khẩn cấp, Y tế, Đời sống, Mua sắm, Trường học; phóng to và phát loa; thêm, sửa, xóa, khôi phục thẻ mặc định; nút SOS | Không |
 | Từ điển và Học | Từ điển VSL theo chủ đề, tìm kiếm không dấu, danh sách yêu thích; luyện tập chấm điểm bằng camera; quiz 10 câu; ôn tập ngắt quãng theo hộp Leitner; mục tiêu ngày, chuỗi ngày học, huy hiệu, nhắc học; dạy ký hiệu mới bằng 5 mẫu | Học được ngay; lưu tiến độ cần đăng nhập |
-| Nhật ký và Hồ sơ | Đăng ký, đăng nhập, xóa tài khoản; thẻ y tế khẩn cấp (chỉ lưu trên máy) với nút gọi 115, 114, 113 và nhắn tin người thân; xem, chia sẻ, tóm tắt hội thoại đã lưu; khóa Nhật ký bằng sinh trắc học; cài đặt | Lịch sử hội thoại cần đăng nhập |
+| Nhật ký và Hồ sơ | Đăng ký, đăng nhập, xóa tài khoản; thẻ y tế khẩn cấp (theo tài khoản, chỉ lưu trên máy) với nút gọi 115, 114, 113 và nhắn tin người thân; xem, chia sẻ, tóm tắt hội thoại đã lưu; khóa Nhật ký bằng sinh trắc học; cài đặt | Lịch sử hội thoại và thông tin thẻ khẩn cấp cần đăng nhập; nút gọi thì không |
 
 Khi không có mạng hoặc người dùng chưa đồng ý dùng AI, việc ghép câu và chọn ký hiệu chạy trên máy. Micro offline phụ thuộc dịch vụ nhận dạng và gói tiếng Việt của thiết bị. Tóm tắt hội thoại cần AI trực tuyến.
 

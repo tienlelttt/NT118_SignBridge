@@ -1,6 +1,6 @@
 # Backend SignBridge (Firebase)
 
-App chạy **không cần backend**: phiên dịch 2 chiều, câu nhanh, thẻ khẩn cấp, từ điển, luyện tập đều offline.
+App chạy **không cần backend**: phiên dịch 2 chiều, câu nhanh, nút gọi khẩn cấp, từ điển, luyện tập đều offline.
 Backend chỉ dùng cho: đăng nhập, lưu lịch sử hội thoại + tiến độ học (Firestore), AI trực tuyến (proxy Gemini).
 
 | Thành phần | Vai trò |

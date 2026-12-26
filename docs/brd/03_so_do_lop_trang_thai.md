@@ -14,7 +14,7 @@
 
 *Hình 3.57: Sơ đồ lớp phân hệ Câu nhanh và Khẩn cấp*
 
-`QuickCardsFragment` thao tác thẻ qua `DbHelper` và hiển thị thẻ phóng to bằng `BigTextDialog`, lớp này dùng `Speaker` để đọc to. `EmergencyActivity` đọc, ghi trực tiếp thực thể `EMERGENCY_CARD` (các khóa `em_*` trong SharedPreferences) và tự kiểm tra dữ liệu bằng `validateField`. Không lớp nào của phân hệ cần kết nối mạng.
+`QuickCardsFragment` thao tác thẻ qua `DbHelper` và hiển thị thẻ phóng to bằng `BigTextDialog`, lớp này dùng `Speaker` để đọc to. `EmergencyActivity` đọc, ghi trực tiếp thực thể `EMERGENCY_CARD` (các khóa `em_*` trong SharedPreferences riêng của từng tài khoản) và tự kiểm tra dữ liệu bằng `validateField`. Không lớp nào của phân hệ cần kết nối mạng.
 
 ![Sơ đồ lớp phân hệ Từ điển và Học](../hinh/brd/06_lop_hoc.png)
 

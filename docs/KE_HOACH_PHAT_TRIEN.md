@@ -375,7 +375,7 @@ Chạy trên ít nhất 2 máy: 1 máy tầm thấp (RAM ≤ 4 GB) và 1 máy An
 | S3 thẻ y tế không khóa · S4 thiếu chính sách | Khóa sinh trắc tab Nhật ký; chính sách quyền riêng tư trong app + `docs/PRIVACY.md`; chặn sao lưu đám mây |
 | D1 không có migration | SQLite v2 có `onUpgrade` theo bước; từ điển đồng bộ theo "dấu vân tay" file nhãn (máy cũ nhận từ mới) |
 | D3/D4 thẻ mặc định, validate | Khôi phục thẻ mặc định, sửa thẻ; validate email/mật khẩu/SĐT/năm sinh/nhóm máu/độ dài |
-| Đăng nhập | Firebase Auth email + mật khẩu. **Phiên dịch, câu nhanh, thẻ khẩn cấp không cần đăng nhập**; lịch sử + tiến độ học cần đăng nhập; xóa tài khoản (yêu cầu của Google Play) |
+| Đăng nhập | Firebase Auth email + mật khẩu. **Phiên dịch, câu nhanh, nút gọi khẩn cấp không cần đăng nhập**; lịch sử, tiến độ học và thông tin thẻ khẩn cấp cần đăng nhập; xóa tài khoản (yêu cầu của Google Play) |
 | Mục 6.1 Học | Mục tiêu ngày 5/10/20, streak + thẻ đóng băng, nhắc học WorkManager (không nhắc khi đã đạt), Leitner 5 hộp, quiz ôn tập, 10 huy hiệu, lịch nhiệt 35 ngày |
 | Mục 6.2 Giao tiếp | Gõ chữ ở cả hai nửa màn hình, SOS 115/114/113 + SMS người thân, lối tắt màn hình chính, chia sẻ hội thoại, rung khi có lời mới, phụ đề liên tục (nhấn giữ micro) |
 | R1–R6 phát hành | R8 + shrink, ký bằng `keystore.properties` ngoài repo, targetSdk 36, Crashlytics (bật khi có `google-services.json`), CI GitHub Actions |

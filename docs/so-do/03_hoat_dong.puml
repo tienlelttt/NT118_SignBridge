@@ -226,28 +226,37 @@ stop
 |Người dùng|
 |Hệ thống|
 |Cơ sở dữ liệu|
-|Hệ thống|
+|Người dùng|
 start
+:Mở thẻ khẩn cấp, nhấn
+"Sửa", "Điền" hoặc "Đăng nhập";
+|Hệ thống|
+if (Đã đăng nhập?) then (Đã đăng nhập)
+else (Chưa đăng nhập)
+  :Hiển thị hộp
+"Cần đăng nhập";
+  :Đăng nhập tài khoản
+(UC15);
+endif
+:Đọc thẻ của tài khoản;
 |Cơ sở dữ liệu|
 :EMERGENCY_CARD; <<bang>>
 |Hệ thống|
-:Hiển thị thẻ khẩn cấp;
+:Hiển thị biểu mẫu 8 trường
+với thông tin của tài khoản;
 |Người dùng|
-:Nhấn biểu tượng "Sửa";
+repeat :Nhập hoặc sửa thông tin,\nnhấn "Lưu";
 |Hệ thống|
-:Hiển thị biểu mẫu 8 trường\nvới thông tin hiện tại;
-|Người dùng|
-repeat :Nhập họ tên, năm sinh,\nnhóm máu, dị ứng, người liên hệ;
-:Nhấn "Lưu";
-|Hệ thống|
-:Kiểm tra từng trường;
-backward :Hiển thị lỗi dưới\ntrường không hợp lệ;
-repeat while (Tất cả trường hợp lệ?) is (Không) not (Có)
-:Lưu thẻ khẩn cấp;
+:Kiểm tra từng trường,
+hiển thị lỗi dưới trường sai;
+repeat while (Tất cả trường hợp lệ?) is (Có lỗi) not (Hợp lệ)
+:Lưu thẻ theo tài khoản,
+chỉ trên máy;
 |Cơ sở dữ liệu|
 :EMERGENCY_CARD; <<bang>>
 |Hệ thống|
-:Thông báo đã lưu,\nchuyển sang chế độ xem;
+:Thông báo đã lưu,
+chuyển sang chế độ xem;
 stop
 @enduml
 
@@ -261,13 +270,13 @@ start
 :Nhấn SOS hoặc lối tắt
 "Khẩn cấp";
 |Hệ thống|
-if (Thẻ có thông tin?) then (Không)
-  :Mở chế độ sửa thẻ;
-  stop
+if (Đã đăng nhập và thẻ có thông tin?) then (Không)
+  :Hiển thị nút gọi 115/114/113,
+nút "Đăng nhập" hoặc "Điền";
 else (Có)
+  :Hiển thị nút gọi 115/114/113
+và thông tin thẻ;
 endif
-:Hiển thị thẻ toàn màn hình
-cho nhân viên y tế;
 |Người dùng|
 :Chọn thao tác;
 |Hệ thống|
@@ -277,8 +286,8 @@ case (Gọi 115/114/113)
 khẩn cấp;
 case (Gọi người thân)
   :Lấy số người liên hệ;
-case (Nhắn tin)
-  :Soạn tin khẩn cấp
+case (Nhắn vị trí)
+  :Lấy vị trí, soạn tin khẩn cấp
 kèm thông tin thẻ;
 case (Đọc to)
   :Chuẩn bị nội dung đọc;
