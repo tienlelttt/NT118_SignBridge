@@ -83,6 +83,8 @@ public class AccountDataFlowTest {
         String uid = Account.uid();
         FirebaseFirestore firestore = FirebaseFirestore.getInstance();
         DbHelper draftDb = DbHelper.get(c);
+        Message older = new Message(true, "Câu của lần mở trước, chưa lưu");
+        draftDb.addDraft(older);
         Message original = new Message(false, "Chờ máy chủ xác nhận");
         draftDb.addDraft(original);
         Tasks.await(firestore.disableNetwork(), 15, TimeUnit.SECONDS);
@@ -99,6 +101,7 @@ public class AccountDataFlowTest {
         assertNull("Bản nháp đã được máy chủ xác nhận", ConversationSave.pending(c, uid));
         assertFalse(draftDb.getDraft().stream().anyMatch(message -> message.id == original.id));
         assertTrue(draftDb.getDraft().stream().anyMatch(message -> message.id == newer.id));
+        assertTrue("Nháp cũ chưa lưu không được mất", draftDb.getDraft().stream().anyMatch(message -> message.id == older.id));
         assertEquals(2, Tasks.await(repo.listConversations(), 30, TimeUnit.SECONDS).size());
 
         // Xác thực sai không được ghi trạng thái xóa hoặc xóa bất kỳ dữ liệu nào.

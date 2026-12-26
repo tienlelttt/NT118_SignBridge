@@ -11,6 +11,8 @@ import com.signbridge.data.Models.Message;
 import com.signbridge.data.ConversationSave.Pending;
 import com.signbridge.data.Models.QuickCard;
 
+import org.json.JSONException;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -338,12 +340,15 @@ public class DbHelper extends SQLiteOpenHelper {
                 new String[]{pending.uid, pending.id});
     }
 
-    void completePendingConversation(Pending pending) {
+    /** Chỉ dọn các câu nằm trong bản đã lưu: nháp lần trước chưa lưu và câu nói thêm sau đó đều còn. */
+    void completePendingConversation(Pending pending) throws JSONException {
+        long from = pending.fromId();
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
             if (db.delete("pending_conversations", "uid=? AND cid=?", new String[]{pending.uid, pending.id}) == 1) {
-                db.delete("draft_messages", "id<=?", new String[]{Long.toString(pending.throughId)});
+                db.delete("draft_messages", "id BETWEEN ? AND ?",
+                        new String[]{Long.toString(from), Long.toString(pending.throughId)});
             }
             db.setTransactionSuccessful();
         } finally {
@@ -382,6 +387,19 @@ public class DbHelper extends SQLiteOpenHelper {
             }
         }
         return out;
+    }
+
+    /** Dạy lại một từ (không phân biệt hoa thường) thì thay hẳn mẫu cũ, không trộn hai lần dạy thành một nguyên mẫu. */
+    public void replaceCustomSign(String phrase, List<float[]> samples) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            for (String old : getCustomSamples().keySet()) if (old.equalsIgnoreCase(phrase)) deleteCustomSign(old);
+            for (float[] s : samples) addCustomSample(phrase, s);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 
     public void deleteCustomSign(String phrase) {

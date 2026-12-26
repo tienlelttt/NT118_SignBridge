@@ -1,7 +1,9 @@
 package com.signbridge.data;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
 
 import androidx.core.content.FileProvider;
@@ -13,6 +15,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -55,7 +58,11 @@ public final class Contribution {
         DbHelper.get(c).addContribution(label.trim(), source, segment);
     }
 
-    /** Xuất toàn bộ mẫu ra cache/contrib/*.json.gz và trả về Intent chia sẻ (gửi qua email, Zalo, Drive...). */
+    /** Người nhận điền sẵn: các tài khoản quản trị web (xem: npm run admin -- list). Đổi quản trị thì sửa ở đây. */
+    private static final String[] ADMIN_EMAILS = {
+            "24521769@gm.uit.edu.vn", "24521817@gm.uit.edu.vn"};
+
+    /** Xuất toàn bộ mẫu ra cache/contrib/*.json.gz và trả về Intent soạn email cho quản trị, đính kèm file. */
     public static Intent exportIntent(Context c) throws IOException {
         File dir = new File(c.getCacheDir(), "contrib");
         if (!dir.exists() && !dir.mkdirs()) throw new IOException("Không tạo được thư mục xuất");
@@ -65,9 +72,18 @@ public final class Contribution {
             writeJson(w, id, visitor -> DbHelper.get(c).forEachContribution(visitor));
         }
         Uri uri = FileProvider.getUriForFile(c, c.getPackageName() + ".files", f);
-        return Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("application/gzip")
+        Intent mail = new Intent(Intent.ACTION_SEND).setType("message/rfc822")
+                .putExtra(Intent.EXTRA_EMAIL, ADMIN_EMAILS)
                 .putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, "Dữ liệu ký hiệu SignBridge")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Gửi dữ liệu đóng góp");
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        // Chỉ ứng dụng email: mỗi app mở được mailto: là một lựa chọn (setSelector làm bảng chọn trống).
+        List<Intent> apps = new ArrayList<>();
+        for (ResolveInfo r : c.getPackageManager().queryIntentActivities(
+                new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")), 0))
+            apps.add(new Intent(mail).setPackage(r.activityInfo.packageName));
+        if (apps.isEmpty()) throw new ActivityNotFoundException("Không có ứng dụng email");
+        Intent chooser = Intent.createChooser(apps.remove(0), "Gửi cho quản trị qua email");
+        return chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, apps.toArray(new Intent[0]));
     }
 
     public interface Source {

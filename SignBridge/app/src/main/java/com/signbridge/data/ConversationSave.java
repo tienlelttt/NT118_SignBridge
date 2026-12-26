@@ -68,6 +68,11 @@ public final class ConversationSave extends Worker {
             }
             return list;
         }
+
+        /** Mã câu đầu của bản chụp. Bản chụp từ phiên bản cũ không ghi mã: trả 0 để dọn mọi câu tới throughId như trước. */
+        long fromId() throws JSONException {
+            return new JSONArray(payload).getJSONObject(0).optLong("id", 0);
+        }
     }
 
     @Nullable
@@ -80,7 +85,7 @@ public final class ConversationSave extends Worker {
         JSONArray payload = new JSONArray();
         long throughId = 0;
         for (Message m : draft) {
-            payload.put(new JSONObject().put("fromDeaf", m.fromDeaf).put("text", m.text).put("time", m.time));
+            payload.put(new JSONObject().put("id", m.id).put("fromDeaf", m.fromDeaf).put("text", m.text).put("time", m.time));
             throughId = Math.max(throughId, m.id);
         }
         Pending pending = new Pending(uid, UUID.randomUUID().toString(), title, System.currentTimeMillis(),
