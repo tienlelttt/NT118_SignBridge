@@ -300,7 +300,7 @@ phần của mình. Hai người duyệt chéo mã nguồn của nhau trước k
 
 | Hạng mục | Công việc |
 |---|---|
-| Phân tích nghiệp vụ | Khảo sát nhu cầu, viết tài liệu BRD/SRS: quy tắc nghiệp vụ, Use Case, sơ đồ hoạt động và tuần tự, sơ đồ lớp, ERD, tiêu chí chấp nhận làm căn cứ kiểm thử |
+| Phân tích nghiệp vụ | Tìm hiểu nhu cầu, viết tài liệu BRD/SRS: quy tắc nghiệp vụ, Use Case, sơ đồ hoạt động và tuần tự, sơ đồ lớp, ERD, tiêu chí chấp nhận làm căn cứ kiểm thử |
 | Dữ liệu và huấn luyện mô hình | Trích landmark từ VieSign-10K, huấn luyện mô hình Conv1D + Transformer trên Kaggle và Colab, đánh giá trên người ký mới, xuất mô hình LiteRT |
 | Phân hệ Học | Từ điển, luyện tập chấm điểm bằng camera, quiz, ôn tập ngắt quãng, mục tiêu ngày, chuỗi ngày học, huy hiệu và nhắc học |
 | Tài khoản và Backend | Firebase Authentication, Cloud Firestore và `firestore.rules`, Cloud Function `aiTask`, kiểm thử trên Firebase Emulator, đồng bộ giữa các máy |
